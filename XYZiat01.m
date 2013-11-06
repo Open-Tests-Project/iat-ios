@@ -35,13 +35,21 @@
     
     // NSLog(@"Button tag: %ld", (long)button.tag);
     
+    // +++
+    // string comparison
+    //NSString *hat = @"cappello";
+    //if([hat isEqualToString:@"Sombrero"]) {
+    //}
+    
     switch (button.tag) {
         case 1:
             NSLog(@"button left (by tag)");
+            stimulus_label.text = @"left";
             break;
         
         case 2:
-            NSLog(@"button right (by tag)");
+            NSLog(@"button right (by tage)");
+            stimulus_label.text = @"right";
             break;
         default:
             break;
@@ -66,8 +74,7 @@
     button_left.layer.borderWidth=1.0f;
     // #34AADC
     button_left.layer.borderColor = [UIColor blueColor].CGColor;
-    
-    button_left.layer.borderWidth = 1.0;
+    // button_left.layer.borderWidth = 1.0;
     button_left.layer.cornerRadius = 10;
     
     
