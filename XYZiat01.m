@@ -25,6 +25,9 @@
 -(IBAction)buttonsClicked:(id)sender {
     
     // 2 ways to retrieve the label of the button
+    // sender è un puntatore all'oggetto
+    // che ha fatto la chiamata
+    // il bottone premuto   
     UIButton *button = (UIButton *)sender;
     
     // NSString *buttonTitle = button.currentTitle;
@@ -48,7 +51,7 @@
             break;
         
         case 2:
-            NSLog(@"button right (by tage)");
+            NSLog(@"button right (by tag)");
             stimulus_label.text = @"right";
             break;
         default:

@@ -24,6 +24,8 @@
 		2236F87A182A274100F4032F /* iatTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2236F879182A274100F4032F /* iatTests.m */; };
 		2236F88A182A2FDE00F4032F /* XYZiat01.m in Sources */ = {isa = PBXBuildFile; fileRef = 2236F889182A2FDE00F4032F /* XYZiat01.m */; };
 		2236F88D182A471600F4032F /* XYZUIColor.m in Sources */ = {isa = PBXBuildFile; fileRef = 2236F88C182A471600F4032F /* XYZUIColor.m */; };
+		22C6B986182C428100661507 /* XYZiat01_introViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 22C6B985182C428100661507 /* XYZiat01_introViewController.m */; };
+		22E4B0DF182BD8C000080C1C /* script.js in Sources */ = {isa = PBXBuildFile; fileRef = 22E4B0DE182BD8C000080C1C /* script.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +63,9 @@
 		2236F889182A2FDE00F4032F /* XYZiat01.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat01.m; sourceTree = "<group>"; };
 		2236F88B182A471600F4032F /* XYZUIColor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZUIColor.h; sourceTree = "<group>"; };
 		2236F88C182A471600F4032F /* XYZUIColor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZUIColor.m; sourceTree = "<group>"; };
+		22C6B984182C428100661507 /* XYZiat01_introViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat01_introViewController.h; sourceTree = "<group>"; };
+		22C6B985182C428100661507 /* XYZiat01_introViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat01_introViewController.m; sourceTree = "<group>"; };
+		22E4B0DE182BD8C000080C1C /* script.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = script.js; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +95,9 @@
 		2236F83F182A274100F4032F = {
 			isa = PBXGroup;
 			children = (
+				22C6B984182C428100661507 /* XYZiat01_introViewController.h */,
+				22C6B985182C428100661507 /* XYZiat01_introViewController.m */,
+				22E4B0DE182BD8C000080C1C /* script.js */,
 				2236F88B182A471600F4032F /* XYZUIColor.h */,
 				2236F88C182A471600F4032F /* XYZUIColor.m */,
 				2236F888182A2FDE00F4032F /* XYZiat01.h */,
@@ -265,6 +273,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				2236F865182A274100F4032F /* XYZViewController.m in Sources */,
+				22E4B0DF182BD8C000080C1C /* script.js in Sources */,
+				22C6B986182C428100661507 /* XYZiat01_introViewController.m in Sources */,
 				2236F88D182A471600F4032F /* XYZUIColor.m in Sources */,
 				2236F85C182A274100F4032F /* XYZAppDelegate.m in Sources */,
 				2236F858182A274100F4032F /* main.m in Sources */,
@@ -487,6 +497,7 @@
 				2236F87F182A274100F4032F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 		2236F880182A274100F4032F /* Build configuration list for PBXNativeTarget "iatTests" */ = {
 			isa = XCConfigurationList;
@@ -495,6 +506,7 @@
 				2236F882182A274100F4032F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
