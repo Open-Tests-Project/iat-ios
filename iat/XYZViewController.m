@@ -8,6 +8,7 @@
 
 #import "XYZViewController.h"
 #import "XYZiat01_introViewController.h"
+#import "XYZText.h"
 
 // load a javascript VM
 #import "JavaScriptCore/JSContext.h"
@@ -18,8 +19,13 @@
 
 @interface XYZViewController ()
 
+//@property (nonatomic, readwrite, weak) IBOutlet UILabel *startButton;
 
-@property (nonatomic) JSValue* multiply;
+
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *startButton;
+//@property(nonatomic, readwrite, weak)IBOutlet UIBarButtonItem *startButton;
+//@property (nonatomic) JSValue* multiply;
+
 @end
 
 
@@ -27,7 +33,7 @@
 @implementation XYZViewController
 
 //@synthesize iat1_intro_left_label;
-@synthesize iat1_intro_left_label_text;
+//@synthesize iat1_intro_left_label_text;
 
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
     if ([segue.identifier isEqualToString:@"start_iat1_intro_segue"]) {
@@ -46,6 +52,21 @@
 //    NSString* originalFile = @"/Users/simonesacchi/apps/iat/script.js";
 //    JSContext* context = [[JSContext alloc] init];
 //    [context evaluateScript:@"console.log(\"Hello JavaScript\")"];
+    
+    // metodo piu veloce per inizializzare una classe
+    // XYZText *Text = [XYZText new];
+    // metodo classico per inizializzare una classe
+    XYZText *Text = [[XYZText alloc] init];
+//    [Text speak];
+//    NSLog(Text.LangObject[@"enter_the_name"]);
+    
+    // anche questo funziona
+//    [Text.LangObject setValue:@"simone" forKey:@"start_button"];
+    
+    // questo funziona
+    //Text.LangObject[@"start_button"]=@"sss";
+    [_startButton setTitle:Text.LangObject[@"start_button"] forState:UIControlStateNormal];
+    
 }
 
 - (void)didReceiveMemoryWarning

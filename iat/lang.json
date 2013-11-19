@@ -1,0 +1,126 @@
+{
+    
+    
+    "ENG" : {
+        
+        "IAT_gender_career"  : {
+            
+            "enter_the_name" : "Enter the name of the participant:",
+              "start_button" : "Start",
+                      "type" : "Implicit Association Test",
+                     "title" : "Gender - Career IAT",
+                      "left" : "left",
+                     "right" : "right",
+            
+             "male_category" : [
+                               "John",
+                               "Paul",
+                               "Mike",
+                               "Kevin",
+                               "Steve",
+                               "Greg",
+                               "Jeff",
+                               "Bill"
+                               ],
+            "female_category" : [
+                                 "Amy",
+                                 "Joan",
+                                 "Lisa",
+                                 "Sarah",
+                                 "Diana",
+                                 "Kate",
+                                 "Ann",
+                                 "Donna"
+                                 ],
+            "career_category" : [
+                                 "Executive",
+                                 "Management",
+                                 "Professional",
+                                 "Corporation",
+                                 "Salary",
+                                 "Office",
+                                 "Business",
+                                 "Career"
+                                 ],
+            "family_category" : [
+                                 "Home",
+                                 "Parents",
+                                 "Children",
+                                 "Family",
+                                 "Cousin",
+                                 "Marriage",
+                                 "Wedding",
+                                 "Relatives"
+                                 ]
+            
+        }
+        
+    },
+    
+    
+    
+    
+
+
+    "ITA" : {
+        
+        "IAT_gender_career"  : {
+            
+            "enter_the_name" : "Inserire il nome del partecipante:",
+              "start_button" : "Inizio",
+                      "type" : "Implicit Association Test",
+                     "title" : "IAT Genere - Lavoro",
+                      "left" : "sinistra",
+                     "right" : "destra",
+            
+             "male_category" : [
+                               "Giovanni",
+                               "Paolo",
+                               "Michele",
+                               "Pietro",
+                               "Stefano",
+                               "Gregorio",
+                               "Sergio",
+                               "Antonio"
+                               ],
+            "female_category" : [
+                                 "Maria",
+                                 "Giovanna",
+                                 "Elisa",
+                                 "Sara",
+                                 "Carla",
+                                 "Caterina",
+                                 "Anna",
+                                 "Elena"
+                                 ],
+            "career_category" : [
+                                 "Dirigente",
+                                 "Lavoro",
+                                 "Professione",
+                                 "Azienda",
+                                 "Stipendio",
+                                 "Ufficio",
+                                 "Affari",
+                                 "Carriera"
+                                 ],
+            "family_category" : [
+                                 "Casa",
+                                 "Genitori",
+                                 "Bambini",
+                                 "Famiglia",
+                                 "Cugini",
+                                 "Matrimonio",
+                                 "Nozze",
+                                 "Parenti"
+                                 ]
+            
+        }
+        
+    
+    }
+
+    
+
+
+}
+
