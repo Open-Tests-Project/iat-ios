@@ -8,6 +8,7 @@
 
 #import <Foundation/Foundation.h>
 
+
 @interface XYZText : NSObject
 
 @property (readonly) NSString *langOnTheDevice;
@@ -15,5 +16,7 @@
 
 
 -(void)speak;
+-(void)initTask;
+-(void)debug;
 
 @end

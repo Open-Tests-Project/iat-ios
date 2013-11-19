@@ -10,7 +10,6 @@
 
 @interface XYZViewController : UIViewController
 
-    @property (strong, nonatomic) NSString *iat1_intro_left_label_text;
-    @property (nonatomic, readwrite, weak) IBOutlet UILabel *iat1_intro_left_label;
+
 
 @end
