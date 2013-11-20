@@ -15,8 +15,9 @@
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButton;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButton;
-
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *stimuliLabel;
+@property(nonatomic, readwrite, weak)IBOutlet UILabel *iat1LabelLeft;
+@property(nonatomic, readwrite, weak)IBOutlet UILabel *iat1LabelRight;
 
 -(IBAction)buttonsClicked:(id)sender;
 
@@ -90,6 +91,11 @@
 //    _leftButton.layer.borderColor = [UIColor blueColor].CGColor;
 //    // button_left.layer.borderWidth = 1.0;
 //    _leftButton.layer.cornerRadius = 10;
+    
+    [_leftButton setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_left"] forState:UIControlStateNormal];
+    [_rightButton setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_right"] forState:UIControlStateNormal];
+    _iat1LabelLeft.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat1_label_left"];
+    _iat1LabelRight.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat1_label_right"];
     
     NSArray *stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
     _stimuliLabel.text = stimuli1[0];

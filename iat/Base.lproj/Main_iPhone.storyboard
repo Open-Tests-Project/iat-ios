@@ -13,20 +13,20 @@
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Enter the name of the partecipant:" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="bE7-iK-SZK">
-                                <rect key="frame" x="20" y="52" width="280" height="55"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <rect key="frame" x="20" y="52" width="300" height="45"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxY="YES"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="18"/>
                                 <color key="textColor" cocoaTouchSystemColor="darkTextColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <textField opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" minimumFontSize="17" id="UbF-xY-Z5z">
-                                <rect key="frame" x="20" y="99" width="271" height="30"/>
+                                <rect key="frame" x="20" y="115" width="271" height="30"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                 <textInputTraits key="textInputTraits"/>
                             </textField>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="3qb-ez-Mcz">
-                                <rect key="frame" x="153" y="353.99999965940202" width="138" height="106"/>
+                                <rect key="frame" x="153" y="353.99999901480845" width="138" height="106"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="26"/>
                                 <state key="normal">
@@ -41,6 +41,7 @@
                     </view>
                     <navigationItem key="navigationItem" id="tOg-me-13j"/>
                     <connections>
+                        <outlet property="enterTheName" destination="bE7-iK-SZK" id="UyJ-e4-KX4"/>
                         <outlet property="startButton" destination="3qb-ez-Mcz" id="erf-uH-tKk"/>
                     </connections>
                 </viewController>
@@ -124,7 +125,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="icZ-UB-Ly0">
-                                <rect key="frame" x="0.0" y="399.99999980841363" width="100" height="70"/>
+                                <rect key="frame" x="0.0" y="399.99999961275097" width="100" height="70"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="26"/>
                                 <state key="normal" title="left">
@@ -135,7 +136,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="Upg-ts-CTb">
-                                <rect key="frame" x="214.00000008940697" y="400" width="100" height="69.999999808413634"/>
+                                <rect key="frame" x="214.00000018052236" y="399.99999961275097" width="100" height="70"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="26"/>
                                 <state key="normal" title="right"/>
@@ -149,13 +150,13 @@
                                 <fontDescription key="fontDescription" type="system" pointSize="30"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Career" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="7mY-ru-k5q">
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Male" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="7mY-ru-k5q">
                                 <rect key="frame" x="31" y="34" width="121" height="32"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="24"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Family" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="Yn2-3J-DRE">
+                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Female" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="Yn2-3J-DRE">
                                 <rect key="frame" x="162" y="34" width="133" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="24"/>
@@ -166,6 +167,8 @@
                     </view>
                     <navigationItem key="navigationItem" id="dPx-Wz-KkJ"/>
                     <connections>
+                        <outlet property="iat1LabelLeft" destination="7mY-ru-k5q" id="u3X-a8-4IN"/>
+                        <outlet property="iat1LabelRight" destination="Yn2-3J-DRE" id="FIj-qQ-ju3"/>
                         <outlet property="leftButton" destination="icZ-UB-Ly0" id="bmJ-RL-23S"/>
                         <outlet property="rightButton" destination="Upg-ts-CTb" id="hcw-Vx-n7b"/>
                         <outlet property="stimuliLabel" destination="huC-Tp-n0J" id="cxg-KQ-ibM"/>

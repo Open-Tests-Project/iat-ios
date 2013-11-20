@@ -24,10 +24,7 @@
 @property(strong, nonatomic) NSString *leftButtonText;
 @property(strong, nonatomic) NSString *rightButtonText;
 
-@property(strong, nonatomic)NSArray *passingStimuli1;
-
-//@property (nonatomic, readwrite, weak) IBOutlet UILabel *iat1_intro_left_label;
-
+@property (nonatomic, readwrite, weak) IBOutlet UILabel *enterTheName;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *startButton;
 //@property(nonatomic, readwrite, weak)IBOutlet UIBarButtonItem *startButton;
 //@property (nonatomic) JSValue* multiply;
@@ -83,6 +80,7 @@
     // anche questo funziona
     // [Text.LangObject setValue:@"simone" forKey:@"start_button"];
     
+    _enterTheName.text = Text.LangObject[@"enter_the_name"];
     [_startButton setTitle:Text.LangObject[@"start_button"] forState:UIControlStateNormal];
     
     

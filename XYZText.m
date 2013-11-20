@@ -76,20 +76,42 @@
     NSArray *labelsTypeB = _LangObject[@"labels_type_B"];
     labelsTypeB = [labelsTypeB shuffledArray];
     
-    // build the label for the 7 sub-task:
+    // store the 2 labels for the 2 buttons (left/right)
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"left"]forKey:@"button_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"right"]forKey:@"button_right"];
+    
+    // build the labels for the 7 sub-task:
+    
     _LangObject[@"iat1_label_left"] = labelsTypeA[0];
     _LangObject[@"iat1_label_right"] = labelsTypeA[1];
+    // store the 2 labels for iat1
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat1_label_left"]forKey:@"iat1_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat1_label_right"]forKey:@"iat1_label_right"];
+    
     _LangObject[@"iat2_label_left"] = labelsTypeB[0];
     _LangObject[@"iat2_label_right"] = labelsTypeB[1];
+    // store the 2 labels for iat2
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat2_label_left"]forKey:@"iat2_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat2_label_right"]forKey:@"iat2_label_right"];
     
     _LangObject[@"iat3_and_4_label_left"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_left"], _LangObject[@"or"], _LangObject[@"iat2_label_left"]];
     _LangObject[@"iat3_and_4_label_right"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_right"], _LangObject[@"or"], _LangObject[@"iat2_label_right"]];
+    // store the 2 labels for iat3 and iat4
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat3_and_4_label_left"]forKey:@"iat3_and_4_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat3_and_4_label_right"]forKey:@"iat3_and_4_label_right"];
     
     _LangObject[@"iat5_label_left"] = _LangObject[@"iat1_label_right"];
     _LangObject[@"iat5_label_right"] = _LangObject[@"iat1_label_left"];
+    // store the 2 labels for iat5
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat5_label_left"]forKey:@"iat5_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat5_label_left"]forKey:@"iat5_label_left"];
     
     _LangObject[@"iat6_and_7_label_left"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_right"], _LangObject[@"or"], _LangObject[@"iat2_label_left"]];
     _LangObject[@"iat6_and_7_label_right"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_left"], _LangObject[@"or"], _LangObject[@"iat2_label_right"]];
+    // store the 2 labels for iat6 and iat7
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat6_and_7_label_left"]forKey:@"iat6_and_7_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat6_and_7_label_right"]forKey:@"iat6_and_7_label_right"];
+    
     
     // build the set of stimuli for the 1 and 2 sub-task
     _LangObject[@"stimuli1"] = [self buildStimuliForTask1_2_5:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"]];
@@ -97,16 +119,33 @@
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli1"] forKey:@"stimuli1"];
     
     _LangObject[@"stimuli2"] = [self buildStimuliForTask1_2_5:_LangObject[@"career_category"] secondInput:_LangObject[@"family_category"]];
+    // store stimuli2 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli2"] forKey:@"stimuli2"];
+    
     // build the set of stimuli for the 3 sub-task
     _LangObject[@"stimuli3"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    // store stimuli3 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli3"] forKey:@"stimuli3"];
+    
     // build the set of stimuli for the 4 sub-task
     _LangObject[@"stimuli4"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    // store stimuli4 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli4"] forKey:@"stimuli4"];
+    
     // build the set of stimuli for the 5 sub-task
     _LangObject[@"stimuli5"] = [self buildStimuliForTask1_2_5:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"]];
+    // store stimuli5 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli5"] forKey:@"stimuli5"];
+    
     // build the set of stimuli for the 6 sub-task
     _LangObject[@"stimuli6"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    // store stimuli6 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli6"] forKey:@"stimuli6"];
+    
     // build the set of stimuli for the 7 sub-task
     _LangObject[@"stimuli7"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    // store stimuli7 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli7"] forKey:@"stimuli7"];
     
 }
 
