@@ -10,6 +10,10 @@
 
 @interface XYZiat01_introViewController : UIViewController
 
-
+@property(strong, nonatomic) NSString *iat1_intro_left_label_text;
+@property(strong, nonatomic) NSString *iat1_intro_right_label_text;
+@property(strong, nonatomic) NSString *intro1Text;
+@property(strong, nonatomic) NSString *leftButtonText;
+@property(strong, nonatomic) NSString *rightButtonText;
 
 @end

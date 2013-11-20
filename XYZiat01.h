@@ -11,10 +11,10 @@
 
 @interface XYZiat01 : UIViewController
 
-    @property (weak, nonatomic) IBOutlet UIButton *button_left;
-    @property (weak, nonatomic) IBOutlet UIButton *button_right;
-    @property(nonatomic,retain)IBOutlet UILabel *stimulus_label;
+//    @property (weak, nonatomic) IBOutlet UIButton *button_left;
+//    @property (weak, nonatomic) IBOutlet UIButton *button_right;
 
-    -(IBAction)buttonsClicked:(id)sender;
+//@property(strong, nonatomic)NSArray *stimuliArray1;
+
 
 @end

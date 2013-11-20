@@ -18,5 +18,6 @@
 -(void)speak;
 -(void)initTask;
 -(void)debug;
+-(NSMutableDictionary*)getLangObject;
 
 @end

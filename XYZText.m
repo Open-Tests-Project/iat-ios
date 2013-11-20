@@ -15,10 +15,17 @@
 -(NSArray*)buildStimuliForTask3_6:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4;
 -(NSArray*)buildStimuliForTask4_7:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4;
 
+
+
 @end
 
 
 @implementation XYZText
+
+-(NSMutableDictionary*)getLangObject
+{
+    return _LangObject;
+}
 
 - (id)init {
     self = [super init];
@@ -86,6 +93,9 @@
     
     // build the set of stimuli for the 1 and 2 sub-task
     _LangObject[@"stimuli1"] = [self buildStimuliForTask1_2_5:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"]];
+    // store stimuli1 array
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli1"] forKey:@"stimuli1"];
+    
     _LangObject[@"stimuli2"] = [self buildStimuliForTask1_2_5:_LangObject[@"career_category"] secondInput:_LangObject[@"family_category"]];
     // build the set of stimuli for the 3 sub-task
     _LangObject[@"stimuli3"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
@@ -156,19 +166,20 @@
     NSLog(@"%@", _LangObject[@"iat6_and_7_label_right"]);
     
     NSLog(@"%@", _LangObject[@"stimuli1"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli1"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli1"] count]);
     NSLog(@"%@", _LangObject[@"stimuli2"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli2"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli2"] count]);
     NSLog(@"%@", _LangObject[@"stimuli3"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli3"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli3"] count]);
     NSLog(@"%@", _LangObject[@"stimuli4"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli4"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli4"] count]);
     NSLog(@"%@", _LangObject[@"stimuli5"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli5"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli5"] count]);
     NSLog(@"%@", _LangObject[@"stimuli6"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli6"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli6"] count]);
     NSLog(@"%@", _LangObject[@"stimuli7"]);
-    NSLog(@"count: %i", [_LangObject[@"stimuli7"] count]);
+    NSLog(@"count: %lu", (unsigned long)[_LangObject[@"stimuli7"] count]);
+
 }
 
 

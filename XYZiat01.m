@@ -7,18 +7,27 @@
 //
 
 #import "XYZiat01.h"
-
+//#import "XYZViewController.h"
+//#import "XYZiat01_introViewController.h"
+//#import "XYZText.h"
 
 @interface XYZiat01 ()
+
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButton;
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButton;
+
+@property(nonatomic, readwrite, weak)IBOutlet UILabel *stimuliLabel;
+
+-(IBAction)buttonsClicked:(id)sender;
 
 @end
 
 
 @implementation XYZiat01
 
-@synthesize button_left;
-@synthesize button_right;
-@synthesize stimulus_label;
+//@synthesize button_left;
+//@synthesize button_right;
+
 
 // :(NSInteger)buttonIndex
 
@@ -45,14 +54,15 @@
     //}
     
     switch (button.tag) {
+        // left button
         case 1:
             NSLog(@"button left (by tag)");
-            stimulus_label.text = @"left";
+//            _stimuliLabel.text = @"left";
             break;
-        
+        // right button
         case 2:
             NSLog(@"button right (by tag)");
-            stimulus_label.text = @"right";
+//            _stimuliLabel.text = @"right";
             break;
         default:
             break;
@@ -74,12 +84,16 @@
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
-    button_left.layer.borderWidth=1.0f;
-    // #34AADC
-    button_left.layer.borderColor = [UIColor blueColor].CGColor;
-    // button_left.layer.borderWidth = 1.0;
-    button_left.layer.cornerRadius = 10;
+//    rounded buttons
+//    _leftButton.layer.borderWidth=1.0f;
+//    // #34AADC
+//    _leftButton.layer.borderColor = [UIColor blueColor].CGColor;
+//    // button_left.layer.borderWidth = 1.0;
+//    _leftButton.layer.cornerRadius = 10;
     
+    NSArray *stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
+    _stimuliLabel.text = stimuli1[0];
+
     
 }
 
@@ -87,6 +101,11 @@
 {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
+}
+
+- (BOOL)prefersStatusBarHidden
+{
+    return YES;
 }
 
 @end

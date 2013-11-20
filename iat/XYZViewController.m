@@ -7,23 +7,24 @@
 //
 
 #import "XYZViewController.h"
+// +++ questo forse serve
 #import "XYZiat01_introViewController.h"
+//#import "XYZiat01.h"
 #import "XYZText.h"
 
-// load a javascript VM
-#import "JavaScriptCore/JSContext.h"
-// #import "JavaScriptCore/JSExport.h"
 
-// going from javascript to objective-c!
-#import "JavaScriptCore/JSValue.h"
-
-@interface XYZViewController ()
-
-
+@interface XYZViewController() {
+    XYZText *Text;
+}
 //@property (nonatomic, readwrite, weak) IBOutlet UILabel *startButton;
 
-@property (strong, nonatomic) NSString *iat1_intro_left_label_text;
-@property (strong, nonatomic) NSString *iat1_intro_right_label_text;
+@property(strong, nonatomic) NSString *iat1_intro_left_label_text;
+@property(strong, nonatomic) NSString *iat1_intro_right_label_text;
+@property(strong, nonatomic) NSString *intro1Text;
+@property(strong, nonatomic) NSString *leftButtonText;
+@property(strong, nonatomic) NSString *rightButtonText;
+
+@property(strong, nonatomic)NSArray *passingStimuli1;
 
 //@property (nonatomic, readwrite, weak) IBOutlet UILabel *iat1_intro_left_label;
 
@@ -42,18 +43,28 @@
 
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender
 {
-    XYZText *Text = [[XYZText alloc] init];
-    [Text initTask];
+//    XYZText *Text = [[XYZText alloc] init];
+//    [Text initTask];
 //    [Text debug];
     
     if ([segue.identifier isEqualToString:@"start_iat1_intro_segue"])
     {
         //NSIndexPath *indexPath = [self.tableView indexPathForSelectedRow];
-        XYZViewController *destViewController = segue.destinationViewController;
+        XYZiat01_introViewController *destViewController = segue.destinationViewController;
         
         destViewController.iat1_intro_left_label_text = Text.LangObject[@"iat1_label_left"];
         destViewController.iat1_intro_right_label_text = Text.LangObject[@"iat1_label_right"];
+        destViewController.intro1Text = Text.LangObject[@"intro1"];
+        destViewController.leftButtonText = Text.LangObject[@"left"];
+        destViewController.rightButtonText = Text.LangObject[@"right"];
+        
     }
+    
+//    if ([segue.identifier isEqualToString:@"iat1_intro_iat1_task_segue"])
+//    {
+//        NSLog(@"ok");
+//    }
+    
 }
 
 - (void)viewDidLoad
@@ -64,7 +75,7 @@
     // metodo piu veloce per inizializzare una classe
     // XYZText *Text = [XYZText new];
     // metodo classico per inizializzare una classe
-    XYZText *Text = [[XYZText alloc] init];
+    Text = [[XYZText alloc] init];
     
     
     // questo funziona
@@ -76,8 +87,9 @@
     
     
     //+++
-//    [Text initTask];
+    [Text initTask];
     
+//    [Text debug];
     
 }
 

@@ -133,8 +133,6 @@
 				2237027C183BDB780032558D /* vendor */,
 				22370277183B7B8E0032558D /* XYZText.h */,
 				22370278183B7B8E0032558D /* XYZText.m */,
-				2236F888182A2FDE00F4032F /* XYZiat01.h */,
-				2236F889182A2FDE00F4032F /* XYZiat01.m */,
 				2236F85A182A274100F4032F /* XYZAppDelegate.h */,
 				2236F85B182A274100F4032F /* XYZAppDelegate.m */,
 				2236F85D182A274100F4032F /* Main_iPhone.storyboard */,
@@ -189,6 +187,8 @@
 		22370283183C17730032558D /* IAT controller */ = {
 			isa = PBXGroup;
 			children = (
+				2236F888182A2FDE00F4032F /* XYZiat01.h */,
+				2236F889182A2FDE00F4032F /* XYZiat01.m */,
 			);
 			name = "IAT controller";
 			sourceTree = "<group>";
