@@ -69,7 +69,7 @@
 
 -(void)initTask
 {
-    // ramdomize Male-Female
+    // ramdomize Male-Female....
     NSArray *labelsTypeA = _LangObject[@"labels_type_A"];
     labelsTypeA = [labelsTypeA shuffledArray];
     // randomize Family-Career
