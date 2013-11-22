@@ -11,7 +11,10 @@
 //#import "XYZiat01_introViewController.h"
 //#import "XYZText.h"
 
-@interface XYZiat01 ()
+@interface XYZiat01 () {
+    NSArray *stimuli1;
+    
+}
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButton;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButton;
@@ -26,6 +29,7 @@
 
 @implementation XYZiat01
 
+int count = 0;
 //@synthesize button_left;
 //@synthesize button_right;
 
@@ -53,17 +57,35 @@
     //NSString *hat = @"cappello";
     //if([hat isEqualToString:@"Sombrero"]) {
     //}
+    NSArray *correctAnswerIAt1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat1"];
+
+    
+//    NSLog(@"%@", stimuli1);
     
     switch (button.tag) {
         // left button
         case 1:
-            NSLog(@"button left (by tag)");
-//            _stimuliLabel.text = @"left";
+            if([correctAnswerIAt1[count] isEqualToString:@"left"]) {
+                NSLog(@"correct");
+                count += 1;
+                _stimuliLabel.text = stimuli1[count];
+            }
+            else {
+                NSLog(@"error");
+            }
+            
             break;
         // right button
         case 2:
-            NSLog(@"button right (by tag)");
-//            _stimuliLabel.text = @"right";
+            if([correctAnswerIAt1[count] isEqualToString:@"right"]) {
+                NSLog(@"correct");
+                count += 1;
+                _stimuliLabel.text = stimuli1[count];
+
+            }
+            else {
+                NSLog(@"error");
+            }
             break;
         default:
             break;
@@ -97,8 +119,8 @@
     _iat1LabelLeft.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat1_label_left"];
     _iat1LabelRight.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat1_label_right"];
     
-    NSArray *stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
-    _stimuliLabel.text = stimuli1[0];
+    stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
+    _stimuliLabel.text = stimuli1[count];
 
     
 }
