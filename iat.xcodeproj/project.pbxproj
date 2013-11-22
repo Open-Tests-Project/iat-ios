@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		222B19C5183FDBAD00AE680F /* error.ico in Resources */ = {isa = PBXBuildFile; fileRef = 222B19C2183FDBAD00AE680F /* error.ico */; };
+		222B19C6183FDBAD00AE680F /* error.png in Resources */ = {isa = PBXBuildFile; fileRef = 222B19C3183FDBAD00AE680F /* error.png */; };
+		222B19C9183FF48700AE680F /* XYZiat02_intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 222B19C8183FF48700AE680F /* XYZiat02_intro.m */; };
 		2236F84C182A274100F4032F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84B182A274100F4032F /* Foundation.framework */; };
 		2236F84E182A274100F4032F /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84D182A274100F4032F /* CoreGraphics.framework */; };
 		2236F850182A274100F4032F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84F182A274100F4032F /* UIKit.framework */; };
@@ -40,6 +43,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		222B19C2183FDBAD00AE680F /* error.ico */ = {isa = PBXFileReference; lastKnownFileType = image.ico; path = error.ico; sourceTree = "<group>"; };
+		222B19C3183FDBAD00AE680F /* error.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = error.png; sourceTree = "<group>"; };
+		222B19C7183FF48700AE680F /* XYZiat02_intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat02_intro.h; path = ../XYZiat02_intro.h; sourceTree = "<group>"; };
+		222B19C8183FF48700AE680F /* XYZiat02_intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat02_intro.m; path = ../XYZiat02_intro.m; sourceTree = "<group>"; };
 		2236F848182A274100F4032F /* iat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2236F84B182A274100F4032F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		2236F84D182A274100F4032F /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
@@ -148,6 +155,8 @@
 		2236F852182A274100F4032F /* Supporting Files */ = {
 			isa = PBXGroup;
 			children = (
+				222B19C2183FDBAD00AE680F /* error.ico */,
+				222B19C3183FDBAD00AE680F /* error.png */,
 				2236F853182A274100F4032F /* iat-Info.plist */,
 				2236F854182A274100F4032F /* InfoPlist.strings */,
 				2236F857182A274100F4032F /* main.m */,
@@ -198,6 +207,8 @@
 			children = (
 				22C6B984182C428100661507 /* XYZiat01_introViewController.h */,
 				22C6B985182C428100661507 /* XYZiat01_introViewController.m */,
+				222B19C7183FF48700AE680F /* XYZiat02_intro.h */,
+				222B19C8183FF48700AE680F /* XYZiat02_intro.m */,
 			);
 			name = "IAT intro controller";
 			sourceTree = "<group>";
@@ -283,6 +294,8 @@
 				2236F867182A274100F4032F /* Images.xcassets in Resources */,
 				2236F85F182A274100F4032F /* Main_iPhone.storyboard in Resources */,
 				2237027B183B81ED0032558D /* lang.json in Resources */,
+				222B19C5183FDBAD00AE680F /* error.ico in Resources */,
+				222B19C6183FDBAD00AE680F /* error.png in Resources */,
 				2236F856182A274100F4032F /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -303,6 +316,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2236F865182A274100F4032F /* XYZViewController.m in Sources */,
+				222B19C9183FF48700AE680F /* XYZiat02_intro.m in Sources */,
 				22C6B986182C428100661507 /* XYZiat01_introViewController.m in Sources */,
 				22370279183B7B8E0032558D /* XYZText.m in Sources */,
 				2236F85C182A274100F4032F /* XYZAppDelegate.m in Sources */,

@@ -7,6 +7,7 @@
 //
 
 #import "XYZiat01.h"
+#import "XYZiat02_intro.h"
 //#import "XYZViewController.h"
 //#import "XYZiat01_introViewController.h"
 //#import "XYZText.h"
@@ -22,6 +23,8 @@
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat1LabelLeft;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat1LabelRight;
 
+@property (weak, nonatomic) IBOutlet UIImageView *errorImage;
+
 -(IBAction)buttonsClicked:(id)sender;
 
 @end
@@ -30,6 +33,8 @@
 @implementation XYZiat01
 
 int count = 0;
+double delayInSeconds = 0.25;
+bool canTapButton = YES;
 //@synthesize button_left;
 //@synthesize button_right;
 
@@ -62,36 +67,107 @@ int count = 0;
     
 //    NSLog(@"%@", stimuli1);
     
+//    if (count >= 19) {
+//        XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+//        [self.navigationController pushViewController:iat2Intro animated:YES];
+//        return;
+//    }
+    if (canTapButton) {
+    
     switch (button.tag) {
         // left button
         case 1:
             if([correctAnswerIAt1[count] isEqualToString:@"left"]) {
-                NSLog(@"correct");
+                
+                canTapButton = NO;
+                [_errorImage setHidden:YES];
+                [_stimuliLabel setHidden:YES];
+                
+                // go to the next view if the task is finish
+                if (count >= 19)
+                {
+                    XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+                    [self.navigationController pushViewController:iat2Intro animated:YES];
+                    return;
+                }
+                
                 count += 1;
-                _stimuliLabel.text = stimuli1[count];
+                
+                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSeconds * NSEC_PER_SEC);
+                dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                    
+                    [_stimuliLabel setHidden:NO];
+                    _stimuliLabel.text = stimuli1[count];
+                    NSLog(@"%d", count);
+                    
+                    canTapButton = YES;
+                    
+                });
+                
             }
+            
             else {
-                NSLog(@"error");
+                
+//                NSLog(@"error");
+                [_errorImage setHidden:NO];
+
             }
             
             break;
         // right button
         case 2:
             if([correctAnswerIAt1[count] isEqualToString:@"right"]) {
-                NSLog(@"correct");
+                
+                canTapButton = NO;
+                [_errorImage setHidden:YES];
+                [_stimuliLabel setHidden:YES];
+                
+                // go to the next view if the task is finish
+                if (count >= 19)
+                {
+                    XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+                    [self.navigationController pushViewController:iat2Intro animated:YES];
+                    return;
+                }
+                
                 count += 1;
-                _stimuliLabel.text = stimuli1[count];
+                
+                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSeconds * NSEC_PER_SEC);
+                dispatch_after(popTime, dispatch_get_main_queue(), ^(void) {
+                    
+                    [_stimuliLabel setHidden:NO];
+                    _stimuliLabel.text = stimuli1[count];
+                    NSLog(@"%d", count);
+                    
+                    canTapButton = YES;
+                    
+                });
 
             }
             else {
-                NSLog(@"error");
+                
+//                NSLog(@"error");
+                [_errorImage setHidden:NO];
+
             }
             break;
         default:
             break;
     }
+        
+    } // end if (canTapButton)
     
 }
+
+//-(void)changeView
+//{
+//    if (count >= 1)
+//    {
+//        XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+//        [self.navigationController pushViewController:iat2Intro animated:YES];
+//        return;
+//    }
+//}
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -121,6 +197,8 @@ int count = 0;
     
     stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
     _stimuliLabel.text = stimuli1[count];
+    
+    NSLog(@"%@", stimuli1);
 
     
 }

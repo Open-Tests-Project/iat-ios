@@ -79,7 +79,13 @@
     // store the 2 labels for the 2 buttons (left/right)
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"left"]forKey:@"button_left"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"right"]forKey:@"button_right"];
-
+    
+// +++ INTRO TEXT +++
+// save the intro texts for the last 6 task
+// (the first intro text is passing via segue)
+    // IAT-2 intro
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro2"]forKey:@"intro2"];
+//    NSLog(@"%@",_LangObject[@"intro2"]);
 
 // +++ LABELS +++
 // ### build the labels for iat1
