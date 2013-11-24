@@ -29,6 +29,9 @@
 		22370279183B7B8E0032558D /* XYZText.m in Sources */ = {isa = PBXBuildFile; fileRef = 22370278183B7B8E0032558D /* XYZText.m */; };
 		2237027B183B81ED0032558D /* lang.json in Resources */ = {isa = PBXBuildFile; fileRef = 2237027A183B81ED0032558D /* lang.json */; };
 		22370282183BDCD70032558D /* NSArray+Shuffle.m in Sources */ = {isa = PBXBuildFile; fileRef = 22370281183BDCD70032558D /* NSArray+Shuffle.m */; };
+		227AF3881840FF5800F856C0 /* XYZiat02ViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 227AF3871840FF5800F856C0 /* XYZiat02ViewController.m */; };
+		227AF38B1841F5AA00F856C0 /* XYZiat03IntroViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 227AF38A1841F5AA00F856C0 /* XYZiat03IntroViewController.m */; };
+		228374A31840B03800D4BD84 /* XYZRunTheTask.m in Sources */ = {isa = PBXBuildFile; fileRef = 228374A21840B03800D4BD84 /* XYZRunTheTask.m */; };
 		22C6B986182C428100661507 /* XYZiat01_introViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 22C6B985182C428100661507 /* XYZiat01_introViewController.m */; };
 /* End PBXBuildFile section */
 
@@ -74,6 +77,12 @@
 		2237027A183B81ED0032558D /* lang.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lang.json; sourceTree = "<group>"; };
 		22370280183BDCCB0032558D /* NSArray+Shuffle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSArray+Shuffle.h"; sourceTree = "<group>"; };
 		22370281183BDCD70032558D /* NSArray+Shuffle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSArray+Shuffle.m"; sourceTree = "<group>"; };
+		227AF3861840FF5800F856C0 /* XYZiat02ViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat02ViewController.h; path = ../XYZiat02ViewController.h; sourceTree = "<group>"; };
+		227AF3871840FF5800F856C0 /* XYZiat02ViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat02ViewController.m; path = ../XYZiat02ViewController.m; sourceTree = "<group>"; };
+		227AF3891841F5AA00F856C0 /* XYZiat03IntroViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat03IntroViewController.h; sourceTree = "<group>"; };
+		227AF38A1841F5AA00F856C0 /* XYZiat03IntroViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat03IntroViewController.m; sourceTree = "<group>"; };
+		228374A11840B03800D4BD84 /* XYZRunTheTask.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZRunTheTask.h; path = ../XYZRunTheTask.h; sourceTree = "<group>"; };
+		228374A21840B03800D4BD84 /* XYZRunTheTask.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZRunTheTask.m; path = ../XYZRunTheTask.m; sourceTree = "<group>"; };
 		22C6B984182C428100661507 /* XYZiat01_introViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat01_introViewController.h; path = ../XYZiat01_introViewController.h; sourceTree = "<group>"; };
 		22C6B985182C428100661507 /* XYZiat01_introViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat01_introViewController.m; path = ../XYZiat01_introViewController.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -140,6 +149,8 @@
 				2237027C183BDB780032558D /* vendor */,
 				22370277183B7B8E0032558D /* XYZText.h */,
 				22370278183B7B8E0032558D /* XYZText.m */,
+				228374A11840B03800D4BD84 /* XYZRunTheTask.h */,
+				228374A21840B03800D4BD84 /* XYZRunTheTask.m */,
 				2236F85A182A274100F4032F /* XYZAppDelegate.h */,
 				2236F85B182A274100F4032F /* XYZAppDelegate.m */,
 				2236F85D182A274100F4032F /* Main_iPhone.storyboard */,
@@ -198,6 +209,8 @@
 			children = (
 				2236F888182A2FDE00F4032F /* XYZiat01.h */,
 				2236F889182A2FDE00F4032F /* XYZiat01.m */,
+				227AF3861840FF5800F856C0 /* XYZiat02ViewController.h */,
+				227AF3871840FF5800F856C0 /* XYZiat02ViewController.m */,
 			);
 			name = "IAT controller";
 			sourceTree = "<group>";
@@ -209,6 +222,8 @@
 				22C6B985182C428100661507 /* XYZiat01_introViewController.m */,
 				222B19C7183FF48700AE680F /* XYZiat02_intro.h */,
 				222B19C8183FF48700AE680F /* XYZiat02_intro.m */,
+				227AF3891841F5AA00F856C0 /* XYZiat03IntroViewController.h */,
+				227AF38A1841F5AA00F856C0 /* XYZiat03IntroViewController.m */,
 			);
 			name = "IAT intro controller";
 			sourceTree = "<group>";
@@ -318,8 +333,11 @@
 				2236F865182A274100F4032F /* XYZViewController.m in Sources */,
 				222B19C9183FF48700AE680F /* XYZiat02_intro.m in Sources */,
 				22C6B986182C428100661507 /* XYZiat01_introViewController.m in Sources */,
+				227AF3881840FF5800F856C0 /* XYZiat02ViewController.m in Sources */,
 				22370279183B7B8E0032558D /* XYZText.m in Sources */,
+				228374A31840B03800D4BD84 /* XYZRunTheTask.m in Sources */,
 				2236F85C182A274100F4032F /* XYZAppDelegate.m in Sources */,
+				227AF38B1841F5AA00F856C0 /* XYZiat03IntroViewController.m in Sources */,
 				2236F858182A274100F4032F /* main.m in Sources */,
 				2236F88A182A2FDE00F4032F /* XYZiat01.m in Sources */,
 				22370282183BDCD70032558D /* NSArray+Shuffle.m in Sources */,
@@ -448,6 +466,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 7.0;
+				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;

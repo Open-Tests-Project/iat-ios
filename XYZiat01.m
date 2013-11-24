@@ -63,7 +63,7 @@ bool canTapButton = YES;
     //if([hat isEqualToString:@"Sombrero"]) {
     //}
     NSArray *correctAnswerIAt1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat1"];
-
+    int size = 1;
     
 //    NSLog(@"%@", stimuli1);
     
@@ -84,7 +84,8 @@ bool canTapButton = YES;
                 [_stimuliLabel setHidden:YES];
                 
                 // go to the next view if the task is finish
-                if (count >= 19)
+                // +++ poi metti >= 19
+                if (count >= size)
                 {
                     XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
                     [self.navigationController pushViewController:iat2Intro animated:YES];
@@ -123,7 +124,7 @@ bool canTapButton = YES;
                 [_stimuliLabel setHidden:YES];
                 
                 // go to the next view if the task is finish
-                if (count >= 19)
+                if (count >= size)
                 {
                     XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
                     [self.navigationController pushViewController:iat2Intro animated:YES];
@@ -198,7 +199,7 @@ bool canTapButton = YES;
     stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
     _stimuliLabel.text = stimuli1[count];
     
-    NSLog(@"%@", stimuli1);
+//    NSLog(@"%@", stimuli1);
 
     
 }

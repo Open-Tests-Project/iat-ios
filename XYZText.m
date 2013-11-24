@@ -85,6 +85,7 @@
 // (the first intro text is passing via segue)
     // IAT-2 intro
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro2"]forKey:@"intro2"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro3"]forKey:@"intro3"];
 //    NSLog(@"%@",_LangObject[@"intro2"]);
 
 // +++ LABELS +++
@@ -104,6 +105,9 @@
 
 // ### build the labels for iat3 and iat4
     _LangObject[@"iat3_and_4_label_left"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_left"], _LangObject[@"or"], _LangObject[@"iat2_label_left"]];
+    
+//    _LangObject[@"iat3_and_4_label_left"] = @"male\nor\nfemale";
+    
     _LangObject[@"iat3_and_4_label_right"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_right"], _LangObject[@"or"], _LangObject[@"iat2_label_right"]];
     // store the 2 labels for iat3 and iat4
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat3_and_4_label_left"]forKey:@"iat3_and_4_label_left"];

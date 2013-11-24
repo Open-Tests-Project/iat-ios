@@ -7,6 +7,7 @@
 //
 
 #import "XYZiat02_intro.h"
+#import "XYZiat02ViewController.h"
 
 @interface XYZiat02_intro ()
 
@@ -16,9 +17,18 @@
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT2;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT2;
 
+-(IBAction)buttonsClickedIAT2Intro:(id)sender;
+
 @end
 
 @implementation XYZiat02_intro
+
+-(IBAction)buttonsClickedIAT2Intro:(id)sender
+{
+    XYZiat02ViewController *iat2Task = [self.storyboard instantiateViewControllerWithIdentifier:@"IAT02Task"];
+    [self.navigationController pushViewController:iat2Task animated:YES];
+    return;
+}
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -46,6 +56,11 @@
 {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
+}
+
+- (BOOL)prefersStatusBarHidden
+{
+    return YES;
 }
 
 @end

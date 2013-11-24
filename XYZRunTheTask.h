@@ -1,0 +1,32 @@
+//
+//  XYZRunTheTask.h
+//  iat
+//
+//  Created by simo on 23/11/13.
+//  Copyright (c) 2013 Simone Sacchi. All rights reserved.
+//
+
+#import <Foundation/Foundation.h>
+
+@interface XYZRunTheTask : NSObject
+
++(void) invertBool:(bool)input;
+
+//-(void) delayedAction:(bool*)canTapButton
+//           usingCount:(int)count
+//                label:(UILabel*)stimuliLabel
+//              stimuli:(NSArray*)stimuli;
+
++(int)        run:(bool*)canTapButton
+           buttons:(UIButton*)button
+           stimuli:(NSArray*)stimuli
+    correctAnswers:(NSArray*)correctAnswers
+             count:(int)count
+        errorImage:(UIImageView*)errorImage
+      stimuliLabel:(UILabel*)stimuliLabel
+          nextView:(UIViewController*)nextView
+nextViewIdentifier:(NSString*)nextViewIdentifier
+             delay:(double)delay
+     originContext:(UIViewController*)originContext;
+
+@end
