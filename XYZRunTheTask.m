@@ -42,22 +42,21 @@
     }
 }
 
-+(int)        run:(bool*)canTapButton
-           buttons:(UIButton*)button
-           stimuli:(NSArray*)stimuli
-    correctAnswers:(NSArray*)correctAnswers
-             count:(int)count
-        errorImage:(UIImageView*)errorImage
-      stimuliLabel:(UILabel*)stimuliLabel
-          nextView:(UIViewController*)nextView
-nextViewIdentifier:(NSString*)nextViewIdentifier
-             delay:(double)delay
-     originContext:(UIViewController*)originContext
++(int)         run : (bool*)canTapButton
+             size  : (int)size
+           buttons : (UIButton*)button
+           stimuli : (NSArray*)stimuli
+    correctAnswers : (NSArray*)correctAnswers
+             count : (int)count
+        errorImage : (UIImageView*)errorImage
+      stimuliLabel : (UILabel*)stimuliLabel
+          nextView : (UIViewController*)nextView
+nextViewIdentifier : (NSString*)nextViewIdentifier
+             delay : (double)delay
+     originContext : (UIViewController*)originContext
 
 
 {
-    
-    int size = 19;
     
     if (canTapButton) {
         
