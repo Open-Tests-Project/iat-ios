@@ -10,14 +10,17 @@
 
 @interface XYZRunTheTask : NSObject
 
-+(void) invertBool:(bool)input;
+@property (nonatomic, strong, readwrite) NSMutableArray *times;
+
+-(void) invertBool:(bool)input;
 
 //-(void) delayedAction:(bool*)canTapButton
 //           usingCount:(int)count
 //                label:(UILabel*)stimuliLabel
 //              stimuli:(NSArray*)stimuli;
 
-+(int)         run : (bool*)canTapButton
+
+-(int)         run : (bool*)canTapButton
               size : (int)size
            buttons : (UIButton*)button
            stimuli : (NSArray*)stimuli
@@ -28,6 +31,12 @@
           nextView : (UIViewController*)nextView
 nextViewIdentifier : (NSString*)nextViewIdentifier
              delay : (double)delay
-     originContext : (UIViewController*)originContext;
+     originContext : (UIViewController*)originContext
+     measuresTimes : (bool*)measuresTimes
+   displayViewTime : (NSDate*)displayViewTime
+          stopTime : (NSDate*)stopTime
+   timesArrayLabel : (NSString*)timesArrayLabel;
+
+//-(NSMutableArray*)getTimesArray:(NSString *)input;
 
 @end

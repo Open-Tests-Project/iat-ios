@@ -15,7 +15,7 @@
 
 @interface XYZiat01 () {
     NSArray *stimuli1;
-    
+//    XYZRunTheTask *runObj;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButton;
@@ -33,22 +33,27 @@
 
 @implementation XYZiat01
 
+//NSDate *startTime;
+
 int count = 0;
 double delayInSeconds = 0.25;
 bool canTapButton = YES;
-//@synthesize button_left;
-//@synthesize button_right;
+bool measuresTimesIAT01 = NO;
+NSDate *startTimeIAT01;
+XYZRunTheTask *runTheTask;
+
 
 
 // :(NSInteger)buttonIndex
 
 -(IBAction)buttonsClicked:(id)sender {
     
+    
     // 2 ways to retrieve the label of the button
     // sender è un puntatore all'oggetto
     // che ha fatto la chiamata
     // il bottone premuto   
-    UIButton *button = (UIButton *)sender;
+    UIButton *buttonIAT01 = (UIButton *)sender;
     
     // NSString *buttonTitle = button.currentTitle;
     // NSLog(@"Button title: %@", buttonTitleShort);
@@ -77,9 +82,11 @@ bool canTapButton = YES;
     
     XYZiat02_intro *iat2Intro;
     
-    count = [XYZRunTheTask run : &canTapButton
-                          size : 19 // default 19
-                       buttons : button
+    NSDate *stopTimeIAT01 = [NSDate date];
+    
+    count = [runTheTask run : &canTapButton
+                          size : 1 // default 19
+                       buttons : buttonIAT01
                        stimuli : stimuli1
                 correctAnswers : correctAnswerIAt1
                          count : count
@@ -88,7 +95,11 @@ bool canTapButton = YES;
                       nextView : iat2Intro
             nextViewIdentifier : @"iat2Intro"
                          delay : delayInSeconds
-                 originContext : self];
+                 originContext : self
+                 measuresTimes : &measuresTimesIAT01
+               displayViewTime : (NSDate*)startTimeIAT01
+                      stopTime : (NSDate*)stopTimeIAT01
+               timesArrayLabel : nil];
     
     
     
@@ -204,12 +215,21 @@ bool canTapButton = YES;
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
+//    NSLog(@"now");
+    
 //    rounded buttons
 //    _leftButton.layer.borderWidth=1.0f;
 //    // #34AADC
 //    _leftButton.layer.borderColor = [UIColor blueColor].CGColor;
 //    // button_left.layer.borderWidth = 1.0;
 //    _leftButton.layer.cornerRadius = 10;
+    
+//    runObj = [[XYZRunTheTask alloc] init];
+    
+    runTheTask = [[XYZRunTheTask alloc] init];
+    
+    startTimeIAT01 = [NSDate date];
+
     
     [_leftButton setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButton setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_right"] forState:UIControlStateNormal];
@@ -220,6 +240,10 @@ bool canTapButton = YES;
     _stimuliLabel.text = stimuli1[count];
     
 //    NSLog(@"%@", stimuli1);
+    
+    
+
+    
 
     
 }

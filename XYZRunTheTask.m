@@ -8,6 +8,15 @@
 
 #import "XYZRunTheTask.h"
 
+@interface XYZRunTheTask () {
+//    NSMutableArray *times;
+}
+
+
+@end
+
+
+
 @implementation XYZRunTheTask
 
 //void ^delayedAction(bool, int, UILabel*, NSArray*) = ^(bool canTapButton, int count, UILabel *stimuliLabel, NSArray *stimuli)
@@ -32,7 +41,30 @@
 //    canTapButton = YES;
 //}
 
-+(void) invertBool:(bool)input
+NSDate *tempStartTime;
+//NSMutableArray *times;
+
+
+- (id)init {
+    self = [super init];
+    
+    if (self) {
+        // initialize instance variables here
+        
+        _times = [[NSMutableArray alloc] init];
+//        [_times addObject:@"ok"];
+        
+    }
+    
+    return self;
+}
+
+//-(NSMutableArray*)getTimesArray:(NSString *)input
+//{
+//    return _times;
+//}
+
+-(void) invertBool:(bool)input
 {
     if (input) {
         input = NO;
@@ -42,7 +74,7 @@
     }
 }
 
-+(int)         run : (bool*)canTapButton
+-(int)         run : (bool*)canTapButton
              size  : (int)size
            buttons : (UIButton*)button
            stimuli : (NSArray*)stimuli
@@ -54,9 +86,24 @@
 nextViewIdentifier : (NSString*)nextViewIdentifier
              delay : (double)delay
      originContext : (UIViewController*)originContext
+     measuresTimes : (bool*)measuresTimes
+   displayViewTime : (NSDate*)displayViewTime
+          stopTime : (NSDate*)stopTime
+   timesArrayLabel : (NSString*)timesArrayLabel
 
 
 {
+    
+//    NSDate *endTime;// = [NSDate date];
+//    NSLog(@"%f", [endTime timeIntervalSinceDate:startTime]);
+    
+    // the first measurement of time is taken from when the view is displayed
+    if (count == 0) {
+        tempStartTime = displayViewTime;
+    }
+    
+//    _times = [self getTimesArray:@"ok"];
+    NSLog(@"%@", self->_times);
     
     if (canTapButton) {
         
@@ -65,6 +112,12 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
             case 1:
                 if([correctAnswers[count] isEqualToString:@"left"]) {
                     
+                    // for millisecond:
+                    // [stopTime timeIntervalSinceDate:startTime] * 1000
+                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]]];
+                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]);
+//                    [self->times addObject:@"left"];
+                    
                     canTapButton = NO;
                     [errorImage setHidden:YES];
                     [stimuliLabel setHidden:YES];
@@ -72,6 +125,11 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     // go to the next view if the task is finish
                     if (count >= size)
                     {
+                        
+                        if (measuresTimes) {
+                            [[NSUserDefaults standardUserDefaults] setObject:_times forKey:timesArrayLabel];
+                        }
+                        
                         nextView = [originContext.storyboard instantiateViewControllerWithIdentifier:nextViewIdentifier];
                         [originContext.navigationController pushViewController:nextView animated:YES];
                         return count;
@@ -85,13 +143,19 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                         
                         [stimuliLabel setHidden:NO];
                         stimuliLabel.text = stimuli[count];
-                        NSLog(@"%d", count);
+                        
+                        tempStartTime = [NSDate date];
+                        
+                        NSLog(@"count: %d", count);
                         
                         //                        __block Person *aPerson = nil;
                         //                        canTapButton = YES;
                         if (!canTapButton) {
                             [self invertBool:canTapButton];
                         }
+                        
+//                        return [NSDate date];
+
                         
                     });
                     
@@ -109,13 +173,23 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
             case 2:
                 if([correctAnswers[count] isEqualToString:@"right"]) {
                     
+                    // for millisecond:
+                    // [stopTime timeIntervalSinceDate:startTime] * 1000
+                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]]];
+                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]);
+                    
                     canTapButton = NO;
                     [errorImage setHidden:YES];
                     [stimuliLabel setHidden:YES];
                     
                     // go to the next view if the task is finish
-                    if (count >= 19)
+                    if (count >= size)
                     {
+                        
+                        if (measuresTimes) {
+                            [[NSUserDefaults standardUserDefaults] setObject:_times forKey:timesArrayLabel];
+                        }
+                        
                         nextView = [originContext.storyboard instantiateViewControllerWithIdentifier:nextViewIdentifier];
                         [originContext.navigationController pushViewController:nextView animated:YES];
                         return count;
@@ -130,7 +204,10 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                         
                         [stimuliLabel setHidden:NO];
                         stimuliLabel.text = stimuli[count];
-                        NSLog(@"%d", count);
+                        
+                        tempStartTime = [NSDate date];
+                        
+                        NSLog(@"count : %d", count);
                         
 //                        __block Person *aPerson = nil;
 //                        canTapButton = YES;
@@ -155,6 +232,9 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
         
         
     } // end if (canTapButton)
+    
+    
+//    NSLog(@"%@", _times);
     
     return count;
     

@@ -18,8 +18,8 @@
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat03IntroRightLabel_OR;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat03IntroRightLabel_B;
 
-
 @property(nonatomic, readwrite, weak)IBOutlet UITextView *intro3;
+
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT3;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT3;
 

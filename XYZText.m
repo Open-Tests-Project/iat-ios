@@ -158,7 +158,8 @@
     
     // IAT-3 create the array that store the correct answer (left or right)
     NSArray *labelsArray = [self buildCategoryKeyNames:_LangObject[@"iat3_and_4_label_left"]];
-    NSArray *correctAnswerIat3 = [self buildCorrectAnswerArray:_LangObject[@"stimuli3"]firstStimuliOnTheLeft:_LangObject[labelsArray[0]]secondStimuliOnTheLeft:_LangObject[labelsArray[1]]];
+//    NSLog(@"%@", labelsArray);
+    NSArray *correctAnswerIat3 = [self buildCorrectAnswerArray:_LangObject[@"stimuli3"] firstStimuliOnTheLeft:_LangObject[labelsArray[0]] secondStimuliOnTheLeft:_LangObject[labelsArray[1]]];
     // store correctAnswerIat3 array
     [[NSUserDefaults standardUserDefaults] setObject:correctAnswerIat3 forKey:@"correctAnswerIat3"];
     
@@ -230,7 +231,7 @@
 //                         "Relatives"
 //                         ]
 //    return [[labelNames lowercaseString] stringByAppendingString:@"_category"];
-    
+//    NSLog(@"%@",labelNames);
     NSArray *temp = [[labelNames lowercaseString] componentsSeparatedByString:[NSString stringWithFormat:@"%@%@%@", @" ", _LangObject[@"or"], @" "]];
     
     NSArray *out = [NSArray arrayWithObjects:[self buildCategoryKeyName:temp[0]], [self buildCategoryKeyName:temp[1]], nil];
@@ -248,9 +249,12 @@
     NSArray *stimuliOnTheLeft = [firstStimuliOnTheLeft arrayByAddingObjectsFromArray:secondStimuliOnTheLeft];
     NSMutableArray *correctAnswers = [[NSMutableArray alloc] init];
     
-    
+//    NSLog(@"%@", stimuliOnTheLeft);
+
     for (NSString *stimulo in stimuliArray) {
-        
+//        NSLog(@"%@", stimulo);
+//        NSLog(@"%d", [stimuliOnTheLeft containsObject:stimulo]);
+//        NSLog(@"*****");
         if ([stimuliOnTheLeft containsObject:stimulo]) {
             [correctAnswers addObject:@"left"];
         }

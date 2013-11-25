@@ -11,7 +11,7 @@
 #import "XYZiat03IntroViewController.h"
 
 @interface XYZiat02ViewController () {
-     NSArray *stimuli2;
+     NSArray *stimuliIAT02;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT2;
@@ -26,121 +26,137 @@
 
 @end
 
+
+
 @implementation XYZiat02ViewController
 
-int countIAT2 = 0;
-double delayInSecondsIAT2 = 0.25;
+int countIAT02 = 0;
+double delayInSecondsIAT02 = 0.25;
 bool canTapButtonIAT2 = YES;
+bool measuresTimesIAT02 = NO;
+NSDate *startTimeIAT02;
+XYZRunTheTask *runTheTaskIAT02;
 
 
 -(IBAction)buttonsClickedIAT2:(id)sender
 {
     
-    UIButton *buttonsIAT2 = (UIButton *)sender;
-    NSArray *correctAnswerIAT2 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
-    int size = 1;
-    
-    if (canTapButtonIAT2) {
-        
-        switch (buttonsIAT2.tag) {
-                // left button
-            case 1:
-                if([correctAnswerIAT2[countIAT2] isEqualToString:@"left"]) {
-                    
-                    canTapButtonIAT2 = NO;
-                    [_errorImageIAT2 setHidden:YES];
-                    [_stimuliLabelIAT2 setHidden:YES];
-                    
-                    // go to the next view if the task is finish
-                    // +++ poi metti >= 19
-                    if (countIAT2 >= size)
-                    {
-                        NSLog(@"ok");
-                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
-                        [self.navigationController pushViewController:iat03Intro animated:YES];
-                        return;
-                    }
-                    
-                    countIAT2 += 1;
-                    
-                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSecondsIAT2 * NSEC_PER_SEC);
-                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-                        
-                        [_stimuliLabelIAT2 setHidden:NO];
-                        _stimuliLabelIAT2.text = stimuli2[countIAT2];
-                        NSLog(@"%d", countIAT2);
-                        
-                        canTapButtonIAT2 = YES;
-                        
-                    });
-                    
-                }
-                
-                else {
-                    
-                    //                NSLog(@"error");
-                    [_errorImageIAT2 setHidden:NO];
-                    
-                }
-                
-                break;
-                // right button
-            case 2:
-                if([correctAnswerIAT2[countIAT2] isEqualToString:@"right"]) {
-                    
-                    canTapButtonIAT2 = NO;
-                    [_errorImageIAT2 setHidden:YES];
-                    [_stimuliLabelIAT2 setHidden:YES];
-                    
-                    // go to the next view if the task is finish
-                    if (countIAT2 >= size)
-                    {
-                        NSLog(@"ok");
-                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
-                        [self.navigationController pushViewController:iat03Intro animated:YES];
-                        return;
-                    }
-                    
-                    countIAT2 += 1;
-                    
-                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSecondsIAT2 * NSEC_PER_SEC);
-                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void) {
-                        
-                        [_stimuliLabelIAT2 setHidden:NO];
-                        _stimuliLabelIAT2.text = stimuli2[countIAT2];
-                        NSLog(@"%d", countIAT2);
-                        
-                        canTapButtonIAT2 = YES;
-                        
-                    });
-                    
-                }
-                else {
-                    
-                    //                NSLog(@"error");
-                    [_errorImageIAT2 setHidden:NO];
-                    
-                }
-                break;
-            default:
-                break;
-        }
-        
-    } // end if (canTapButtonIAT2)
+    UIButton *buttonsIAT02 = (UIButton *)sender;
+    NSArray *correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
     
     
+    XYZiat03IntroViewController *iat03Intro;
     
-//    countIAT2 = [XYZRunTheTask run: &canTapButtonIAT2
-//               buttons: buttonsIAT2
-//               stimuli: stimuli2
-//        correctAnswers: correctAnswerIAT2
-//                 count: countIAT2
-//            errorImage: _errorImageIAT2
-//          stimuliLabel: _stimuliLabelIAT2
-//              nextView: iat3Intro
-//    nextViewIdentifier: @"iat03Intro"
-//                 delay: delayInSecondsIAT2
-//         originContext: self];
+    NSDate *stopTimeIAT02 = [NSDate date];
+    
+    countIAT02 = [runTheTaskIAT02 run : &canTapButtonIAT2
+                          size : 1 // default 19
+                       buttons : buttonsIAT02
+                       stimuli : stimuliIAT02
+                correctAnswers : correctAnswerIAT02
+                         count : countIAT02
+                    errorImage : _errorImageIAT2
+                  stimuliLabel : _stimuliLabelIAT2
+                      nextView : iat03Intro
+            nextViewIdentifier : @"iat03Intro"
+                         delay : delayInSecondsIAT02
+                 originContext : self
+                 measuresTimes : &measuresTimesIAT02
+               displayViewTime : (NSDate*)startTimeIAT02
+                      stopTime : (NSDate*)stopTimeIAT02
+               timesArrayLabel : nil];
+    
+//    if (canTapButtonIAT2) {
+//        
+//        switch (buttonsIAT2.tag) {
+//                // left button
+//            case 1:
+//                if([correctAnswerIAT2[countIAT2] isEqualToString:@"left"]) {
+//                    
+//                    canTapButtonIAT2 = NO;
+//                    [_errorImageIAT2 setHidden:YES];
+//                    [_stimuliLabelIAT2 setHidden:YES];
+//                    
+//                    // go to the next view if the task is finish
+//                    // +++ poi metti >= 19
+//                    if (countIAT2 >= size)
+//                    {
+//                        NSLog(@"ok");
+//                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
+//                        [self.navigationController pushViewController:iat03Intro animated:YES];
+//                        return;
+//                    }
+//                    
+//                    countIAT2 += 1;
+//                    
+//                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSecondsIAT2 * NSEC_PER_SEC);
+//                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                        
+//                        [_stimuliLabelIAT2 setHidden:NO];
+//                        _stimuliLabelIAT2.text = stimuli2[countIAT2];
+//                        NSLog(@"%d", countIAT2);
+//                        
+//                        canTapButtonIAT2 = YES;
+//                        
+//                    });
+//                    
+//                }
+//                
+//                else {
+//                    
+//                    //                NSLog(@"error");
+//                    [_errorImageIAT2 setHidden:NO];
+//                    
+//                }
+//                
+//                break;
+//                // right button
+//            case 2:
+//                if([correctAnswerIAT2[countIAT2] isEqualToString:@"right"]) {
+//                    
+//                    canTapButtonIAT2 = NO;
+//                    [_errorImageIAT2 setHidden:YES];
+//                    [_stimuliLabelIAT2 setHidden:YES];
+//                    
+//                    // go to the next view if the task is finish
+//                    if (countIAT2 >= size)
+//                    {
+//                        NSLog(@"ok");
+//                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
+//                        [self.navigationController pushViewController:iat03Intro animated:YES];
+//                        return;
+//                    }
+//                    
+//                    countIAT2 += 1;
+//                    
+//                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSecondsIAT2 * NSEC_PER_SEC);
+//                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void) {
+//                        
+//                        [_stimuliLabelIAT2 setHidden:NO];
+//                        _stimuliLabelIAT2.text = stimuli2[countIAT2];
+//                        NSLog(@"%d", countIAT2);
+//                        
+//                        canTapButtonIAT2 = YES;
+//                        
+//                    });
+//                    
+//                }
+//                else {
+//                    
+//                    //                NSLog(@"error");
+//                    [_errorImageIAT2 setHidden:NO];
+//                    
+//                }
+//                break;
+//            default:
+//                break;
+//        }
+//        
+//    } // end if (canTapButtonIAT2)
+    
+    
+    
+
     
     
     
@@ -160,11 +176,17 @@ bool canTapButtonIAT2 = YES;
 {
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
+    
+    startTimeIAT02 = [NSDate date];
+    
+    runTheTaskIAT02 = [[XYZRunTheTask alloc] init];
+
+    
     [_leftButtonIAT2 setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonIAT2 setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_right"] forState:UIControlStateNormal];
     
-    stimuli2 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli2"];
-    _stimuliLabelIAT2.text = stimuli2[countIAT2];
+    stimuliIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli2"];
+    _stimuliLabelIAT2.text = stimuliIAT02[countIAT02];
     
     _iat2LabelLeft.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat2_label_left"];
     _iat2LabelRight.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat2_label_right"];
