@@ -32,8 +32,6 @@
 
 int countIAT02 = 0;
 double delayInSecondsIAT02 = 0.25;
-bool canTapButtonIAT2 = YES;
-bool measuresTimesIAT02 = NO;
 NSDate *startTimeIAT02;
 XYZRunTheTask *runTheTaskIAT02;
 
@@ -44,27 +42,30 @@ XYZRunTheTask *runTheTaskIAT02;
     UIButton *buttonsIAT02 = (UIButton *)sender;
     NSArray *correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
     
-    
     XYZiat03IntroViewController *iat03Intro;
-    
     NSDate *stopTimeIAT02 = [NSDate date];
     
-    countIAT02 = [runTheTaskIAT02 run : &canTapButtonIAT2
-                          size : 1 // default 19
-                       buttons : buttonsIAT02
-                       stimuli : stimuliIAT02
-                correctAnswers : correctAnswerIAT02
-                         count : countIAT02
-                    errorImage : _errorImageIAT2
-                  stimuliLabel : _stimuliLabelIAT2
-                      nextView : iat03Intro
-            nextViewIdentifier : @"iat03Intro"
-                         delay : delayInSecondsIAT02
-                 originContext : self
-                 measuresTimes : &measuresTimesIAT02
-               displayViewTime : (NSDate*)startTimeIAT02
-                      stopTime : (NSDate*)stopTimeIAT02
-               timesArrayLabel : nil];
+    bool canTapButtonIAT2 = YES;
+    bool measuresTimesIAT02 = NO;
+//    NSLog(measuresTimesIAT02 ? @"Yes" : @"No");
+    
+    
+    countIAT02 = [runTheTaskIAT02   run : canTapButtonIAT2
+                                   size : 1 // default 19
+                                buttons : buttonsIAT02
+                                stimuli : stimuliIAT02
+                         correctAnswers : correctAnswerIAT02
+                                  count : countIAT02
+                             errorImage : _errorImageIAT2
+                           stimuliLabel : _stimuliLabelIAT2
+                               nextView : iat03Intro
+                     nextViewIdentifier : @"iat03Intro"
+                                  delay : delayInSecondsIAT02
+                          originContext : self
+                          measuresTimes : measuresTimesIAT02
+                        displayViewTime : (NSDate*)startTimeIAT02
+                               stopTime : (NSDate*)stopTimeIAT02
+                        timesArrayLabel : nil];
     
 //    if (canTapButtonIAT2) {
 //        

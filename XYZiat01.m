@@ -37,8 +37,6 @@
 
 int count = 0;
 double delayInSeconds = 0.25;
-bool canTapButton = YES;
-bool measuresTimesIAT01 = NO;
 NSDate *startTimeIAT01;
 XYZRunTheTask *runTheTask;
 
@@ -84,7 +82,13 @@ XYZRunTheTask *runTheTask;
     
     NSDate *stopTimeIAT01 = [NSDate date];
     
-    count = [runTheTask run : &canTapButton
+//    NSLog(canTapButton ? @"Yes" : @"No");
+//    NSLog(measuresTimesIAT01 ? @"Yes" : @"No");
+    
+    bool canTapButton = YES;
+    bool measuresTimesIAT01 = NO;
+    
+    count = [runTheTask    run : canTapButton
                           size : 1 // default 19
                        buttons : buttonIAT01
                        stimuli : stimuli1
@@ -96,10 +100,10 @@ XYZRunTheTask *runTheTask;
             nextViewIdentifier : @"iat2Intro"
                          delay : delayInSeconds
                  originContext : self
-                 measuresTimes : &measuresTimesIAT01
+                 measuresTimes : measuresTimesIAT01
                displayViewTime : (NSDate*)startTimeIAT01
                       stopTime : (NSDate*)stopTimeIAT01
-               timesArrayLabel : nil];
+               timesArrayLabel : @""];
     
     
     

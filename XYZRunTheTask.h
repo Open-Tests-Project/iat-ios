@@ -20,7 +20,7 @@
 //              stimuli:(NSArray*)stimuli;
 
 
--(int)         run : (bool*)canTapButton
+-(int)         run : (bool)canTapButton
               size : (int)size
            buttons : (UIButton*)button
            stimuli : (NSArray*)stimuli
@@ -32,7 +32,7 @@
 nextViewIdentifier : (NSString*)nextViewIdentifier
              delay : (double)delay
      originContext : (UIViewController*)originContext
-     measuresTimes : (bool*)measuresTimes
+     measuresTimes : (bool)measuresTimes
    displayViewTime : (NSDate*)displayViewTime
           stopTime : (NSDate*)stopTime
    timesArrayLabel : (NSString*)timesArrayLabel;

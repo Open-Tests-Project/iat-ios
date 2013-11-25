@@ -86,6 +86,10 @@
     // IAT-2 intro
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro2"]forKey:@"intro2"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro3"]forKey:@"intro3"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro4"]forKey:@"intro4"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro5"]forKey:@"intro5"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro6"]forKey:@"intro6"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro7"]forKey:@"intro7"];
 //    NSLog(@"%@",_LangObject[@"intro2"]);
 
 // +++ LABELS +++
@@ -118,7 +122,7 @@
     _LangObject[@"iat5_label_right"] = _LangObject[@"iat1_label_left"];
     // store the 2 labels for iat5
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat5_label_left"]forKey:@"iat5_label_left"];
-    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat5_label_left"]forKey:@"iat5_label_left"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat5_label_right"]forKey:@"iat5_label_right"];
 
 // ### build the 2 labels for iat6 and iat7
     _LangObject[@"iat6_and_7_label_left"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_right"], _LangObject[@"or"], _LangObject[@"iat2_label_left"]];

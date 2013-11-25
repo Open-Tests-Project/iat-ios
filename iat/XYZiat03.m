@@ -37,8 +37,6 @@
 
 int countIAT03 = 0;
 double delayInSecondsIAT03 = 0.25;
-bool canTapButtonIAT3 = YES;
-bool measuresTimesIAT03 = YES;
 NSDate *startTimeIAT03;
 XYZRunTheTask *runTheTaskIAT03;
 
@@ -54,22 +52,25 @@ XYZRunTheTask *runTheTaskIAT03;
     
 //    NSLog(@"%@", correctAnswerIAT03);
     
-    countIAT03 = [runTheTaskIAT03 run : &canTapButtonIAT3
-                               size : 19 // default 19
-                            buttons : buttonsIAT03
-                            stimuli : stimuliIAT03
-                     correctAnswers : correctAnswerIAT03
-                              count : countIAT03
-                         errorImage : _errorImageIAT03
-                       stimuliLabel : _stimuliLabelIAT03
-                           nextView : iat04Intro
-                 nextViewIdentifier : @"iat04Intro"
-                              delay : delayInSecondsIAT03
-                      originContext : self
-                      measuresTimes : &measuresTimesIAT03
-                    displayViewTime : (NSDate*)startTimeIAT03
-                           stopTime : (NSDate*)stopTimeIAT03
-                    timesArrayLabel : @"timesArrayIAT03"];
+    bool canTapButtonIAT3 = YES;
+    bool measuresTimesIAT03 = YES;
+    
+    countIAT03 = [runTheTaskIAT03 run : canTapButtonIAT3
+                                 size : 1 // default 19
+                              buttons : buttonsIAT03
+                              stimuli : stimuliIAT03
+                       correctAnswers : correctAnswerIAT03
+                                count : countIAT03
+                           errorImage : _errorImageIAT03
+                         stimuliLabel : _stimuliLabelIAT03
+                             nextView : iat04Intro
+                   nextViewIdentifier : @"iat04Intro"
+                                delay : delayInSecondsIAT03
+                        originContext : self
+                        measuresTimes : measuresTimesIAT03
+                      displayViewTime : (NSDate*)startTimeIAT03
+                             stopTime : (NSDate*)stopTimeIAT03
+                      timesArrayLabel : @"timesArrayIAT03"];
     
     
 }

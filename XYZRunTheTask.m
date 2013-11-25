@@ -74,7 +74,7 @@ NSDate *tempStartTime;
     }
 }
 
--(int)         run : (bool*)canTapButton
+-(int)         run : (bool)canTapButton
              size  : (int)size
            buttons : (UIButton*)button
            stimuli : (NSArray*)stimuli
@@ -86,7 +86,7 @@ NSDate *tempStartTime;
 nextViewIdentifier : (NSString*)nextViewIdentifier
              delay : (double)delay
      originContext : (UIViewController*)originContext
-     measuresTimes : (bool*)measuresTimes
+     measuresTimes : (bool)measuresTimes
    displayViewTime : (NSDate*)displayViewTime
           stopTime : (NSDate*)stopTime
    timesArrayLabel : (NSString*)timesArrayLabel
@@ -103,7 +103,14 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
     }
     
 //    _times = [self getTimesArray:@"ok"];
-    NSLog(@"%@", self->_times);
+//    measuresTimes = NO;
+//    if(measuresTimes) {
+//        NSLog(measuresTimes ? @"Yes" : @"No");
+//    }
+    
+//    NSLog(measuresTimes ? @"Yes" : @"No");
+
+
     
     if (canTapButton) {
         
@@ -127,6 +134,7 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     {
                         
                         if (measuresTimes) {
+                            NSLog(@"ok");
                             [[NSUserDefaults standardUserDefaults] setObject:_times forKey:timesArrayLabel];
                         }
                         
