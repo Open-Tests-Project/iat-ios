@@ -13,6 +13,8 @@
 
 @interface XYZiat06 () {
     NSArray *stimuliIAT06;
+    NSArray *correctAnswerIAT06;
+    NSArray *colorStimuliLabelArrayIAT06;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat06LeftLabel_A;
@@ -40,22 +42,22 @@ int countIAT06 = 0;
 double delayInSecondsIAT06 = 0.25;
 NSDate *startTimeIAT06;
 XYZRunTheTask *runTheTaskIAT06;
+bool canTapButtonIAT6 = YES;
+bool measuresTimesIAT06 = YES;
+bool changeStimuliLabelIAT06 = YES;
 
 
 -(IBAction)buttonsClickedIAT06:(id)sender
 {
     
     UIButton *buttonsIAT06 = (UIButton *)sender;
-    NSArray *correctAnswerIAT06 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat6"];
     
     // next intro
     XYZiat07Intro *iat07Intro;
     
     NSDate *stopTimeIAT06 = [NSDate date];
     
-    bool canTapButtonIAT6 = YES;
-    bool measuresTimesIAT06 = YES;
-    
+
     countIAT06 = [runTheTaskIAT06 run : canTapButtonIAT6
                                  size : 1 // default 19
                               buttons : buttonsIAT06
@@ -71,7 +73,9 @@ XYZRunTheTask *runTheTaskIAT06;
                         measuresTimes : measuresTimesIAT06
                       displayViewTime : (NSDate*)startTimeIAT06
                              stopTime : (NSDate*)stopTimeIAT06
-                      timesArrayLabel : @"timesArrayIAT06"];
+                      timesArrayLabel : @"timesArrayIAT06"
+                   changeColorStimuli : changeStimuliLabelIAT06
+               colorStimuliLabelArray : colorStimuliLabelArrayIAT06];
     
     
 }
@@ -91,8 +95,6 @@ XYZRunTheTask *runTheTaskIAT06;
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
-    startTimeIAT06 = [NSDate date];
-    
     runTheTaskIAT06 = [[XYZRunTheTask alloc] init];
     
     NSArray *tempLeftLabel = [[[NSUserDefaults standardUserDefaults] objectForKey:@"iat6_and_7_label_left"]
@@ -106,11 +108,16 @@ XYZRunTheTask *runTheTaskIAT06;
     _iat06RightLabel_OR.text = tempRightLabel[1];
     _iat06RightLabel_B.text = tempRightLabel[2];
     
+    correctAnswerIAT06 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat6"];
+    colorStimuliLabelArrayIAT06 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"colorStimuliLabelIAT6"];
+    
     stimuliIAT06 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli6"];
     _stimuliLabelIAT06.text = stimuliIAT06[countIAT06];
     
     [_leftButtonTaskIAT06 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonTaskIAT06 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
+    
+    startTimeIAT06 = [NSDate date];
     
 }
 

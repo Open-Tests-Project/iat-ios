@@ -12,6 +12,8 @@
 
 @interface XYZiat07 () {
     NSArray *stimuliIAT07;
+    NSArray *correctAnswerIAT07;
+    NSArray *colorStimuliLabelArrayIAT07;
 }
 
 
@@ -41,21 +43,19 @@ int countIAT07 = 0;
 double delayInSecondsIAT07 = 0.25;
 NSDate *startTimeIAT07;
 XYZRunTheTask *runTheTaskIAT07;
-
+bool canTapButtonIAT7 = YES;
+bool measuresTimesIAT07 = YES;
+bool changeStimuliLabelIAT07 = YES;
 
 -(IBAction)buttonsClickedIAT07:(id)sender
 {
     
     UIButton *buttonsIAT07 = (UIButton *)sender;
-    NSArray *correctAnswerIAT07 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat7"];
     
     // next intro
     XYZExplanation *explanationView;
     
     NSDate *stopTimeIAT07 = [NSDate date];
-    
-    bool canTapButtonIAT7 = YES;
-    bool measuresTimesIAT07 = YES;
     
     countIAT07 = [runTheTaskIAT07 run : canTapButtonIAT7
                                  size : 1 // default 39
@@ -72,7 +72,9 @@ XYZRunTheTask *runTheTaskIAT07;
                         measuresTimes : measuresTimesIAT07
                       displayViewTime : (NSDate*)startTimeIAT07
                              stopTime : (NSDate*)stopTimeIAT07
-                      timesArrayLabel : @"timesArrayIAT07"];
+                      timesArrayLabel : @"timesArrayIAT07"
+                   changeColorStimuli : changeStimuliLabelIAT07
+               colorStimuliLabelArray : colorStimuliLabelArrayIAT07];
     
     
 }
@@ -92,9 +94,6 @@ XYZRunTheTask *runTheTaskIAT07;
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
-    
-    startTimeIAT07 = [NSDate date];
-    
     runTheTaskIAT07 = [[XYZRunTheTask alloc] init];
     
     NSArray *tempLeftLabel = [[[NSUserDefaults standardUserDefaults] objectForKey:@"iat6_and_7_label_left"]
@@ -108,11 +107,16 @@ XYZRunTheTask *runTheTaskIAT07;
     _iat07RightLabel_OR.text = tempRightLabel[1];
     _iat07RightLabel_B.text = tempRightLabel[2];
     
+    correctAnswerIAT07 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat7"];
+    colorStimuliLabelArrayIAT07 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"colorStimuliLabelIAT7"];
+    
     stimuliIAT07 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli7"];
     _stimuliLabelIAT07.text = stimuliIAT07[countIAT07];
     
     [_leftButtonTaskIAT07 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonTaskIAT07 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
+    
+    startTimeIAT07 = [NSDate date];
     
 }
 

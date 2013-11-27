@@ -74,23 +74,39 @@ NSDate *tempStartTime;
     }
 }
 
--(int)         run : (bool)canTapButton
-             size  : (int)size
-           buttons : (UIButton*)button
-           stimuli : (NSArray*)stimuli
-    correctAnswers : (NSArray*)correctAnswers
-             count : (int)count
-        errorImage : (UIImageView*)errorImage
-      stimuliLabel : (UILabel*)stimuliLabel
-          nextView : (UIViewController*)nextView
-nextViewIdentifier : (NSString*)nextViewIdentifier
-             delay : (double)delay
-     originContext : (UIViewController*)originContext
-     measuresTimes : (bool)measuresTimes
-   displayViewTime : (NSDate*)displayViewTime
-          stopTime : (NSDate*)stopTime
-   timesArrayLabel : (NSString*)timesArrayLabel
++(void) changeColorToStimuliLabel:(NSArray*)colorStimuliLabelArray onLabel:(UILabel*)stimuliLabel count:(int)count
+{
+    if ([colorStimuliLabelArray[count] isEqual: @"blackColor"]) {
+        stimuliLabel.textColor = [UIColor blackColor];
+    }
+    else {
+        stimuliLabel.textColor = [UIColor greenColor];
+    }
+    
+//    NSLog(@"%@",colorStimuliLabelArray[count]);
+    
+}
 
+
+
+-(int)             run : (bool)canTapButton
+                 size  : (int)size
+               buttons : (UIButton*)button
+               stimuli : (NSArray*)stimuli
+        correctAnswers : (NSArray*)correctAnswers
+                 count : (int)count
+            errorImage : (UIImageView*)errorImage
+          stimuliLabel : (UILabel*)stimuliLabel
+              nextView : (UIViewController*)nextView
+    nextViewIdentifier : (NSString*)nextViewIdentifier
+                 delay : (double)delay
+         originContext : (UIViewController*)originContext
+         measuresTimes : (bool)measuresTimes
+       displayViewTime : (NSDate*)displayViewTime
+              stopTime : (NSDate*)stopTime
+       timesArrayLabel : (NSString*)timesArrayLabel
+    changeColorStimuli : (bool)changeColorStimuliLabel
+colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
 
 {
     
@@ -121,8 +137,8 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     
                     // for millisecond:
                     // [stopTime timeIntervalSinceDate:startTime] * 1000
-                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]]];
-                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]);
+                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]*1000]];
+                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]*1000);
 //                    [self->times addObject:@"left"];
                     
                     canTapButton = NO;
@@ -148,6 +164,19 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_SEC);
                     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
                         
+                        // assign the color of the label
+                        if(changeColorStimuliLabel) {
+                            
+//                            if ([colorStimuliLabelArray[count] isEqual: @"blackColor"]) {
+//                                stimuliLabel.textColor = [UIColor blackColor];
+//                            }
+//                            else {
+//                                stimuliLabel.textColor = [UIColor greenColor];
+//                            }
+                            
+                            [XYZRunTheTask changeColorToStimuliLabel:colorStimuliLabelArray onLabel:stimuliLabel count:count];
+        
+                        }
                         
                         [stimuliLabel setHidden:NO];
                         stimuliLabel.text = stimuli[count];
@@ -183,8 +212,8 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     
                     // for millisecond:
                     // [stopTime timeIntervalSinceDate:startTime] * 1000
-                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]]];
-                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]);
+                    [_times addObject:[NSNumber numberWithDouble:[stopTime timeIntervalSinceDate:tempStartTime]*1000]];
+                    NSLog(@"time: %f", [stopTime timeIntervalSinceDate:tempStartTime]*1000);
                     
                     canTapButton = NO;
                     [errorImage setHidden:YES];
@@ -208,7 +237,12 @@ nextViewIdentifier : (NSString*)nextViewIdentifier
                     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_SEC);
                     dispatch_after(popTime, dispatch_get_main_queue(), ^(void) {
                         
-//                        (bool *) =^(bool *canTapButton)
+                        // assign the color at the stimuli label
+                        if(changeColorStimuliLabel) {
+                    
+                            [XYZRunTheTask changeColorToStimuliLabel:colorStimuliLabelArray onLabel:stimuliLabel count:count];
+                            
+                        }
                         
                         [stimuliLabel setHidden:NO];
                         stimuliLabel.text = stimuli[count];

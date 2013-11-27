@@ -25,9 +25,12 @@
 @property(strong, nonatomic) NSString *rightButtonText;
 
 @property (nonatomic, readwrite, weak) IBOutlet UILabel *enterTheName;
-@property(nonatomic, readwrite, weak)IBOutlet UIButton *startButton;
+@property(nonatomic, readwrite, weak) IBOutlet UIButton *startButton;
+@property(nonatomic, readwrite, weak) IBOutlet UITextField *partecipantName;
 //@property(nonatomic, readwrite, weak)IBOutlet UIBarButtonItem *startButton;
 //@property (nonatomic) JSValue* multiply;
+
+-(IBAction)dismissKeyboard:(id)sender;
 
 @end
 
@@ -37,6 +40,11 @@
 
 //@synthesize iat1_intro_left_label;
 //@synthesize iat1_intro_left_label_text;
+
+-(IBAction)dismissKeyboard:(id)sender
+{
+    [self.view endEditing:YES];
+}
 
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender
 {
@@ -56,6 +64,8 @@
         destViewController.rightButtonText = Text.LangObject[@"right"];
         
     }
+    
+    [[NSUserDefaults standardUserDefaults] setObject:_partecipantName.text forKey:@"partecipantName"];
     
 //    if ([segue.identifier isEqualToString:@"iat1_intro_iat1_task_segue"])
 //    {

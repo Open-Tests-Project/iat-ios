@@ -12,6 +12,8 @@
 
 @interface XYZiat03 () {
     NSArray *stimuliIAT03;
+    NSArray *correctAnswerIAT03;
+    NSArray *colorStimuliLabelArrayIAT03;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat03LeftLabel_A;
@@ -39,21 +41,17 @@ int countIAT03 = 0;
 double delayInSecondsIAT03 = 0.25;
 NSDate *startTimeIAT03;
 XYZRunTheTask *runTheTaskIAT03;
+bool canTapButtonIAT3 = YES;
+bool measuresTimesIAT03 = YES;
+bool changeStimuliLabelIAT03 = YES;
 
 -(IBAction)buttonsClickedIAT03:(id)sender
 {
     
     UIButton *buttonsIAT03 = (UIButton *)sender;
-    NSArray *correctAnswerIAT03 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat3"];
-    
     XYZiat04Intro *iat04Intro;
-    
     NSDate *stopTimeIAT03 = [NSDate date];
     
-//    NSLog(@"%@", correctAnswerIAT03);
-    
-    bool canTapButtonIAT3 = YES;
-    bool measuresTimesIAT03 = YES;
     
     countIAT03 = [runTheTaskIAT03 run : canTapButtonIAT3
                                  size : 1 // default 19
@@ -70,7 +68,9 @@ XYZRunTheTask *runTheTaskIAT03;
                         measuresTimes : measuresTimesIAT03
                       displayViewTime : (NSDate*)startTimeIAT03
                              stopTime : (NSDate*)stopTimeIAT03
-                      timesArrayLabel : @"timesArrayIAT03"];
+                      timesArrayLabel : @"timesArrayIAT03"
+                   changeColorStimuli : changeStimuliLabelIAT03
+               colorStimuliLabelArray : colorStimuliLabelArrayIAT03];
     
     
 }
@@ -90,7 +90,6 @@ XYZRunTheTask *runTheTaskIAT03;
     
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
-    startTimeIAT03 = [NSDate date];
     
     runTheTaskIAT03 = [[XYZRunTheTask alloc] init];
     
@@ -109,12 +108,18 @@ XYZRunTheTask *runTheTaskIAT03;
 //    NSLog(@"%@", tempLeftLabel);
 //    NSLog(@"%@", tempRightLabel);
 
+    correctAnswerIAT03 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat3"];
+    colorStimuliLabelArrayIAT03 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"colorStimuliLabelIAT3"];
     
     stimuliIAT03 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli3"];
+    // assign the color of the first stimulo 
+    [XYZRunTheTask changeColorToStimuliLabel:colorStimuliLabelArrayIAT03 onLabel:_stimuliLabelIAT03 count:countIAT03];
     _stimuliLabelIAT03.text = stimuliIAT03[countIAT03];
     
     [_leftButtonTaskIAT03 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonTaskIAT03 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
+    
+    startTimeIAT03 = [NSDate date];
     
 }
 

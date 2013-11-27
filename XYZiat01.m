@@ -15,6 +15,7 @@
 
 @interface XYZiat01 () {
     NSArray *stimuli1;
+    NSArray *correctAnswerIAt1;
 //    XYZRunTheTask *runObj;
 }
 
@@ -39,7 +40,9 @@ int count = 0;
 double delayInSeconds = 0.25;
 NSDate *startTimeIAT01;
 XYZRunTheTask *runTheTask;
-
+bool canTapButton = YES;
+bool measuresTimesIAT01 = NO;
+bool changeStimuliLabelIAT01 = NO;
 
 
 // :(NSInteger)buttonIndex
@@ -61,16 +64,10 @@ XYZRunTheTask *runTheTask;
     
     // NSLog(@"Button tag: %ld", (long)button.tag);
     
-    // +++
-    // string comparison
-    //NSString *hat = @"cappello";
-    //if([hat isEqualToString:@"Sombrero"]) {
-    //}
-    NSArray *correctAnswerIAt1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat1"];
-    // +++ default is 19
-//    int size = 1;
     
-//    NSLog(@"%@", stimuli1);
+    
+//    NSArray *correctAnswerIAt1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat1"];
+    
     
 //    if (count >= 19) {
 //        XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
@@ -84,9 +81,6 @@ XYZRunTheTask *runTheTask;
     
 //    NSLog(canTapButton ? @"Yes" : @"No");
 //    NSLog(measuresTimesIAT01 ? @"Yes" : @"No");
-    
-    bool canTapButton = YES;
-    bool measuresTimesIAT01 = NO;
     
     count = [runTheTask    run : canTapButton
                           size : 1 // default 19
@@ -103,7 +97,9 @@ XYZRunTheTask *runTheTask;
                  measuresTimes : measuresTimesIAT01
                displayViewTime : (NSDate*)startTimeIAT01
                       stopTime : (NSDate*)stopTimeIAT01
-               timesArrayLabel : @""];
+               timesArrayLabel : @""
+            changeColorStimuli : changeStimuliLabelIAT01
+        colorStimuliLabelArray : nil];
     
     
     
@@ -232,7 +228,7 @@ XYZRunTheTask *runTheTask;
     
     runTheTask = [[XYZRunTheTask alloc] init];
     
-    startTimeIAT01 = [NSDate date];
+    correctAnswerIAt1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat1"];
 
     
     [_leftButton setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_left"] forState:UIControlStateNormal];
@@ -243,11 +239,14 @@ XYZRunTheTask *runTheTask;
     stimuli1 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli1"];
     _stimuliLabel.text = stimuli1[count];
     
+//    NSArray *prova = @[[UIColor greenColor]];
+//    _stimuliLabel.textColor = prova[0];
+    
 //    NSLog(@"%@", stimuli1);
     
     
 
-    
+    startTimeIAT01 = [NSDate date];
 
     
 }

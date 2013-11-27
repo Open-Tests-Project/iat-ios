@@ -12,8 +12,8 @@
 @interface XYZText ()
 
 -(NSArray*)buildStimuliForTask1_2_5:(NSArray*)input1 secondInput:(NSArray*)input2;
--(NSArray*)buildStimuliForTask3_6:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4;
--(NSArray*)buildStimuliForTask4_7:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4;
+-(NSArray*)buildStimuliForTask3_6:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4 labelForColorStimuliLabelArray:(NSString*)labelForColorStimuliLabelArray;
+-(NSArray*)buildStimuliForTask4_7:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4 labelForColorStimuliLabelArray:(NSString*)labelForColorStimuliLabelArray;
 
 
 
@@ -110,8 +110,6 @@
 // ### build the labels for iat3 and iat4
     _LangObject[@"iat3_and_4_label_left"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_left"], _LangObject[@"or"], _LangObject[@"iat2_label_left"]];
     
-//    _LangObject[@"iat3_and_4_label_left"] = @"male\nor\nfemale";
-    
     _LangObject[@"iat3_and_4_label_right"] = [NSString stringWithFormat:@"%@ %@ %@", _LangObject[@"iat1_label_right"], _LangObject[@"or"], _LangObject[@"iat2_label_right"]];
     // store the 2 labels for iat3 and iat4
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"iat3_and_4_label_left"]forKey:@"iat3_and_4_label_left"];
@@ -156,7 +154,7 @@
     
     
 // ### build the set of stimuli for the 3 sub-task
-    _LangObject[@"stimuli3"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    _LangObject[@"stimuli3"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"] labelForColorStimuliLabelArray:@"colorStimuliLabelIAT3"];
     // store stimuli3 array
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli3"] forKey:@"stimuli3"];
     
@@ -169,7 +167,7 @@
     
     
 // ### build the set of stimuli for the 4 sub-task
-    _LangObject[@"stimuli4"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    _LangObject[@"stimuli4"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"] labelForColorStimuliLabelArray:@"colorStimuliLabelIAT4"];
     // store stimuli4 array
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli4"] forKey:@"stimuli4"];
     
@@ -194,7 +192,7 @@
     
     
 // ### build the set of stimuli for the 6 sub-task
-    _LangObject[@"stimuli6"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    _LangObject[@"stimuli6"] = [self buildStimuliForTask3_6:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"] labelForColorStimuliLabelArray:@"colorStimuliLabelIAT6"];
     // store stimuli6 array
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli6"] forKey:@"stimuli6"];
     
@@ -206,7 +204,7 @@
     
 
 // ### build the set of stimuli for the 7 sub-task
-    _LangObject[@"stimuli7"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"]];
+    _LangObject[@"stimuli7"] = [self buildStimuliForTask4_7:_LangObject[@"male_category"] secondInput:_LangObject[@"female_category"] thirdInput:_LangObject[@"career_category"]  fourthInput:_LangObject[@"family_category"] labelForColorStimuliLabelArray:@"colorStimuliLabelIAT7"];
     // store stimuli7 array
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"stimuli7"] forKey:@"stimuli7"];
 
@@ -243,9 +241,33 @@
     return out;
 }
 
+-(NSString*)translateLabel:(NSString*)labelName
+{
+    if ([_langOnTheDevice isEqualToString:@"it"]) {
+        if ([labelName  isEqual: @"maschi"]) {
+            return @"male";
+        }
+        else if ([labelName  isEqual: @"femmine"]) {
+            return @"female";
+        }
+        else if ([labelName  isEqual: @"lavoro"]) {
+            return @"career";
+        }
+        else {
+            return @"family";
+        }
+    }
+    else {
+        return labelName;
+    }
+
+}
+
 -(NSString*)buildCategoryKeyName:(NSString*)labelName
 {
-    return [[labelName lowercaseString] stringByAppendingString:@"_category"];
+//    labelName = [self translateLabel:labelName];
+//    NSLog(labelName);
+    return [[self translateLabel:[labelName lowercaseString]] stringByAppendingString:@"_category"];
 }
 
 -(NSArray*)buildCorrectAnswerArray:(NSArray*)stimuliArray firstStimuliOnTheLeft:(NSArray*)firstStimuliOnTheLeft secondStimuliOnTheLeft:(NSArray*)secondStimuliOnTheLeft
@@ -298,7 +320,7 @@
 }
 
 
--(NSArray*)buildStimuliForTask3_6:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4
+-(NSArray*)buildStimuliForTask3_6:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4 labelForColorStimuliLabelArray:(NSString*)labelForColorStimuliLabelArray
 {
     NSArray *temp1 = [[input1 shuffledArray] subarrayWithRange:NSMakeRange(0, 5)];
     NSArray *temp2 = [[input2 shuffledArray] subarrayWithRange:NSMakeRange(0, 5)];
@@ -310,17 +332,45 @@
     
     NSArray *out = [[tempOut1 arrayByAddingObjectsFromArray:tempOut2] shuffledArray];
     
-    return [out shuffledArray];
+    out = [out shuffledArray];
+    
+    // store array of color of the stimulus lable
+    NSMutableArray *colorStimuliLabelIAT = [[NSMutableArray alloc] init];
+    for (NSString *stimulo in out) {
+        if ([input1 containsObject:stimulo] || [input2 containsObject:stimulo]) {
+            [colorStimuliLabelIAT addObject:@"blackColor"];
+        }
+        else {
+            [colorStimuliLabelIAT addObject:@"greenColor"];
+        }
+    }
+    [[NSUserDefaults standardUserDefaults] setObject:colorStimuliLabelIAT forKey:labelForColorStimuliLabelArray];
+    
+    return out;
 }
 
--(NSArray*)buildStimuliForTask4_7:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4
+-(NSArray*)buildStimuliForTask4_7:(NSArray*)input1 secondInput:(NSArray*)input2 thirdInput:(NSArray*)input3 fourthInput:(NSArray*)input4 labelForColorStimuliLabelArray:(NSString*)labelForColorStimuliLabelArray
 {
     NSArray *temp1 = [[self buildStimuliForTask1_2_5:input1 secondInput:input2] shuffledArray];
     NSArray *temp2 = [[self buildStimuliForTask1_2_5:input3 secondInput:input4] shuffledArray];
     
     NSArray *out = [temp1 arrayByAddingObjectsFromArray:temp2];
     
-    return [out shuffledArray];
+    out = [out shuffledArray];
+    
+    // store array of color of the stimulus lable
+    NSMutableArray *colorStimuliLabelIAT = [[NSMutableArray alloc] init];
+    for (NSString *stimulo in out) {
+        if ([input1 containsObject:stimulo] || [input2 containsObject:stimulo]) {
+            [colorStimuliLabelIAT addObject:@"blackColor"];
+        }
+        else {
+            [colorStimuliLabelIAT addObject:@"greenColor"];
+        }
+    }
+    [[NSUserDefaults standardUserDefaults] setObject:colorStimuliLabelIAT forKey:labelForColorStimuliLabelArray];
+    
+    return out;
 }
 
 -(void)debug

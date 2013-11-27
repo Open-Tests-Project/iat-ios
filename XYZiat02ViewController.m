@@ -11,7 +11,8 @@
 #import "XYZiat03IntroViewController.h"
 
 @interface XYZiat02ViewController () {
-     NSArray *stimuliIAT02;
+    NSArray *correctAnswerIAT02;
+    NSArray *stimuliIAT02;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT2;
@@ -34,20 +35,20 @@ int countIAT02 = 0;
 double delayInSecondsIAT02 = 0.25;
 NSDate *startTimeIAT02;
 XYZRunTheTask *runTheTaskIAT02;
+bool canTapButtonIAT2 = YES;
+bool measuresTimesIAT02 = NO;
+bool changeStimuliLabelIAT02 = NO;
 
 
 -(IBAction)buttonsClickedIAT2:(id)sender
 {
     
     UIButton *buttonsIAT02 = (UIButton *)sender;
-    NSArray *correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
+    
+//    NSArray *correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
     
     XYZiat03IntroViewController *iat03Intro;
     NSDate *stopTimeIAT02 = [NSDate date];
-    
-    bool canTapButtonIAT2 = YES;
-    bool measuresTimesIAT02 = NO;
-//    NSLog(measuresTimesIAT02 ? @"Yes" : @"No");
     
     
     countIAT02 = [runTheTaskIAT02   run : canTapButtonIAT2
@@ -65,7 +66,9 @@ XYZRunTheTask *runTheTaskIAT02;
                           measuresTimes : measuresTimesIAT02
                         displayViewTime : (NSDate*)startTimeIAT02
                                stopTime : (NSDate*)stopTimeIAT02
-                        timesArrayLabel : nil];
+                        timesArrayLabel : nil
+                     changeColorStimuli : changeStimuliLabelIAT02
+                 colorStimuliLabelArray : nil];
     
 //    if (canTapButtonIAT2) {
 //        
@@ -178,19 +181,21 @@ XYZRunTheTask *runTheTaskIAT02;
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
-    startTimeIAT02 = [NSDate date];
-    
     runTheTaskIAT02 = [[XYZRunTheTask alloc] init];
 
     
     [_leftButtonIAT2 setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonIAT2 setTitle:[[NSUserDefaults standardUserDefaults] stringForKey:@"button_right"] forState:UIControlStateNormal];
     
+    correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
+    
     stimuliIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli2"];
     _stimuliLabelIAT2.text = stimuliIAT02[countIAT02];
     
     _iat2LabelLeft.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat2_label_left"];
     _iat2LabelRight.text = [[NSUserDefaults standardUserDefaults] stringForKey:@"iat2_label_right"];
+    
+    startTimeIAT02 = [NSDate date];
     
 }
 

@@ -12,6 +12,8 @@
 
 @interface XYZiat04 (){
     NSArray *stimuliIAT04;
+    NSArray *correctAnswerIAT04;
+    NSArray *colorStimuliLabelArrayIAT04;
 }
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat04LeftLabel_A;
@@ -39,21 +41,17 @@ int countIAT04 = 0;
 double delayInSecondsIAT04 = 0.25;
 NSDate *startTimeIAT04;
 XYZRunTheTask *runTheTaskIAT04;
-
+bool canTapButtonIAT4 = YES;
+bool measuresTimesIAT04 = YES;
+bool changeStimuliLabelIAT04 = YES;
 
 -(IBAction)buttonsClickedIAT04:(id)sender
 {
     
     UIButton *buttonsIAT04 = (UIButton *)sender;
-    NSArray *correctAnswerIAT04 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat4"];
-    
     // next intro
     XYZiat05Intro *iat05Intro;
-    
     NSDate *stopTimeIAT04 = [NSDate date];
-    
-    bool canTapButtonIAT4 = YES;
-    bool measuresTimesIAT04 = YES;
     
     countIAT04 = [runTheTaskIAT04 run : canTapButtonIAT4
                                  size : 1 // default 39
@@ -70,7 +68,9 @@ XYZRunTheTask *runTheTaskIAT04;
                         measuresTimes : measuresTimesIAT04
                       displayViewTime : (NSDate*)startTimeIAT04
                              stopTime : (NSDate*)stopTimeIAT04
-                      timesArrayLabel : @"timesArrayIAT04"];
+                      timesArrayLabel : @"timesArrayIAT04"
+                   changeColorStimuli : changeStimuliLabelIAT04
+               colorStimuliLabelArray : colorStimuliLabelArrayIAT04];
     
     
 }
@@ -90,8 +90,6 @@ XYZRunTheTask *runTheTaskIAT04;
     [super viewDidLoad];
 	// Do any additional setup after loading the view.
     
-    startTimeIAT04 = [NSDate date];
-    
     runTheTaskIAT04 = [[XYZRunTheTask alloc] init];
     
     NSArray *tempLeftLabel = [[[NSUserDefaults standardUserDefaults] objectForKey:@"iat3_and_4_label_left"]
@@ -105,11 +103,18 @@ XYZRunTheTask *runTheTaskIAT04;
     _iat04RightLabel_OR.text = tempRightLabel[1];
     _iat04RightLabel_B.text = tempRightLabel[2];
     
+    correctAnswerIAT04 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat4"];
+    colorStimuliLabelArrayIAT04 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"colorStimuliLabelIAT4"];
+    
     stimuliIAT04 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"stimuli4"];
+    // assign the color of the first stimulo
+    [XYZRunTheTask changeColorToStimuliLabel:colorStimuliLabelArrayIAT04 onLabel:_stimuliLabelIAT04 count:countIAT04];
     _stimuliLabelIAT04.text = stimuliIAT04[countIAT04];
     
     [_leftButtonTaskIAT04 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonTaskIAT04 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
+    
+    startTimeIAT04 = [NSDate date];
     
 }
 
