@@ -69,6 +69,11 @@
 
 -(void)initTask
 {
+    
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"title"]forKey:@"iatType"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"partecipant_name_title"]forKey:@"partecipantNameTitle"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"your_d_score_is"]forKey:@"youDScoreIs"];
+    
     // ramdomize Male-Female
     NSArray *labelsTypeA = _LangObject[@"labels_type_A"];
     labelsTypeA = [labelsTypeA shuffledArray];

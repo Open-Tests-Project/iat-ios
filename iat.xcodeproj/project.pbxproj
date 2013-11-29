@@ -70,8 +70,8 @@
 		220248A21843E895005845D9 /* XYZiat07Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat07Intro.m; sourceTree = "<group>"; };
 		220248A41843EB50005845D9 /* XYZiat07.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat07.h; sourceTree = "<group>"; };
 		220248A51843EB50005845D9 /* XYZiat07.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat07.m; sourceTree = "<group>"; };
-		220248A71843EBC8005845D9 /* XYZExplanation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZExplanation.h; sourceTree = "<group>"; };
-		220248A81843EBC8005845D9 /* XYZExplanation.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZExplanation.m; sourceTree = "<group>"; };
+		220248A71843EBC8005845D9 /* XYZExplanation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZExplanation.h; path = ../XYZExplanation.h; sourceTree = "<group>"; };
+		220248A81843EBC8005845D9 /* XYZExplanation.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZExplanation.m; path = ../XYZExplanation.m; sourceTree = "<group>"; };
 		221501CD1843404200905B5C /* XYZiat03.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat03.h; sourceTree = "<group>"; };
 		221501CE1843404200905B5C /* XYZiat03.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat03.m; sourceTree = "<group>"; };
 		221501D0184343D500905B5C /* XYZiat04Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat04Intro.h; sourceTree = "<group>"; };
@@ -144,8 +144,6 @@
 		2236F83F182A274100F4032F = {
 			isa = PBXGroup;
 			children = (
-				220248A71843EBC8005845D9 /* XYZExplanation.h */,
-				220248A81843EBC8005845D9 /* XYZExplanation.m */,
 				2236F851182A274100F4032F /* iat */,
 				2236F873182A274100F4032F /* iatTests */,
 				2236F84A182A274100F4032F /* Frameworks */,
@@ -179,6 +177,8 @@
 				22370284183C17960032558D /* IAT intro controller */,
 				22370283183C17730032558D /* IAT controller */,
 				2237027C183BDB780032558D /* vendor */,
+				220248A71843EBC8005845D9 /* XYZExplanation.h */,
+				220248A81843EBC8005845D9 /* XYZExplanation.m */,
 				22370277183B7B8E0032558D /* XYZText.h */,
 				22370278183B7B8E0032558D /* XYZText.m */,
 				228374A11840B03800D4BD84 /* XYZRunTheTask.h */,

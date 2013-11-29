@@ -27,6 +27,7 @@
 @property (nonatomic, readwrite, weak) IBOutlet UILabel *enterTheName;
 @property(nonatomic, readwrite, weak) IBOutlet UIButton *startButton;
 @property(nonatomic, readwrite, weak) IBOutlet UITextField *partecipantName;
+@property(nonatomic, readwrite, weak) IBOutlet UINavigationBar *navigationBar;
 //@property(nonatomic, readwrite, weak)IBOutlet UIBarButtonItem *startButton;
 //@property (nonatomic) JSValue* multiply;
 
@@ -90,15 +91,22 @@
     // anche questo funziona
     // [Text.LangObject setValue:@"simone" forKey:@"start_button"];
     
+//    [[UINavigationBar appearance] setBarTintColor:[UIColor yellowColor]];
+    
+
+    
     _enterTheName.text = Text.LangObject[@"enter_the_name"];
     [_startButton setTitle:Text.LangObject[@"start_button"] forState:UIControlStateNormal];
-    
+//    self.title = @"set programmatically the title";
+    _navigationBar.topItem.prompt = @"eerrh";
+//    [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleLightContent];
     
     //+++
     [Text initTask];
     
 //    [Text debug];
-    
+
+    _navigationBar.topItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
 }
 
 - (void)didReceiveMemoryWarning
@@ -106,6 +114,11 @@
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
 }
+
+//-(UIStatusBarStyle)preferredStatusBarStyle
+//{
+//    return UIStatusBarStyleDefault;
+//}
 
 //- (BOOL)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)interfaceOrientation {
     // Return YES for supported orientations.
