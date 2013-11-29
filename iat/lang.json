@@ -72,6 +72,19 @@
             
            ,"your_d_score_is" : "Your IAT score (D-score) is:"
             
+            ,"which_suggests" : "which suggests "
+             ,"final_text_01" : "a strong automatic association of Male with Career and Female with Family."
+             ,"final_text_02" : "a moderate automatic association of Male with Career and Female with Family."
+             ,"final_text_03" : "a slight automatic association of Male with Career and Female with Family."
+             ,"final_text_04" : "a little to no automatic preference between gender and family or career."
+             ,"final_text_05" : "a slight automatic association of Male with Family and Female with Career."
+             ,"final_text_06" : "a moderate automatic association of Male with Family and Female with Career."
+             ,"final_text_07" : "a strong automatic association of Male with Family and Female with Career."
+            
+            ,"link_text" : "For further information please visit the Project Implicit website:<br>https://implicit.harvard.edu/implicit/"
+            
+            ,"test_not_valid" : "Test not valid: there were too many errors to determine a result."
+            
         }
         
     },
@@ -151,6 +164,19 @@
                     ,"intro7" : "Usate ancora le stesse 4 categorie. Ricordate di farlo il più velocemente possibile, commettendo il minor numero di errori.\n\nIl colore verde e bianco delle categorie e delle parole vi aiuteranno ad identificare la giusta categoria. Usate il bottone a sinistra ed il bottone a destra per assegnare le parole che appariranno al centro alle 4 categorie, alla sinistra e alla destra dello schermo, e correggete gli eventuali errori premendo l'altro bottone.\n\nPremete un bottone per continuare"
             
            ,"your_d_score_is" : "Il punteggio che hai ottenuto (D-score) è:"
+            
+            ,"which_suggests" : "che suggerisce "
+            ,"final_text_01" : "una forte associazione automatica ed inconscia tra Uomini e Lavoro e tra Donne e Famiglia."
+            ,"final_text_02" : "una moderata associazione automatica ed inconscia tra Uomini e Lavoro e tra Donne e Famiglia."
+            ,"final_text_03" : "una leggera associazione automatica ed inconscia tra Uomini e Lavoro e tra Donne e Famiglia."
+            ,"final_text_04" : "nessuna associazione automatica ed inconscia tra il genere (maschio o femmina) e la famiglia o il lavoro."
+            ,"final_text_05" : "una leggera associazione automatica ed inconscia tra Uomini e Famiglia e tra Donne e Lavoro."
+            ,"final_text_06" : "una moderata associazione automatica ed inconscia tra Uomini e Famiglia e tra Donne e Lavoro."
+            ,"final_text_07" : "una forte associazione automatica ed inconscia tra Uomini e Famiglia e tra Donne e Lavoro."
+            
+            ,"link_text" : "Per ulteriori informazioni potete visitare il sito del Project Implicit in lingua inglese:<br>https://implicit.harvard.edu/implicit<br>oppure il sito del progetto in italiano:<br>https://implicit.harvard.edu/implicit/italy"
+            
+            ,"test_not_valid" : "Prova non valida: ci sono troppi errori perdeterminare un risultato."
             
         }
         

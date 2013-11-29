@@ -59,7 +59,7 @@ bool changeStimuliLabelIAT06 = YES;
     
 
     countIAT06 = [runTheTaskIAT06 run : canTapButtonIAT6
-                                 size : 1 // default 19
+                                 size : 19 // default 19
                               buttons : buttonsIAT06
                               stimuli : stimuliIAT06
                        correctAnswers : correctAnswerIAT06

@@ -14,11 +14,16 @@
 -(NSArray*)putAllTrialsTogether:(NSArray*)array01 secondArray:(NSArray*)array02 thirdArray:(NSArray*)array03 fourthArray:(NSArray*)array04;
 -(bool)isTheTaskValid:(NSArray*)allTheLatenciesArray;
 -(NSArray *)computeDScore;
+-(void)test;
+-(NSString *)buildFinalExplanation:(NSNumber*)dScore;
+
 @property(nonatomic, readwrite, weak) IBOutlet UINavigationBar *navigationBarExplanationView;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *partecipantNameLabel;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *nameOfThisPartecipant;
-@property(nonatomic, readwrite, weak)IBOutlet UILabel *youDScoreIs;
+@property(nonatomic, readwrite, weak)IBOutlet UITextView *youDScoreIs;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *dSCoreLabel;
+@property(nonatomic, readwrite, weak)IBOutlet UITextView *explanation;
+@property(nonatomic, readwrite, weak)IBOutlet UIWebView *linkTextWebView;
 
 // helper functions
 - (NSNumber *)mediaComputation:(NSArray *)array;
@@ -53,12 +58,28 @@
     if ([result[1]  isEqual: @YES]) {
         
         NSNumber *dScore = result[0];
-        NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
-        [formatter setMaximumFractionDigits:3];
-        _dSCoreLabel.text = [NSString stringWithFormat:@"%@", [formatter stringFromNumber:dScore]];
-        
+        NSLog(@"d-score: %@", dScore);
+//        NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+//        [formatter setMaximumFractionDigits:3];
+//        _dSCoreLabel.text = [NSString stringWithFormat:@"%@", [formatter stringFromNumber:dScore]];
+        _dSCoreLabel.text = [NSString stringWithFormat:@"%.3f", [dScore floatValue]];
+        _explanation.text = [self buildFinalExplanation:dScore];
+//        _linkTextWebView.load = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalLinkText"];
+        [_linkTextWebView loadHTMLString:[[NSUserDefaults standardUserDefaults] objectForKey:@"finalLinkText"] baseURL:nil];
         
     }
+    // the test is not valid
+    else {
+        
+        [_dSCoreLabel setHidden:YES];
+        [_youDScoreIs setHidden:YES];
+        _explanation.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"testNotValid"];
+        [_linkTextWebView loadHTMLString:[[NSUserDefaults standardUserDefaults] objectForKey:@"finalLinkText"] baseURL:nil];
+        
+    }
+    
+    
+    [self test];
     
     
     
@@ -144,6 +165,8 @@
         NSNumber *standardDeviationIAT3AndIAT6 = [self standardDeviationComputation:timesArrayIAT3AndIAT6];
         NSNumber *standardDeviationIAT4AndIAT7 = [self standardDeviationComputation:timesArrayIAT4AndIAT7];
         
+        NSLog(@"%@", standardDeviationIAT3AndIAT6);
+        
         // 4. compute the mean latency for responsed for each stages 3, 4, 6 and 7
         NSNumber *mediaTimesIAT3 = [self mediaComputation:timesArrayIAT03];
         NSNumber *mediaTimesIAT4 = [self mediaComputation:timesArrayIAT04];
@@ -204,7 +227,62 @@
     return [NSNumber numberWithDouble:sqrt(sumOfSquaredDifferences / [array count])];
 }
 
+-(void)test
+{
+    NSArray *input1 = @[@621.4289665222168, @1276.100993156433, @1420.581996440887, @1617.736995220184];
+    NSNumber *mediaExptected1 = @1233.9622378349;
+    NSNumber *standardDeviationExptected1 = @373.85915859898;
+    NSLog(@"expected: %@", mediaExptected1);
+    NSLog(@"result:   %@", [self mediaComputation:input1]);
+    NSLog(@"expected: %@", standardDeviationExptected1);
+    NSLog(@"result:   %@", [self standardDeviationComputation:input1]);
+    
+    NSNumber *testDScore = @-0.45;
+    NSLog(@"%@", [self buildFinalExplanation:testDScore]);
+}
 
+-(NSString *)buildFinalExplanation:(NSNumber*)dScore
+{
+    NSString *finalExplanation;
+    if ([dScore doubleValue] >= [@0.65 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText01"];
+    }
+    else if ([dScore doubleValue] < [@0.65 doubleValue] && [dScore doubleValue] >= [@0.35 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText02"];
+    }
+    else if ([dScore doubleValue] < [@0.35 doubleValue] && [dScore doubleValue] >= [@0.15 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText03"];
+    }
+    else if ([dScore doubleValue] < [@0.15 doubleValue] && [dScore doubleValue] >= [@-0.15 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText04"];
+    }
+    else if ([dScore doubleValue] < [@-0.15 doubleValue] && [dScore doubleValue] >= [@-0.35 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText05"];
+    }
+    else if ([dScore doubleValue] < [@-0.35 doubleValue] && [dScore doubleValue] >= [@-0.65 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText06"];
+        NSLog(@"d-score < -0.35 and d-score >= 0.65");
+    }
+    else if ([dScore doubleValue] < [@-0.65 doubleValue]) {
+        finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText07"];
+    }
+    NSLog(@"%@", [[NSUserDefaults standardUserDefaults] objectForKey:@"whichSuggests"]);
+    
+    return [[[NSUserDefaults standardUserDefaults] objectForKey:@"whichSuggests"] stringByAppendingString:finalExplanation];
+}
 
 
 @end
+
+
+
+
+
+
+
+
+
+
+
+
+

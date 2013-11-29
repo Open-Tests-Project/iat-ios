@@ -74,6 +74,20 @@
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"partecipant_name_title"]forKey:@"partecipantNameTitle"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"your_d_score_is"]forKey:@"youDScoreIs"];
     
+    // store the final explanations
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"which_suggests"]forKey:@"whichSuggests"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_01"]forKey:@"finalText01"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_02"]forKey:@"finalText02"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_03"]forKey:@"finalText03"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_04"]forKey:@"finalText04"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_05"]forKey:@"finalText05"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_06"]forKey:@"finalText06"];
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"final_text_07"]forKey:@"finalText07"];
+    
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"link_text"]forKey:@"finalLinkText"];
+    
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"test_not_valid"]forKey:@"testNotValid"];
+    
     // ramdomize Male-Female
     NSArray *labelsTypeA = _LangObject[@"labels_type_A"];
     labelsTypeA = [labelsTypeA shuffledArray];
