@@ -17,7 +17,7 @@
 -(void)test;
 -(NSString *)buildFinalExplanation:(NSNumber*)dScore;
 
-@property(nonatomic, readwrite, weak) IBOutlet UINavigationBar *navigationBarExplanationView;
+// @property(nonatomic, readwrite, weak) IBOutlet UINavigationBar *navigationBarExplanationView;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *partecipantNameLabel;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *nameOfThisPartecipant;
 @property(nonatomic, readwrite, weak)IBOutlet UITextView *youDScoreIs;
@@ -38,6 +38,7 @@
     self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
     if (self) {
         // Custom initialization
+
     }
     return self;
 }
@@ -45,9 +46,16 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-	// Do any additional setup after loading the view.
     
-    _navigationBarExplanationView.topItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
+    self.navigationController.navigationBar.hidden = NO;
+    //self.navigationController.navigationBar.topItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
+    
+    self.navigationItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
+    self.navigationItem.hidesBackButton = YES;
+
+    
+    // _navigationBarExplanationView.topItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
+    
     _partecipantNameLabel.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"partecipantNameTitle"];
     _nameOfThisPartecipant.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"partecipantName"];
     _youDScoreIs.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"youDScoreIs"];
@@ -78,6 +86,7 @@
         
     }
     
+
     
     [self test];
     
@@ -118,7 +127,7 @@
 // delete fast subjects..
 -(bool)isTheTaskValid:(NSArray*)allTheLatenciesArray
 {
-    int tenPercent = [allTheLatenciesArray count];
+    int tenPercent = (int)[allTheLatenciesArray count] / (int)10;
     int lessThan300MsecCounter = 0;
     for (NSNumber *latency in allTheLatenciesArray) {
         if ([latency intValue] < 300) {

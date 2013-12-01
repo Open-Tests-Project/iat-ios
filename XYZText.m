@@ -103,6 +103,7 @@
 // save the intro texts for the last 6 task
 // (the first intro text is passing via segue)
     // IAT-2 intro
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro1"]forKey:@"intro1"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro2"]forKey:@"intro2"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro3"]forKey:@"intro3"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"intro4"]forKey:@"intro4"];

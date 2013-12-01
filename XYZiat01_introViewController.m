@@ -20,10 +20,10 @@
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat1_intro_right_label;
 @property(nonatomic, readwrite, weak)IBOutlet UITextView *intro1;
 
-@property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButton;
-@property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButton;
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT01;
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT01;
 
-
+-(IBAction)buttonsClickedIAT01Intro:(id)sender;
 
 @end
 
@@ -33,6 +33,13 @@
 //@synthesize iat1_intro_left_label_text;
 //@synthesize iat1_intro_right_label;
 //@synthesize iat1_intro_right_label_text;
+
+-(IBAction)buttonsClickedIAT01Intro:(id)sender
+{
+    XYZiat01 *iat01Task = [self.storyboard instantiateViewControllerWithIdentifier:@"IAT01Task"];
+    [self.navigationController pushViewController:iat01Task animated:YES];
+    return;
+}
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -46,13 +53,19 @@
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-	// Do any additional setup after loading the view.
-    _iat1_intro_left_label.text = _iat1_intro_left_label_text;
-    _iat1_intro_right_label.text = _iat1_intro_right_label_text;
-    _intro1.text = _intro1Text;
+//    _iat1_intro_left_label.text = _iat1_intro_left_label_text;
+//    _iat1_intro_right_label.text = _iat1_intro_right_label_text;
+//    _intro1.text = _intro1Text;
+//    [_leftButton setTitle:_leftButtonText forState:UIControlStateNormal];
+//    [_rightButton setTitle:_rightButtonText forState:UIControlStateNormal];
     
-    [_leftButton setTitle:_leftButtonText forState:UIControlStateNormal];
-    [_rightButton setTitle:_rightButtonText forState:UIControlStateNormal];
+    self.navigationController.navigationBar.hidden = YES;
+    
+    _iat1_intro_left_label.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat1_label_left"];
+    _iat1_intro_right_label.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat1_label_right"];
+    _intro1.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"intro2"];
+    [_leftButtonIAT01 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
+    [_rightButtonIAT01 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
     
 //     NSLog(@"%@", _passingStimuli);
 
@@ -85,5 +98,10 @@
 {
     return YES;
 }
+
+//- (BOOL)prefersNa
+//{
+//    return YES;
+//}
 
 @end
