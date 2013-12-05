@@ -22,6 +22,7 @@
 
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT04;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT04;
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *continueButtonIAT04;
 
 @end
 
@@ -54,6 +55,8 @@
     _iat04IntroRightLabel_B.text = tempRightLabel[2];
     
     _intro04.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"intro4"];
+    
+    [_continueButtonIAT04 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"continue_button"] forState:UIControlStateNormal];
     [_leftButtonIAT04 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonIAT04 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
     

@@ -15,6 +15,7 @@
 @property(nonatomic, readwrite, weak)IBOutlet UITextView *intro05;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT05Intro;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT05Intro;
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *continueButtonIAT05;
 
 //-(IBAction)buttonsClickedIAT05Intro:(id)sender;
 
@@ -39,6 +40,8 @@
     _iat05IntroLeftLabel.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat5_label_left"];
     _iat05IntroRightLabel.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat5_label_right"];
     _intro05.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"intro5"];
+    
+    [_continueButtonIAT05 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"continue_button"] forState:UIControlStateNormal];
     [_leftButtonIAT05Intro setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonIAT05Intro setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
     

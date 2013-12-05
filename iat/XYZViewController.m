@@ -8,7 +8,7 @@
 
 #import "XYZViewController.h"
 // +++ questo forse serve
-#import "XYZiat01_introViewController.h"
+#import "XYZiat01Intro.h"
 #import "XYZInfo.h"
 #import "XYZText.h"
 
@@ -46,7 +46,7 @@
 
 -(IBAction)startButtonClicked:(id)sender
 {
-    XYZiat01_introViewController *iat01Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat01Intro"];
+    XYZiat01Intro *iat01Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat01Intro"];
     [self.navigationController pushViewController:iat01Intro animated:YES];
     [[NSUserDefaults standardUserDefaults] setObject:_partecipantName.text forKey:@"partecipantName"];
     
@@ -67,7 +67,7 @@
 //    if ([segue.identifier isEqualToString:@"start_iat1_intro_segue"])
 //    {
 //        //NSIndexPath *indexPath = [self.tableView indexPathForSelectedRow];
-//        XYZiat01_introViewController *destViewController = segue.destinationViewController;
+//        XYZiat01Intro *destViewController = segue.destinationViewController;
 //        
 //        destViewController.iat1_intro_left_label_text = Text.LangObject[@"iat1_label_left"];
 //        destViewController.iat1_intro_right_label_text = Text.LangObject[@"iat1_label_right"];

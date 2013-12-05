@@ -88,6 +88,11 @@
     
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"test_not_valid"]forKey:@"testNotValid"];
     
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"unknown"]forKey:@"unknown"];
+    
+    // set YES per far iniziare il prossimo task
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"canTapButton"];
+    
     // ramdomize Male-Female
     NSArray *labelsTypeA = _LangObject[@"labels_type_A"];
     labelsTypeA = [labelsTypeA shuffledArray];
@@ -98,6 +103,8 @@
     // store the 2 labels for the 2 buttons (left/right)
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"left"]forKey:@"button_left"];
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"right"]forKey:@"button_right"];
+    // store the label for the Continue button
+    [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"continue_button"]forKey:@"continue_button"];
     
 // +++ INTRO TEXT +++
 // save the intro texts for the last 6 task

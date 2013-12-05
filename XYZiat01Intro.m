@@ -1,5 +1,5 @@
 //
-//  XYZiat01_introViewController.m
+//  XYZiat01Intro.m
 //  iat
 //
 //  Created by simo on 07/11/13.
@@ -7,11 +7,11 @@
 //
 
 #import "XYZViewController.h"
-#import "XYZiat01_introViewController.h"
+#import "XYZiat01Intro.h"
 #import "XYZiat01.h"
 
 
-@interface XYZiat01_introViewController ()
+@interface XYZiat01Intro ()
     
 
 
@@ -23,11 +23,13 @@
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *leftButtonIAT01;
 @property(nonatomic, readwrite, weak)IBOutlet UIButton *rightButtonIAT01;
 
+@property(nonatomic, readwrite, weak)IBOutlet UIButton *continueButtonIAT01;
+
 -(IBAction)buttonsClickedIAT01Intro:(id)sender;
 
 @end
 
-@implementation XYZiat01_introViewController
+@implementation XYZiat01Intro
 
 //@synthesize iat1_intro_left_label;
 //@synthesize iat1_intro_left_label_text;
@@ -63,9 +65,13 @@
     
     _iat1_intro_left_label.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat1_label_left"];
     _iat1_intro_right_label.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"iat1_label_right"];
-    _intro1.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"intro2"];
+    
+    _intro1.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"intro1"];
+    
+    [_continueButtonIAT01 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"continue_button"] forState:UIControlStateNormal];
     [_leftButtonIAT01 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_left"] forState:UIControlStateNormal];
     [_rightButtonIAT01 setTitle:[[NSUserDefaults standardUserDefaults] objectForKey:@"button_right"] forState:UIControlStateNormal];
+
     
 //     NSLog(@"%@", _passingStimuli);
 

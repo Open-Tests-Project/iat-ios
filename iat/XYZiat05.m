@@ -33,7 +33,7 @@ int countIAT05 = 0;
 double delayInSecondsIAT05 = 0.25;
 NSDate *startTimeIAT05;
 XYZRunTheTask *runTheTaskIAT05;
-bool canTapButtonIAT05 = YES;
+//bool canTapButtonIAT05 = YES;
 bool measuresTimesIAT05 = NO;
 bool changeStimuliLabelIAT05 = NO;
 
@@ -50,7 +50,7 @@ bool changeStimuliLabelIAT05 = NO;
     NSDate *stopTimeIAT05 = [NSDate date];
     
     
-    countIAT05 = [runTheTaskIAT05   run : canTapButtonIAT05
+    countIAT05 = [runTheTaskIAT05   run : [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"]
                                    size : 1 // default 19
                                 buttons : buttonsIAT05
                                 stimuli : stimuliIAT05

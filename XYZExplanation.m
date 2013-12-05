@@ -12,6 +12,7 @@
 
 -(NSArray*)deleteTrialsGreaterThan10000Msec:(NSArray*)timesArray;
 -(NSArray*)putAllTrialsTogether:(NSArray*)array01 secondArray:(NSArray*)array02 thirdArray:(NSArray*)array03 fourthArray:(NSArray*)array04;
+
 -(bool)isTheTaskValid:(NSArray*)allTheLatenciesArray;
 -(NSArray *)computeDScore;
 -(void)test;
@@ -20,18 +21,25 @@
 // @property(nonatomic, readwrite, weak) IBOutlet UINavigationBar *navigationBarExplanationView;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *partecipantNameLabel;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *nameOfThisPartecipant;
-@property(nonatomic, readwrite, weak)IBOutlet UITextView *youDScoreIs;
+@property(nonatomic, readwrite, weak)IBOutlet UILabel *youDScoreIs;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *dSCoreLabel;
-@property(nonatomic, readwrite, weak)IBOutlet UITextView *explanation;
+
+@property(nonatomic, readwrite, weak)IBOutlet UILabel *explanation;
+
 @property(nonatomic, readwrite, weak)IBOutlet UIWebView *linkTextWebView;
+@property (weak, nonatomic) IBOutlet UIScrollView *scrollView;
+@property (strong, nonatomic) IBOutlet UIView *contentView;
 
 // helper functions
 - (NSNumber *)mediaComputation:(NSArray *)array;
 - (NSNumber *)standardDeviationComputation:(NSArray *)array;
 
+
+
 @end
 
 @implementation XYZExplanation
+
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -41,6 +49,18 @@
 
     }
     return self;
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    [self.scrollView layoutIfNeeded];
+    
+//    [self.scrollView setShowsVerticalScrollIndicator:YES];
+//    self.scrollView.showsVerticalScrollIndicator=YES;
+
+    self.scrollView.contentSize = self.contentView.bounds.size;
+    
 }
 
 - (void)viewDidLoad
@@ -56,9 +76,23 @@
     
     // _navigationBarExplanationView.topItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
     
+    
     _partecipantNameLabel.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"partecipantNameTitle"];
-    _nameOfThisPartecipant.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"partecipantName"];
+    
+    
+    NSString *partecipantName = [[NSUserDefaults standardUserDefaults] objectForKey:@"partecipantName"];
+    
+    if ([partecipantName  isEqual: @""]) {
+        partecipantName = [[NSUserDefaults standardUserDefaults] objectForKey:@"unknown"];
+    }
+    _nameOfThisPartecipant.text = partecipantName;
+    
+    
     _youDScoreIs.text = [[NSUserDefaults standardUserDefaults] objectForKey:@"youDScoreIs"];
+    
+    
+//    _youDScoreIs.editable = NO;
+//    _youDScoreIs.dataDetectorTypes = UIDataDetectorTypeAll;
     
     NSArray *result = [self computeDScore];
     
@@ -71,9 +105,14 @@
 //        [formatter setMaximumFractionDigits:3];
 //        _dSCoreLabel.text = [NSString stringWithFormat:@"%@", [formatter stringFromNumber:dScore]];
         _dSCoreLabel.text = [NSString stringWithFormat:@"%.3f", [dScore floatValue]];
+        
+        
         _explanation.text = [self buildFinalExplanation:dScore];
-//        _linkTextWebView.load = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalLinkText"];
+        
         [_linkTextWebView loadHTMLString:[[NSUserDefaults standardUserDefaults] objectForKey:@"finalLinkText"] baseURL:nil];
+        
+        
+        
         
     }
     // the test is not valid
@@ -86,7 +125,6 @@
         
     }
     
-
     
     [self test];
     

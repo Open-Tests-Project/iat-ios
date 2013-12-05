@@ -127,6 +127,7 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
 //    NSLog(measuresTimes ? @"Yes" : @"No");
 
 
+    NSLog(@"**************** TAP %d", canTapButton);
     
     if (canTapButton) {
         
@@ -142,6 +143,7 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
 //                    [self->times addObject:@"left"];
                     
                     canTapButton = NO;
+                    
                     [errorImage setHidden:YES];
                     [stimuliLabel setHidden:YES];
                     
@@ -150,10 +152,12 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                     {
                         
                         if (measuresTimes) {
-                            NSLog(@"ok");
+//                            NSLog(@"ok");
                             [[NSUserDefaults standardUserDefaults] setObject:_times forKey:timesArrayLabel];
                         }
                         
+                        // set YES per far iniziare il prossimo task
+                        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"canTapButton"];
                         nextView = [originContext.storyboard instantiateViewControllerWithIdentifier:nextViewIdentifier];
                         [originContext.navigationController pushViewController:nextView animated:YES];
                         return count;
@@ -167,13 +171,6 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                         // assign the color of the label
                         if(changeColorStimuliLabel) {
                             
-//                            if ([colorStimuliLabelArray[count] isEqual: @"blackColor"]) {
-//                                stimuliLabel.textColor = [UIColor blackColor];
-//                            }
-//                            else {
-//                                stimuliLabel.textColor = [UIColor greenColor];
-//                            }
-                            
                             [XYZRunTheTask changeColorToStimuliLabel:colorStimuliLabelArray onLabel:stimuliLabel count:count];
         
                         }
@@ -183,16 +180,12 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                         
                         tempStartTime = [NSDate date];
                         
-                        NSLog(@"count: %d", count);
+                        NSLog(@"### count: %d", count);
                         
-                        //                        __block Person *aPerson = nil;
-                        //                        canTapButton = YES;
-                        if (!canTapButton) {
-                            [self invertBool:canTapButton];
-                        }
-                        
-//                        return [NSDate date];
-
+//                        if (canTapButton == NO) {
+//                            [self invertBool:canTapButton];
+//                        }
+                        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"canTapButton"];
                         
                     });
                     
@@ -206,6 +199,7 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                 }
                 
                 break;
+                
                 // right button
             case 2:
                 if([correctAnswers[count] isEqualToString:@"right"]) {
@@ -227,6 +221,8 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                             [[NSUserDefaults standardUserDefaults] setObject:_times forKey:timesArrayLabel];
                         }
                         
+                        // set YES per far iniziare il prossimo task
+                        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"canTapButton"];
                         nextView = [originContext.storyboard instantiateViewControllerWithIdentifier:nextViewIdentifier];
                         [originContext.navigationController pushViewController:nextView animated:YES];
                         return count;
@@ -249,13 +245,12 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
                         
                         tempStartTime = [NSDate date];
                         
-                        NSLog(@"count : %d", count);
+                        NSLog(@"### count : %d", count);
                         
-//                        __block Person *aPerson = nil;
-//                        canTapButton = YES;
-                        if (!canTapButton) {
-                            [self invertBool:canTapButton];
-                        }
+//                        if (canTapButton == NO) {
+//                            [self invertBool:canTapButton];
+//                        }
+                        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"canTapButton"];
                         
                         
                     });
@@ -275,8 +270,10 @@ colorStimuliLabelArray : (NSArray*)colorStimuliLabelArray
         
     } // end if (canTapButton)
     
-    
+    NSLog(@"times array len: %lu", (unsigned long)[_times count]);
 //    NSLog(@"%@", _times);
+    
+    [[NSUserDefaults standardUserDefaults] setBool:canTapButton forKey:@"canTapButton"];
     
     return count;
     

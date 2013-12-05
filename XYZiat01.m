@@ -10,7 +10,7 @@
 #import "XYZiat02_intro.h"
 #import "XYZRunTheTask.h"
 //#import "XYZViewController.h"
-//#import "XYZiat01_introViewController.h"
+//#import "XYZiat01Intro.h"
 //#import "XYZText.h"
 
 @interface XYZiat01 () {
@@ -40,7 +40,7 @@ int count = 0;
 double delayInSeconds = 0.25;
 NSDate *startTimeIAT01;
 XYZRunTheTask *runTheTask;
-bool canTapButton = YES;
+//bool canTapButton = YES;
 bool measuresTimesIAT01 = NO;
 bool changeStimuliLabelIAT01 = NO;
 
@@ -82,8 +82,15 @@ bool changeStimuliLabelIAT01 = NO;
 //    NSLog(canTapButton ? @"Yes" : @"No");
 //    NSLog(measuresTimesIAT01 ? @"Yes" : @"No");
     
-    count = [runTheTask    run : canTapButton
-                          size : 1 // default 19
+//    if (count == 0) {
+//        canTapButton = YES;
+//    }
+//    else {
+//        canTapButton = [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"];
+//    }
+    
+    count = [runTheTask    run : [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"]
+                          size : 19 // default 19
                        buttons : buttonIAT01
                        stimuli : stimuli1
                 correctAnswers : correctAnswerIAt1
