@@ -51,7 +51,7 @@ bool changeStimuliLabelIAT05 = NO;
     
     
     countIAT05 = [runTheTaskIAT05   run : [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"]
-                                   size : 1 // default 19
+                                   size : 19 // default 19
                                 buttons : buttonsIAT05
                                 stimuli : stimuliIAT05
                          correctAnswers : correctAnswerIAT05

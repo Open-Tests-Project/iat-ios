@@ -1,14 +1,14 @@
 //
-//  XYZiat03IntroViewController.m
+//  XYZiat03Intro.m
 //  iat
 //
 //  Created by simo on 24/11/13.
 //  Copyright (c) 2013 Simone Sacchi. All rights reserved.
 //
 
-#import "XYZiat03IntroViewController.h"
+#import "XYZiat03Intro.h"
 
-@interface XYZiat03IntroViewController ()
+@interface XYZiat03Intro ()
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat03IntroLeftLabel_A;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat03IntroLeftLabel_OR;
@@ -26,7 +26,7 @@
 
 @end
 
-@implementation XYZiat03IntroViewController
+@implementation XYZiat03Intro
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {

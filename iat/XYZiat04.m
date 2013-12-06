@@ -54,7 +54,7 @@ bool changeStimuliLabelIAT04 = YES;
     NSDate *stopTimeIAT04 = [NSDate date];
     
     countIAT04 = [runTheTaskIAT04 run : [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"]
-                                 size : 1 // default 39
+                                 size : 39 // default 39
                               buttons : buttonsIAT04
                               stimuli : stimuliIAT04
                        correctAnswers : correctAnswerIAT04

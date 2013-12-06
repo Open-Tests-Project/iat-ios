@@ -7,7 +7,7 @@
 //
 
 #import "XYZiat01.h"
-#import "XYZiat02_intro.h"
+#import "XYZiat02Intro.h"
 #import "XYZRunTheTask.h"
 //#import "XYZViewController.h"
 //#import "XYZiat01Intro.h"
@@ -70,12 +70,12 @@ bool changeStimuliLabelIAT01 = NO;
     
     
 //    if (count >= 19) {
-//        XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+//        XYZiat02Intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
 //        [self.navigationController pushViewController:iat2Intro animated:YES];
 //        return;
 //    }
     
-    XYZiat02_intro *iat2Intro;
+    XYZiat02Intro *iat2Intro;
     
     NSDate *stopTimeIAT01 = [NSDate date];
     
@@ -116,7 +116,7 @@ bool changeStimuliLabelIAT01 = NO;
 //{
 //    if (count >= 1)
 //    {
-//        XYZiat02_intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
+//        XYZiat02Intro *iat2Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat2Intro"];
 //        [self.navigationController pushViewController:iat2Intro animated:YES];
 //        return;
 //    }

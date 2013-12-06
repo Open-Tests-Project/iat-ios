@@ -1,5 +1,5 @@
 //
-//  XYZiat02_intro.h
+//  XYZiat02Intro.h
 //  iat
 //
 //  Created by simo on 22/11/13.
@@ -8,7 +8,7 @@
 
 #import <UIKit/UIKit.h>
 
-@interface XYZiat02_intro : UIViewController
+@interface XYZiat02Intro : UIViewController
 
 //@property(strong, nonatomic) NSString *iat2_intro_left_label_text;
 //@property(strong, nonatomic) NSString *iat2_intro_right_label_text;

@@ -1,16 +1,16 @@
 //
-//  XYZiat02ViewController.m
+//  XYZiat02.m
 //  iat
 //
 //  Created by simo on 23/11/13.
 //  Copyright (c) 2013 Simone Sacchi. All rights reserved.
 //
 
-#import "XYZiat02ViewController.h"
+#import "XYZiat02.h"
 #import "XYZRunTheTask.h"
-#import "XYZiat03IntroViewController.h"
+#import "XYZiat03Intro.h"
 
-@interface XYZiat02ViewController () {
+@interface XYZiat02 () {
     NSArray *correctAnswerIAT02;
     NSArray *stimuliIAT02;
 }
@@ -29,7 +29,7 @@
 
 
 
-@implementation XYZiat02ViewController
+@implementation XYZiat02
 
 int countIAT02 = 0;
 double delayInSecondsIAT02 = 0.25;
@@ -47,12 +47,12 @@ bool changeStimuliLabelIAT02 = NO;
     
 //    NSArray *correctAnswerIAT02 = [[NSUserDefaults standardUserDefaults] arrayForKey:@"correctAnswerIat2"];
     
-    XYZiat03IntroViewController *iat03Intro;
+    XYZiat03Intro *iat03Intro;
     NSDate *stopTimeIAT02 = [NSDate date];
     
     
     countIAT02 = [runTheTaskIAT02   run : [[NSUserDefaults standardUserDefaults] boolForKey:@"canTapButton"]
-                                   size : 1 // default 19
+                                   size : 19 // default 19
                                 buttons : buttonsIAT02
                                 stimuli : stimuliIAT02
                          correctAnswers : correctAnswerIAT02
@@ -86,7 +86,7 @@ bool changeStimuliLabelIAT02 = NO;
 //                    if (countIAT2 >= size)
 //                    {
 //                        NSLog(@"ok");
-//                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
+//                        XYZiat03Intro *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
 //                        [self.navigationController pushViewController:iat03Intro animated:YES];
 //                        return;
 //                    }
@@ -126,7 +126,7 @@ bool changeStimuliLabelIAT02 = NO;
 //                    if (countIAT2 >= size)
 //                    {
 //                        NSLog(@"ok");
-//                        XYZiat03IntroViewController *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
+//                        XYZiat03Intro *iat03Intro = [self.storyboard instantiateViewControllerWithIdentifier:@"iat03Intro"];
 //                        [self.navigationController pushViewController:iat03Intro animated:YES];
 //                        return;
 //                    }

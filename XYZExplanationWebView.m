@@ -18,7 +18,10 @@
 -(void)test;
 -(NSString *)buildFinalExplanation:(NSNumber*)dScore;
 
+- (void)computeDScoreAndDisplayResults;
+
 @property(nonatomic, readwrite, weak)IBOutlet UIWebView *explanationWebView;
+@property (weak, nonatomic) IBOutlet UIActivityIndicatorView *loaderIndicator;
 
 // helper functions
 - (NSNumber *)mediaComputation:(NSArray *)array;
@@ -30,6 +33,7 @@
 
 @implementation XYZExplanationWebView
 
+bool debug = YES;
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -41,20 +45,12 @@
     return self;
 }
 
-- (void)viewDidLayoutSubviews
-{
-    [super viewDidLayoutSubviews];
-//    [self.scrollView layoutIfNeeded];
-    
-    //    [self.scrollView setShowsVerticalScrollIndicator:YES];
-    //    self.scrollView.showsVerticalScrollIndicator=YES;
-    
-//    self.scrollView.contentSize = self.contentView.bounds.size;
-    
-}
 
 - (void)viewDidLoad
 {
+    
+    [self performSelector:@selector(computeDScoreAndDisplayResults) withObject:nil afterDelay:1.0];
+    
     [super viewDidLoad];
     
     self.navigationController.navigationBar.hidden = NO;
@@ -63,6 +59,13 @@
     self.navigationItem.prompt = [[NSUserDefaults standardUserDefaults] objectForKey:@"iatType"];
     self.navigationItem.hidesBackButton = YES;
     
+    
+//    [self computeDScoreAndDisplayResults];
+    
+}
+
+- (void)computeDScoreAndDisplayResults
+{
     // inizio pagina web
     NSString * htmlString = @"<html><head><meta name='viewport' content='width=device-width'></head><body style='font-family: Helvetica;";
     
@@ -114,7 +117,10 @@
                       @"<br>"];
         
         NSNumber *dScore = result[0];
-        NSLog(@"d-score: %@", dScore);
+        
+        if (debug) {
+            NSLog(@"d-score: %@", dScore);
+        }
         
         //        NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
         //        [formatter setMaximumFractionDigits:3];
@@ -142,7 +148,7 @@
                       htmlString,
                       [[NSUserDefaults standardUserDefaults] objectForKey:@"testNotValid"],
                       @"<br>"];
-
+        
     }
     
     // uno spazio in piu'
@@ -163,10 +169,12 @@
     
     [_explanationWebView loadHTMLString:htmlString baseURL:nil];
     
-    [self test];
+    if (debug) {
+        [self test];
+    }
     
-    NSLog(@"***");
-    
+    [_loaderIndicator stopAnimating];
+
 }
 
 - (void)didReceiveMemoryWarning
@@ -205,12 +213,30 @@
     int tenPercent = (int)[allTheLatenciesArray count] / (int)10;
     int lessThan300MsecCounter = 0;
     for (NSNumber *latency in allTheLatenciesArray) {
-        if ([latency intValue] < 300) {
-            lessThan300MsecCounter += 1;
+        
+        if (debug) {
+            if ([latency intValue] < 300) {
+                NSLog(@"--- latency: %d", [latency intValue]);
+                lessThan300MsecCounter += 1;
+            }
+            else {
+                NSLog(@"+++ latency: %d", [latency intValue]);
+            }
         }
+        else {
+            if ([latency intValue] < 300) {
+                lessThan300MsecCounter += 1;
+            }
+        }
+        
     }
-    NSLog(@"lessThan300MsecCounter %d", lessThan300MsecCounter);
-    NSLog(@"tenPercent %d", tenPercent);
+    
+    if (debug) {
+        NSLog(@"lessThan300MsecCounter %d", lessThan300MsecCounter);
+        NSLog(@"allTheLatencyArray count %lu", (unsigned long)[allTheLatenciesArray count]);
+        NSLog(@"tenPercent %d", tenPercent);
+    }
+
     if (lessThan300MsecCounter > tenPercent) {
         // the test is not valid
         return NO;
@@ -249,7 +275,9 @@
         NSNumber *standardDeviationIAT3AndIAT6 = [self standardDeviationComputation:timesArrayIAT3AndIAT6];
         NSNumber *standardDeviationIAT4AndIAT7 = [self standardDeviationComputation:timesArrayIAT4AndIAT7];
         
-        NSLog(@"%@", standardDeviationIAT3AndIAT6);
+        if (debug) {
+            NSLog(@"standardDeviationIAT3AndIAT6: %@", standardDeviationIAT3AndIAT6);
+        }
         
         // 4. compute the mean latency for responsed for each stages 3, 4, 6 and 7
         NSNumber *mediaTimesIAT3 = [self mediaComputation:timesArrayIAT03];
@@ -345,12 +373,19 @@
     }
     else if ([dScore doubleValue] < [@-0.35 doubleValue] && [dScore doubleValue] >= [@-0.65 doubleValue]) {
         finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText06"];
-        NSLog(@"d-score < -0.35 and d-score >= 0.65");
+        
+        if (debug) {
+            NSLog(@"d-score < -0.35 and d-score >= 0.65");
+        }
+        
     }
     else if ([dScore doubleValue] < [@-0.65 doubleValue]) {
         finalExplanation = [[NSUserDefaults standardUserDefaults] objectForKey:@"finalText07"];
     }
-    NSLog(@"%@", [[NSUserDefaults standardUserDefaults] objectForKey:@"whichSuggests"]);
+    
+    if (debug) {
+        NSLog(@"%@", [[NSUserDefaults standardUserDefaults] objectForKey:@"whichSuggests"]);
+    }
     
     return [[[NSUserDefaults standardUserDefaults] objectForKey:@"whichSuggests"] stringByAppendingString:finalExplanation];
 }

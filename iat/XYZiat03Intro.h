@@ -1,5 +1,5 @@
 //
-//  XYZiat03IntroViewController.h
+//  XYZiat03Intro.h
 //  iat
 //
 //  Created by simo on 24/11/13.
@@ -8,6 +8,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface XYZiat03IntroViewController : UIViewController
+@interface XYZiat03Intro : UIViewController
 
 @end

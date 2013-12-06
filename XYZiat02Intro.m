@@ -1,15 +1,15 @@
 //
-//  XYZiat02_intro.m
+//  XYZiat02Intro.m
 //  iat
 //
 //  Created by simo on 22/11/13.
 //  Copyright (c) 2013 Simone Sacchi. All rights reserved.
 //
 
-#import "XYZiat02_intro.h"
-#import "XYZiat02ViewController.h"
+#import "XYZiat02Intro.h"
+#import "XYZiat02.h"
 
-@interface XYZiat02_intro ()
+@interface XYZiat02Intro ()
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat2_intro_left_label;
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *iat2_intro_right_label;
@@ -22,11 +22,11 @@
 
 @end
 
-@implementation XYZiat02_intro
+@implementation XYZiat02Intro
 
 -(IBAction)buttonsClickedIAT2Intro:(id)sender
 {
-    XYZiat02ViewController *iat2Task = [self.storyboard instantiateViewControllerWithIdentifier:@"IAT02Task"];
+    XYZiat02 *iat2Task = [self.storyboard instantiateViewControllerWithIdentifier:@"IAT02Task"];
     [self.navigationController pushViewController:iat2Task animated:YES];
     return;
 }

@@ -1,5 +1,5 @@
 //
-//  XYZiat02ViewController.h
+//  XYZiat02.h
 //  iat
 //
 //  Created by simo on 23/11/13.
@@ -8,6 +8,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface XYZiat02ViewController : UIViewController
+@interface XYZiat02 : UIViewController
 
 @end
