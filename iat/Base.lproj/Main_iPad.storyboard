@@ -20,7 +20,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="3qb-ez-Mcz">
-                                <rect key="frame" x="294" y="760.00000429153431" width="180" height="120"/>
+                                <rect key="frame" x="294" y="760.00000928531949" width="180" height="120"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="start">
@@ -79,6 +79,11 @@
                     <toolbarItems/>
                     <navigationItem key="navigationItem" title="info" prompt="Implicit Association Test" id="Ive-eD-Lzb">
                         <barButtonItem key="backBarButtonItem" title="back" id="E8R-8D-OHw"/>
+                        <barButtonItem key="rightBarButtonItem" title="eula" style="done" id="zTP-Gf-UMs">
+                            <connections>
+                                <action selector="showEula:" destination="AyV-xx-5MA" id="ojP-k8-9SY"/>
+                            </connections>
+                        </barButtonItem>
                     </navigationItem>
                     <connections>
                         <outlet property="webView" destination="gxK-KJ-YK1" id="Dcs-yX-SB8"/>
@@ -109,7 +114,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="dlH-nL-k7B">
-                                <rect key="frame" x="538" y="850.00000322095798" width="160" height="100"/>
+                                <rect key="frame" x="538" y="850.00000402319665" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right">
@@ -117,7 +122,7 @@
                                 </state>
                             </button>
                             <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="FZM-vF-aHx">
-                                <rect key="frame" x="70" y="850.00000322095798" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319665" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -175,7 +180,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="icZ-UB-Ly0">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -186,7 +191,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="Upg-ts-CTb">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -255,7 +260,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="CaE-qM-BbT">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -266,7 +271,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="t0a-AL-cXs">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -416,7 +421,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="cuY-yn-qDv">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -427,7 +432,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="u16-1w-xHR">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -636,7 +641,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="AhB-Vf-yk2">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -647,7 +652,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="8jc-eC-OBC">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -824,7 +829,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="0fR-zf-uIW">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -835,7 +840,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="5d9-iv-kCk">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -1012,7 +1017,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="lJ4-6J-FHN">
-                                <rect key="frame" x="70" y="850.00000179619849" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000248745584" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -1023,7 +1028,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="e6t-uI-qc0">
-                                <rect key="frame" x="538.00000142119825" y="850.00000179619849" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000248745584" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>
@@ -1441,7 +1446,7 @@
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <subviews>
                             <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="WNr-Mj-o2d">
-                                <rect key="frame" x="70" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="70" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="left">
@@ -1452,7 +1457,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" id="U6X-3l-jMi">
-                                <rect key="frame" x="538.00000142119825" y="850.00000322095775" width="160" height="100"/>
+                                <rect key="frame" x="538.00000142119825" y="850.00000402319631" width="160" height="100"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="40"/>
                                 <state key="normal" title="right"/>

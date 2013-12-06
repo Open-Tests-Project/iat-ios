@@ -12,6 +12,8 @@
 
 // @property(nonatomic, readwrite, weak) IBOutlet UIButton *infoButton;
 
+-(IBAction) showEula:(id)sender;
+
 @property(nonatomic, readwrite, weak) IBOutlet UIWebView *webView;
 
 @end
@@ -25,6 +27,21 @@
         // Custom initialization
     }
     return self;
+}
+
+-(IBAction) showEula:(id)sender {
+    // allocate the memory
+    
+    NSString *eula = @"THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.";
+    
+    UIAlertView *message = [[UIAlertView alloc]
+                            initWithTitle:@"EULA"
+                            message:eula
+                            delegate:self
+                            cancelButtonTitle:@"OK"
+                            otherButtonTitles:nil,nil,nil];
+    
+    [message show];
 }
 
 - (void)viewDidLoad
@@ -69,10 +86,6 @@
 //    NSLog(@"%@", htmlString);
     [_webView loadHTMLString:htmlString baseURL:nil];
     
-//    NSString *httpSource = @"http://www.google.com/";
-//    NSURL *fullUrl = [NSURL URLWithString:httpSource];
-//    NSURLRequest *httpRequest = [NSURLRequest requestWithURL:fullUrl];
-//    [_webView loadRequest:httpRequest];
 
 }
 
