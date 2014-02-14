@@ -99,7 +99,6 @@
     // metodo classico per inizializzare una classe
     Text = [[XYZText alloc] init];
     
-    
     // questo funziona
     // Text.LangObject[@"start_button"]=@"sss";
     // anche questo funziona
