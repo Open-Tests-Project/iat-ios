@@ -53,7 +53,7 @@
                        error:&error];
         
         
-        if (([_langOnTheDevice isEqualToString:@"it"])) {
+        if (([_langOnTheDevice hasPrefix:@"it"])) {
             _LangObject = _LangObject[@"ITA"][@"IAT_gender_career"];
         }
         else {
@@ -270,7 +270,7 @@
 
 -(NSString*)translateLabel:(NSString*)labelName
 {
-    if ([_langOnTheDevice isEqualToString:@"it"]) {
+    if ([_langOnTheDevice hasPrefix:@"it"]) {
         if ([labelName  isEqual: @"maschi"]) {
             return @"male";
         }

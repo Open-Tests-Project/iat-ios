@@ -1,0 +1,173 @@
+//
+//  StepDefinitions.swift
+//  iatUITests
+//
+//  CucumberSwift step definitions for the .feature files in Features/.
+//  https://cucumberswift.org
+//
+
+import XCTest
+import CucumberSwift
+
+/// Marks this test bundle, so CucumberSwift can find the Features folder in it.
+final class IATFeatures: XCTestCase {}
+
+extension Cucumber: @retroactive StepImplementation {
+    public var bundle: Bundle { Bundle(for: IATFeatures.self) }
+
+    /// A full session takes several minutes; give long steps room.
+    public var asyncStepTimeout: TimeInterval { 30 * 60 }
+
+    public func setupSteps() {
+        // setupSteps() runs while the test bundle loads, before XCUIApplication can be
+        // created, so the app is created by the launch step of each scenario.
+        var launchedApp: XCUIApplication?
+        var app: XCUIApplication {
+            guard let launchedApp else { fatalError("Start the scenario with: Given the app is launched in <language>") }
+            return launchedApp
+        }
+        var trials = 0
+
+        // Device languages as iOS reports them (language plus region).
+        let languages = ["English": "en-US", "Italian": "it-IT"]
+
+        func resultText(_ fragment: String) -> XCUIElement {
+            app.webViews["resultWebView"].staticTexts
+                .containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
+        }
+
+        BeforeScenario { _ in
+            trials = 0
+        }
+
+        AfterScenario { _ in
+            guard let app = launchedApp else { return }
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Final screen") { $0.add(shot) }
+            app.terminate()
+            launchedApp = nil
+        }
+
+        // MARK: Given
+
+        Given("the app is launched in {word}") { match, _ in
+            let name = try match.first(\.word)
+            guard let code = languages[name] else {
+                return XCTFail("Unknown language \(name); add it to `languages` in StepDefinitions.swift")
+            }
+            let app = XCUIApplication()
+            launchedApp = app
+            let region = code.replacingOccurrences(of: "-", with: "_")
+            app.launchArguments += ["-AppleLanguages", "(\(code))", "-AppleLocale", region]
+            app.launch()
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
+        }
+
+        // MARK: When
+
+        When("I open the info page") { _, _ in
+            app.navigationBars.buttons["info"].tap()
+            XCTAssertTrue(app.webViews["infoWebView"].waitForExistence(timeout: 10))
+        }
+
+        When("I open the licence") { _, _ in
+            app.navigationBars.buttons["eula"].tap()
+        }
+
+        When("I close the alert") { _, _ in
+            app.alerts.firstMatch.buttons["OK"].tap()
+        }
+
+        When("I enter the participant name {string}") { match, _ in
+            let name = try match.first(\.string)
+            let field = app.textFields["participantName"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText(name + "\n") // Return dismisses the keyboard
+        }
+
+        When("I start the test") { _, _ in
+            app.buttons["startButton"].tap()
+        }
+
+        // Answers every trial without knowing the categories: tap left, and if the
+        // red X appears (wrong side) tap right, which is how the app asks for a correction.
+        When("I complete every block, correcting my mistakes") { _, _ in
+            let stimulus = app.staticTexts["stimulus"]
+            let errorX = app.images["errorX"]
+            let left = app.buttons["leftButton"]
+            let right = app.buttons["rightButton"]
+            let continueButton = app.buttons["continueButton"]
+            let result = app.webViews["resultWebView"]
+
+            let deadline = Date().addingTimeInterval(25 * 60)
+            while !result.exists {
+                guard Date() < deadline else {
+                    return XCTFail("session did not finish in time (after \(trials) trials)")
+                }
+                if continueButton.exists && continueButton.isHittable {
+                    continueButton.tap()
+                    continue
+                }
+                guard stimulus.waitForExistence(timeout: 1) else { continue }
+                // Stay above the app's 300 ms "too fast" threshold, like a person would.
+                Thread.sleep(forTimeInterval: 0.35)
+                left.tap()
+                if errorX.waitForExistence(timeout: 0.4) {
+                    right.tap()
+                }
+                trials += 1
+            }
+        }
+
+        // MARK: Then
+
+        Then("I see the text {string}") { match, _ in
+            let text = try match.first(\.string)
+            XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "text not shown: \(text)")
+        }
+
+        Then("I see the {string} button") { match, _ in
+            let title = try match.first(\.string)
+            XCTAssertEqual(app.buttons["startButton"].label, title)
+        }
+
+        Then("the info page says {string}") { match, _ in
+            let text = try match.first(\.string)
+            let found = app.webViews["infoWebView"].staticTexts
+                .containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+            XCTAssertTrue(found.waitForExistence(timeout: 10), "info page does not contain: \(text)")
+        }
+
+        Then("I see an alert titled {string}") { match, _ in
+            let title = try match.first(\.string)
+            XCTAssertTrue(app.alerts[title].waitForExistence(timeout: 5))
+        }
+
+        Then("no alert is shown") { _, _ in
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1))
+        }
+
+        Then("I have answered {int} trials") { match, _ in
+            XCTAssertEqual(trials, try match.first(\.int))
+        }
+
+        Then("the result page shows {string}") { match, _ in
+            let text = try match.first(\.string)
+            XCTAssertTrue(resultText(text).waitForExistence(timeout: 15), "result page does not show: \(text)")
+        }
+
+        Then("the result page does not show {string}") { match, _ in
+            XCTAssertFalse(resultText(try match.first(\.string)).exists)
+        }
+
+        Then("the result page shows a D-score with {int} decimals") { match, _ in
+            let decimals = try match.first(\.int)
+            let pattern = "^ *-?[0-9]+\\.[0-9]{\(decimals)} *$"
+            let score = app.webViews["resultWebView"].staticTexts
+                .matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch
+            XCTAssertTrue(score.waitForExistence(timeout: 15), "no D-score with \(decimals) decimals")
+        }
+    }
+}

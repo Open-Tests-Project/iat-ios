@@ -3,10 +3,13 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB0000122026122000000001 /* StepDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000102026122000000001 /* StepDefinitions.swift */; };
+		BB0000132026122000000001 /* Features in Resources */ = {isa = PBXBuildFile; fileRef = BB0000112026122000000001 /* Features */; };
+		BB0000142026122000000001 /* CucumberSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000152026122000000001 /* CucumberSwift */; };
 		AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2026122000000001 /* XYZBaseViewController.m */; };
 		AA00000A2026122000000001 /* XYZSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000092026122000000001 /* XYZSceneDelegate.m */; };
 		AA0000042026122000000001 /* XYZWebView.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022026122000000001 /* XYZWebView.m */; };
@@ -56,6 +59,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		BB0000042026122000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2236F840182A274100F4032F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2236F847182A274100F4032F;
+			remoteInfo = iat;
+		};
 		2236F871182A274100F4032F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2236F840182A274100F4032F /* Project object */;
@@ -66,6 +76,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		BB0000102026122000000001 /* StepDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDefinitions.swift; sourceTree = "<group>"; };
+		BB0000112026122000000001 /* Features */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Features; sourceTree = "<group>"; };
+		BB0000052026122000000001 /* iatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000B2026122000000001 /* XYZBaseViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZBaseViewController.h; sourceTree = "<group>"; };
 		AA00000C2026122000000001 /* XYZBaseViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZBaseViewController.m; sourceTree = "<group>"; };
 		AA0000082026122000000001 /* XYZSceneDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZSceneDelegate.h; sourceTree = "<group>"; };
@@ -144,6 +157,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		BB0000062026122000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000142026122000000001 /* CucumberSwift in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2236F845182A274100F4032F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -168,6 +189,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BB0000072026122000000001 /* iatUITests */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000102026122000000001 /* StepDefinitions.swift */,
+				BB0000112026122000000001 /* Features */,
+			);
+			path = iatUITests;
+			sourceTree = "<group>";
+		};
 		2236F83F182A274100F4032F = {
 			isa = PBXGroup;
 			children = (
@@ -175,6 +205,7 @@
 				223C6C5E1849EA7600C365F5 /* XYZCustomNavigationBar.m */,
 				2236F851182A274100F4032F /* iat */,
 				2236F873182A274100F4032F /* iatTests */,
+				BB0000072026122000000001 /* iatUITests */,
 				2236F84A182A274100F4032F /* Frameworks */,
 				2236F849182A274100F4032F /* Products */,
 			);
@@ -185,6 +216,7 @@
 			children = (
 				2236F848182A274100F4032F /* iat.app */,
 				2236F86C182A274100F4032F /* iatTests.xctest */,
+				BB0000052026122000000001 /* iatUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -324,6 +356,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		BB0000012026122000000001 /* iatUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB00000B2026122000000001 /* Build configuration list for PBXNativeTarget "iatUITests" */;
+			buildPhases = (
+				BB0000082026122000000001 /* Sources */,
+				BB0000062026122000000001 /* Frameworks */,
+				BB0000092026122000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB00000A2026122000000001 /* PBXTargetDependency */,
+			);
+			name = iatUITests;
+			packageProductDependencies = (
+				BB0000152026122000000001 /* CucumberSwift */,
+			);
+			productName = iatUITests;
+			productReference = BB0000052026122000000001 /* iatUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		2236F847182A274100F4032F /* iat */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2236F87D182A274100F4032F /* Build configuration list for PBXNativeTarget "iat" */;
@@ -375,10 +428,13 @@
 					2236F86B182A274100F4032F = {
 						TestTargetID = 2236F847182A274100F4032F;
 					};
+					BB0000012026122000000001 = {
+						TestTargetID = 2236F847182A274100F4032F;
+					};
 				};
 			};
 			buildConfigurationList = 2236F843182A274100F4032F /* Build configuration list for PBXProject "iat" */;
-			compatibilityVersion = "Xcode 3.2";
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = English;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -386,17 +442,29 @@
 				Base,
 			);
 			mainGroup = 2236F83F182A274100F4032F;
+			packageReferences = (
+				BB0000162026122000000001 /* XCRemoteSwiftPackageReference "CucumberSwift" */,
+			);
 			productRefGroup = 2236F849182A274100F4032F /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				2236F847182A274100F4032F /* iat */,
 				2236F86B182A274100F4032F /* iatTests */,
+				BB0000012026122000000001 /* iatUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		BB0000092026122000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000132026122000000001 /* Features in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2236F846182A274100F4032F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -425,6 +493,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		BB0000082026122000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000122026122000000001 /* StepDefinitions.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2236F844182A274100F4032F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -470,6 +546,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		BB00000A2026122000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2236F847182A274100F4032F /* iat */;
+			targetProxy = BB0000042026122000000001 /* PBXContainerItemProxy */;
+		};
 		2236F872182A274100F4032F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2236F847182A274100F4032F /* iat */;
@@ -513,6 +594,32 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		BB00000C2026122000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = C3QGW6GN5E;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = iat;
+			};
+			name = Debug;
+		};
+		BB00000D2026122000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = C3QGW6GN5E;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = iat;
+			};
+			name = Release;
+		};
 		2236F87B182A274100F4032F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -589,7 +696,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122001;
+				CURRENT_PROJECT_VERSION = 2026122002;
 				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
@@ -608,7 +715,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122001;
+				CURRENT_PROJECT_VERSION = 2026122002;
 				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
@@ -666,6 +773,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		BB00000B2026122000000001 /* Build configuration list for PBXNativeTarget "iatUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB00000C2026122000000001 /* Debug */,
+				BB00000D2026122000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		2236F843182A274100F4032F /* Build configuration list for PBXProject "iat" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -694,6 +810,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BB0000162026122000000001 /* XCRemoteSwiftPackageReference "CucumberSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cucumberswift/CucumberSwift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB0000152026122000000001 /* CucumberSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000162026122000000001 /* XCRemoteSwiftPackageReference "CucumberSwift" */;
+			productName = CucumberSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2236F840182A274100F4032F /* Project object */;
 }

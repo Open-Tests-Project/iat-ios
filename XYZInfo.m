@@ -73,7 +73,7 @@
     NSString *preferredLanguage = [[NSLocale preferredLanguages] objectAtIndex:0];
 //    NSLog(@"%@", preferredLanguage);
     NSString *htmlFile;
-    if ([preferredLanguage  isEqual: @"it"]) {
+    if ([preferredLanguage hasPrefix:@"it"]) {
         htmlFile = [[NSBundle mainBundle] pathForResource:@"info_it" ofType:@"html"];
     }
     else {
