@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2026122000000001 /* XYZBaseViewController.m */; };
+		AA00000A2026122000000001 /* XYZSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000092026122000000001 /* XYZSceneDelegate.m */; };
+		AA0000042026122000000001 /* XYZWebView.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022026122000000001 /* XYZWebView.m */; };
+		AA0000052026122000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000032026122000000001 /* PrivacyInfo.xcprivacy */; };
+		AA0000072026122000000001 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000062026122000000001 /* WebKit.framework */; };
 		220248941843BCCC005845D9 /* XYZiat04.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248931843BCCC005845D9 /* XYZiat04.m */; };
 		220248971843BDCE005845D9 /* XYZiat05Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248961843BDCE005845D9 /* XYZiat05Intro.m */; };
 		2202489A1843CC8B005845D9 /* XYZiat05.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248991843CC8B005845D9 /* XYZiat05.m */; };
@@ -61,6 +66,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		AA00000B2026122000000001 /* XYZBaseViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZBaseViewController.h; sourceTree = "<group>"; };
+		AA00000C2026122000000001 /* XYZBaseViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZBaseViewController.m; sourceTree = "<group>"; };
+		AA0000082026122000000001 /* XYZSceneDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZSceneDelegate.h; sourceTree = "<group>"; };
+		AA0000092026122000000001 /* XYZSceneDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZSceneDelegate.m; sourceTree = "<group>"; };
+		AA0000012026122000000001 /* XYZWebView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZWebView.h; sourceTree = "<group>"; };
+		AA0000022026122000000001 /* XYZWebView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZWebView.m; sourceTree = "<group>"; };
+		AA0000032026122000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA0000062026122000000001 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		220248921843BCCC005845D9 /* XYZiat04.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat04.h; sourceTree = "<group>"; };
 		220248931843BCCC005845D9 /* XYZiat04.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat04.m; sourceTree = "<group>"; };
 		220248951843BDCE005845D9 /* XYZiat05Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat05Intro.h; sourceTree = "<group>"; };
@@ -137,6 +150,7 @@
 			files = (
 				2236F84E182A274100F4032F /* CoreGraphics.framework in Frameworks */,
 				2236F850182A274100F4032F /* UIKit.framework in Frameworks */,
+				AA0000072026122000000001 /* WebKit.framework in Frameworks */,
 				2236F84C182A274100F4032F /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -181,6 +195,7 @@
 				2236F84B182A274100F4032F /* Foundation.framework */,
 				2236F84D182A274100F4032F /* CoreGraphics.framework */,
 				2236F84F182A274100F4032F /* UIKit.framework */,
+				AA0000062026122000000001 /* WebKit.framework */,
 				2236F86D182A274100F4032F /* XCTest.framework */,
 			);
 			name = Frameworks;
@@ -208,6 +223,13 @@
 				2236F860182A274100F4032F /* Main_iPad.storyboard */,
 				2236F863182A274100F4032F /* XYZViewController.h */,
 				2236F864182A274100F4032F /* XYZViewController.m */,
+				AA00000B2026122000000001 /* XYZBaseViewController.h */,
+				AA00000C2026122000000001 /* XYZBaseViewController.m */,
+				AA0000082026122000000001 /* XYZSceneDelegate.h */,
+				AA0000092026122000000001 /* XYZSceneDelegate.m */,
+				AA0000012026122000000001 /* XYZWebView.h */,
+				AA0000022026122000000001 /* XYZWebView.m */,
+				AA0000032026122000000001 /* PrivacyInfo.xcprivacy */,
 				2236F866182A274100F4032F /* Images.xcassets */,
 				2236F852182A274100F4032F /* Supporting Files */,
 			);
@@ -380,6 +402,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				22C1240D184BAC6300E0321D /* info_en.html in Resources */,
+				AA0000052026122000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				2236F862182A274100F4032F /* Main_iPad.storyboard in Resources */,
 				2236F867182A274100F4032F /* Images.xcassets in Resources */,
 				2236F85F182A274100F4032F /* Main_iPhone.storyboard in Resources */,
@@ -407,6 +430,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				2236F865182A274100F4032F /* XYZViewController.m in Sources */,
+				AA0000042026122000000001 /* XYZWebView.m in Sources */,
+				AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */,
+				AA00000A2026122000000001 /* XYZSceneDelegate.m in Sources */,
 				2202489D1843CD18005845D9 /* XYZiat06Intro.m in Sources */,
 				221501CF1843404200905B5C /* XYZiat03.m in Sources */,
 				222B19C9183FF48700AE680F /* XYZiat02Intro.m in Sources */,
@@ -491,7 +517,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_INCLUDING_64_BIT)";
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
@@ -504,7 +529,6 @@
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -520,7 +544,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 7.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -531,7 +555,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_INCLUDING_64_BIT)";
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
@@ -544,7 +567,6 @@
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -554,8 +576,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 7.0;
-				ONLY_ACTIVE_ARCH = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
@@ -566,14 +587,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2026122001;
+				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iat/iat-Info.plist";
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				WRAPPER_EXTENSION = app;
 			};
@@ -583,14 +606,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2026122001;
+				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iat/iat-Info.plist";
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE = "";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				WRAPPER_EXTENSION = app;
 			};
@@ -599,7 +624,6 @@
 		2236F881182A274100F4032F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = "$(ARCHS_STANDARD_INCLUDING_64_BIT)";
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/iat.app/iat";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
@@ -613,6 +637,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "iatTests/iatTests-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUNDLE_LOADER)";
 				WRAPPER_EXTENSION = xctest;
@@ -622,7 +647,6 @@
 		2236F882182A274100F4032F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = "$(ARCHS_STANDARD_INCLUDING_64_BIT)";
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/iat.app/iat";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
@@ -632,6 +656,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iatTests/iatTests-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUNDLE_LOADER)";
 				WRAPPER_EXTENSION = xctest;

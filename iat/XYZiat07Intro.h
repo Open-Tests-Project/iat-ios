@@ -7,7 +7,8 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "XYZBaseViewController.h"
 
-@interface XYZiat07Intro : UIViewController
+@interface XYZiat07Intro : XYZBaseViewController
 
 @end

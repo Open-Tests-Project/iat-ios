@@ -7,6 +7,7 @@
 //
 
 #import "XYZExplanationWebView.h"
+#import "XYZWebView.h"
 
 @interface XYZExplanationWebView ()
 
@@ -20,7 +21,7 @@
 
 - (void)computeDScoreAndDisplayResults;
 
-@property(nonatomic, readwrite, weak)IBOutlet UIWebView *explanationWebView;
+@property(nonatomic, readwrite, weak)IBOutlet XYZWebView *explanationWebView;
 @property (weak, nonatomic) IBOutlet UIActivityIndicatorView *loaderIndicator;
 
 // helper functions
@@ -33,7 +34,11 @@
 
 @implementation XYZExplanationWebView
 
-bool debug = YES;
+#ifdef DEBUG
+static bool debug = YES;
+#else
+static bool debug = NO;
+#endif
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
@@ -69,7 +74,7 @@ bool debug = YES;
     // inizio pagina web
     NSString * htmlString = @"<html><head><meta name='viewport' content='width=device-width'></head><body style='font-family: Helvetica;";
     
-    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad)
+    if ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad)
     {
         htmlString = [NSString stringWithFormat:@"%@ %@ %@",
                       htmlString,

@@ -7,8 +7,9 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "XYZBaseViewController.h"
 
-@interface XYZiat01Intro : UIViewController
+@interface XYZiat01Intro : XYZBaseViewController
 
 @property(strong, nonatomic) NSString *iat1_intro_left_label_text;
 @property(strong, nonatomic) NSString *iat1_intro_right_label_text;

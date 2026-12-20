@@ -7,6 +7,7 @@
 //
 
 #import "XYZExplanation.h"
+#import "XYZWebView.h"
 
 @interface XYZExplanation ()
 
@@ -26,7 +27,7 @@
 
 @property(nonatomic, readwrite, weak)IBOutlet UILabel *explanation;
 
-@property(nonatomic, readwrite, weak)IBOutlet UIWebView *linkTextWebView;
+@property(nonatomic, readwrite, weak)IBOutlet XYZWebView *linkTextWebView;
 @property (weak, nonatomic) IBOutlet UIScrollView *scrollView;
 @property (strong, nonatomic) IBOutlet UIView *contentView;
 

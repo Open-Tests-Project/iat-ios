@@ -7,9 +7,10 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "XYZBaseViewController.h"
 #import <QuartzCore/QuartzCore.h>
 
-@interface XYZiat01 : UIViewController
+@interface XYZiat01 : XYZBaseViewController
 
 //    @property (weak, nonatomic) IBOutlet UIButton *button_left;
 //    @property (weak, nonatomic) IBOutlet UIButton *button_right;
