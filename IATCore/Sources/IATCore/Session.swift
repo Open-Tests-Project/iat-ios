@@ -15,6 +15,8 @@ public struct Session: Sendable {
     public private(set) var records: [TrialRecord] = []
 
     private var onset: TimeInterval?
+    private var firstOnset: TimeInterval?
+    private var firstResponse: TimeInterval?
     private var errorsInTrial = 0
 
     public enum Phase: Equatable, Sendable {
@@ -39,7 +41,14 @@ public struct Session: Sendable {
         public var trial: Int
         public var stimulus: String
         public var categoryID: String
+        public var role: TestDefinition.Category.Role
         public var correctSide: Side
+        /// When the stimulus appeared, in milliseconds since the session's first stimulus.
+        public var onsetMs: Double
+        /// From stimulus onset to the first response, right or wrong.
+        public var firstLatencyMs: Double
+        /// From stimulus onset to the correct response. This is the latency the
+        /// D-score uses: it includes the time spent correcting an error.
         public var latencyMs: Double
         /// Wrong responses before the correct one.
         public var errors: Int
@@ -80,6 +89,7 @@ public struct Session: Sendable {
     public mutating func stimulusShown(at time: TimeInterval) {
         guard case .trial = phase, onset == nil else { return }
         onset = time
+        if firstOnset == nil { firstOnset = time }
     }
 
     /// The participant answered `side` at `time` (seconds, same clock as `stimulusShown`).
@@ -87,6 +97,7 @@ public struct Session: Sendable {
     public mutating func respond(_ side: Side, at time: TimeInterval) -> ResponseOutcome {
         guard case let .trial(block, trial) = phase, let onset else { return .ignored }
         let current = plan.blocks[block].trials[trial]
+        if firstResponse == nil { firstResponse = time }
         guard side == current.correctSide else {
             errorsInTrial += 1
             return .incorrect
@@ -94,9 +105,12 @@ public struct Session: Sendable {
         let latency = max(0, (time - onset) * 1000)
         records.append(TrialRecord(block: plan.blocks[block].number, trial: trial + 1,
                                    stimulus: current.stimulus, categoryID: current.categoryID,
-                                   correctSide: current.correctSide, latencyMs: latency,
-                                   errors: errorsInTrial))
+                                   role: current.role, correctSide: current.correctSide,
+                                   onsetMs: (onset - (firstOnset ?? onset)) * 1000,
+                                   firstLatencyMs: max(0, ((firstResponse ?? time) - onset) * 1000),
+                                   latencyMs: latency, errors: errorsInTrial))
         self.onset = nil
+        firstResponse = nil
         errorsInTrial = 0
         if trial + 1 < plan.blocks[block].trials.count {
             phase = .trial(block: block, trial: trial + 1)

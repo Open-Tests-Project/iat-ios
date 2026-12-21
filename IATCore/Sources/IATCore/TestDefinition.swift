@@ -74,6 +74,8 @@ public struct TestDefinition: Codable, Sendable, Equatable {
 
     public struct Texts: Codable, Sendable, Equatable {
         public var title: String
+        /// One or two sentences saying what the test measures, for a list of tests. Optional.
+        public var about: String?
         public var testType: String
         public var enterParticipantName: String
         public var participantName: String
@@ -145,6 +147,18 @@ extension TestDefinition {
             throw DefinitionError.invalid("no bundled definition named \(id)")
         }
         return try load(contentsOf: url)
+    }
+
+    /// The ids of the definitions bundled with IATCore, in alphabetical order.
+    public static var bundledIDs: [String] {
+        (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+            .map { $0.deletingPathExtension().lastPathComponent }
+            .sorted()
+    }
+
+    /// Every definition bundled with IATCore, in the order of `bundledIDs`.
+    public static func allBundled() throws -> [TestDefinition] {
+        try bundledIDs.map(bundled)
     }
 
     public func validate() throws {

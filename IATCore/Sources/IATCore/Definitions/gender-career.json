@@ -240,6 +240,7 @@
   "texts": {
     "en": {
       "title": "Gender - Career IAT",
+      "about": "Measures how strongly male and female are associated with career and with family.",
       "testType": "Implicit Association Test",
       "enterParticipantName": "Enter the name of the participant:",
       "participantName": "Participant's name:",
@@ -274,6 +275,7 @@
     },
     "it": {
       "title": "IAT Genere - Lavoro",
+      "about": "Misura quanto maschile e femminile sono associati al lavoro e alla famiglia.",
       "testType": "Implicit Association Test",
       "enterParticipantName": "Inserire il nome del partecipante:",
       "participantName": "Nome del partecipante:",

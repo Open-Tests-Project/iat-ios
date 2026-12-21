@@ -1,0 +1,303 @@
+import Foundation
+
+/// A finished session as research data: who took which test, on what device,
+/// every trial with its timing, and the score.
+///
+/// This is the `open-tests/iat-session` format, version 1. A record is
+/// self-contained: it carries the side assignment, the block layout and the
+/// scoring rules, so the score can be recomputed from the trials without the
+/// test definition.
+public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
+    public static let format = "open-tests/iat-session"
+    public static let currentFormatVersion = 1
+
+    public var format: String
+    public var formatVersion: Int
+    public var id: UUID
+    /// The participant code or name the researcher typed. May be empty.
+    public var participant: String
+    /// Wall-clock times, kept to the millisecond. They place the session in
+    /// the day; the trial timings come from a monotonic clock instead.
+    public var startedAt: Date
+    public var finishedAt: Date
+    public var test: Test
+    public var sides: SideAssignment
+    /// Whether the first combined blocks paired the reference target with the
+    /// reference attribute (for Gender–Career: Male with Career).
+    public var referencePairingFirst: Bool
+    public var blocks: [Block]
+    public var trials: [Session.TrialRecord]
+    public var scoring: TestDefinition.ScoringRules
+    /// Missing when the score could not be computed; `scoreError` says why.
+    public var score: DScore.Result?
+    public var scoreError: String?
+    public var environment: Environment
+
+    public struct Test: Codable, Sendable, Equatable {
+        public var id: String
+        public var version: String
+        public var name: String
+        public var language: String
+        /// The reference pairing a positive D refers to.
+        public var reference: TestDefinition.Reference
+    }
+
+    public struct Block: Codable, Sendable, Equatable {
+        public var number: Int
+        /// Category ids shown on each side.
+        public var left: [String]
+        public var right: [String]
+        public var trials: Int
+        public var isScored: Bool
+    }
+
+    /// Where the session ran and how its times were measured. The app fills
+    /// this in; IATCore only stores it.
+    public struct Environment: Codable, Sendable, Equatable {
+        public var app: String
+        public var appVersion: String
+        public var appBuild: String
+        /// The hardware identifier, for example `iPhone17,3`.
+        public var deviceModel: String
+        public var system: String
+        public var systemVersion: String
+        /// The display's highest refresh rate in Hz, when known. One frame at
+        /// this rate is the resolution of the stimulus onset times.
+        public var displayHz: Double?
+        /// How stimulus onsets were timestamped, in words.
+        public var onsetClock: String
+        /// How responses were timestamped, in words.
+        public var responseClock: String
+
+        public init(app: String, appVersion: String, appBuild: String, deviceModel: String,
+                    system: String, systemVersion: String, displayHz: Double?,
+                    onsetClock: String, responseClock: String) {
+            self.app = app
+            self.appVersion = appVersion
+            self.appBuild = appBuild
+            self.deviceModel = deviceModel
+            self.system = system
+            self.systemVersion = systemVersion
+            self.displayHz = displayHz
+            self.onsetClock = onsetClock
+            self.responseClock = responseClock
+        }
+    }
+
+    /// Builds the record of a session. The session should be finished; an
+    /// unfinished one is stored with the trials it has and a `scoreError`.
+    public init(session: Session, participant: String, startedAt: Date, finishedAt: Date,
+                environment: Environment, id: UUID = UUID()) {
+        let definition = session.definition
+        let plan = session.plan
+        self.format = Self.format
+        self.formatVersion = Self.currentFormatVersion
+        self.id = id
+        self.participant = participant
+        self.startedAt = Timestamp.rounded(startedAt)
+        self.finishedAt = Timestamp.rounded(finishedAt)
+        self.test = Test(id: definition.id, version: definition.version,
+                         name: definition.name[plan.language] ?? definition.name[definition.defaultLanguage] ?? definition.id,
+                         language: plan.language, reference: definition.reference)
+        self.sides = plan.sides
+        self.referencePairingFirst = plan.pairsReferenceFirst(in: definition)
+        self.blocks = plan.blocks.map {
+            Block(number: $0.number, left: $0.left.map(\.categoryID), right: $0.right.map(\.categoryID),
+                  trials: $0.trials.count, isScored: $0.isScored)
+        }
+        self.trials = session.records
+        self.scoring = definition.scoring
+        do {
+            self.score = try session.score()
+            self.scoreError = nil
+        } catch {
+            self.score = nil
+            self.scoreError = String(describing: error)
+        }
+        self.environment = environment
+    }
+
+    public var durationSeconds: Double { finishedAt.timeIntervalSince(startedAt) }
+    public var errorCount: Int { trials.reduce(0) { $0 + $1.errors } }
+}
+
+// MARK: - JSON
+
+extension SessionRecord {
+    public enum RecordError: Error, Equatable, CustomStringConvertible {
+        case unsupportedFormat(String, Int)
+
+        public var description: String {
+            switch self {
+            case let .unsupportedFormat(format, version):
+                "unsupported session format \(format) version \(version)"
+            }
+        }
+    }
+
+    private static func encoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            try container.encode(Timestamp.string(date))
+        }
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return encoder
+    }
+
+    private static func decoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            guard let date = Timestamp.date(text) else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "not an ISO 8601 date: \(text)")
+            }
+            return date
+        }
+        return decoder
+    }
+
+    /// The record as a JSON document (dates in ISO 8601, UTC, with milliseconds).
+    public func jsonData() throws -> Data {
+        try Self.encoder().encode(self)
+    }
+
+    /// Several records as one JSON array, oldest first.
+    public static func jsonData(for records: [SessionRecord]) throws -> Data {
+        try encoder().encode(records.sorted { $0.startedAt < $1.startedAt })
+    }
+
+    /// Reads an array written by `jsonData(for:)`.
+    public static func loadAll(from data: Data) throws -> [SessionRecord] {
+        let records = try decoder().decode([SessionRecord].self, from: data)
+        if let other = records.first(where: { $0.format != format || $0.formatVersion != currentFormatVersion }) {
+            throw RecordError.unsupportedFormat(other.format, other.formatVersion)
+        }
+        return records
+    }
+
+    public static func load(from data: Data) throws -> SessionRecord {
+        let record = try decoder().decode(SessionRecord.self, from: data)
+        guard record.format == format, record.formatVersion == currentFormatVersion else {
+            throw RecordError.unsupportedFormat(record.format, record.formatVersion)
+        }
+        return record
+    }
+}
+
+// MARK: - CSV
+
+extension SessionRecord {
+    public static let trialColumns = [
+        "session_id", "participant", "test_id", "test_version", "language", "started_at",
+        "reference_pairing_first", "block", "block_scored", "block_left", "block_right",
+        "trial", "stimulus", "category", "role", "correct_side",
+        "onset_ms", "first_latency_ms", "latency_ms", "errors",
+    ]
+
+    public static let sessionColumns = [
+        "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
+        "duration_s", "reference_pairing_first", "left_target", "left_attribute",
+        "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
+        "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+    ]
+
+    /// One row per trial, in long format, for R, Python, SPSS or a spreadsheet.
+    /// UTF-8, comma-separated, with a header row. Sessions are ordered oldest first.
+    public static func trialsCSV(_ records: [SessionRecord]) -> String {
+        var rows = [trialColumns]
+        for record in records.sorted(by: { $0.startedAt < $1.startedAt }) {
+            let blocks = Dictionary(uniqueKeysWithValues: record.blocks.map { ($0.number, $0) })
+            for trial in record.trials {
+                let block = blocks[trial.block]
+                rows.append([
+                    record.id.uuidString, record.participant, record.test.id, record.test.version,
+                    record.test.language, timestamp(record.startedAt),
+                    flag(record.referencePairingFirst), String(trial.block),
+                    block.map { flag($0.isScored) } ?? "",
+                    block?.left.joined(separator: "+") ?? "", block?.right.joined(separator: "+") ?? "",
+                    String(trial.trial), trial.stimulus, trial.categoryID, trial.role.rawValue,
+                    trial.correctSide.rawValue,
+                    number(trial.onsetMs, decimals: 1), number(trial.firstLatencyMs, decimals: 1),
+                    number(trial.latencyMs, decimals: 1), String(trial.errors),
+                ])
+            }
+        }
+        return csv(rows)
+    }
+
+    /// One row per session, with the score and the device.
+    public static func sessionsCSV(_ records: [SessionRecord]) -> String {
+        var rows = [sessionColumns]
+        for record in records.sorted(by: { $0.startedAt < $1.startedAt }) {
+            let score = record.score
+            let environment = record.environment
+            rows.append([
+                record.id.uuidString, record.participant, record.test.id, record.test.version,
+                record.test.language, timestamp(record.startedAt), timestamp(record.finishedAt),
+                number(record.durationSeconds, decimals: 1), flag(record.referencePairingFirst),
+                record.sides.targets.first ?? "", record.sides.attributes.first ?? "",
+                score.map { flag($0.isValid) } ?? "",
+                score?.d.map { number($0, decimals: 6) } ?? "",
+                score?.rawD.map { number($0, decimals: 6) } ?? "",
+                score?.band.map(String.init) ?? "",
+                score.map { String($0.trialCount) } ?? "", score.map { String($0.fastCount) } ?? "",
+                String(record.errorCount), record.scoreError ?? "",
+                environment.deviceModel, environment.system, environment.systemVersion,
+                environment.displayHz.map { number($0, decimals: 0) } ?? "",
+                environment.appVersion, environment.appBuild,
+            ])
+        }
+        return csv(rows)
+    }
+
+    private static func flag(_ value: Bool) -> String { value ? "1" : "0" }
+
+    /// A fixed number of decimals with a dot, whatever the device's region.
+    private static func number(_ value: Double, decimals: Int) -> String {
+        String(format: "%.\(decimals)f", locale: Locale(identifier: "en_US_POSIX"), value)
+    }
+
+    private static func timestamp(_ date: Date) -> String {
+        Timestamp.string(date)
+    }
+
+    /// RFC 4180: fields with a comma, a quote or a line break are quoted, and
+    /// quotes inside them doubled.
+    private static func csv(_ rows: [[String]]) -> String {
+        rows.map { row in
+            row.map { field in
+                guard field.contains(where: { $0 == "," || $0 == "\"" || $0.isNewline }) else { return field }
+                return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+            }.joined(separator: ",")
+        }.joined(separator: "\n") + "\n"
+    }
+}
+
+// MARK: - Dates
+
+/// ISO 8601 in UTC with milliseconds, for example `2027-01-15T08:00:00.000Z`.
+enum Timestamp {
+    private static func milliseconds(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    /// The date to the nearest millisecond, so that it reads back unchanged.
+    static func rounded(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: Double(milliseconds(date)) / 1000)
+    }
+
+    static func string(_ date: Date) -> String {
+        let total = milliseconds(date)
+        let seconds = Int64((Double(total) / 1000).rounded(.down))
+        let whole = Date(timeIntervalSince1970: Double(seconds)).formatted(.iso8601)
+        return whole.dropLast() + String(format: ".%03dZ", Int(total - seconds * 1000))
+    }
+
+    static func date(_ text: String) -> Date? {
+        let parsed = (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text))
+            ?? (try? Date.ISO8601FormatStyle().parse(text))
+        return parsed.map(rounded)
+    }
+}

@@ -40,8 +40,19 @@ UI can use the most precise timestamps it has.
 
 ## Test definition format (`open-tests/iat-definition`, version 1)
 
-One JSON file describes a complete IAT. See
-`Sources/IATCore/Definitions/gender-career.json`.
+One JSON file describes a complete IAT. Three are bundled, in
+`Sources/IATCore/Definitions/`, each in English and Italian:
+
+| Id | Targets | Attributes | A positive D means |
+|---|---|---|---|
+| `gender-career` | Male, Female | Career, Family | Male with Career |
+| `gender-science` | Male, Female | Science, Liberal Arts | Male with Science |
+| `flowers-insects` | Flowers, Insects | Good, Bad | a preference for Flowers |
+
+`TestDefinition.bundledIDs` lists them and `TestDefinition.allBundled()` loads
+them. To add a test, add a JSON file to that folder: `swift test` checks every
+bundled file. Only add stimuli and texts with a licence that allows
+redistribution, and record them in `THIRD_PARTY_NOTICES.md`.
 
 | Field | Meaning |
 |---|---|
@@ -53,7 +64,14 @@ One JSON file describes a complete IAT. See
 | `interTrialIntervalMs` | Pause between a correct response and the next stimulus |
 | `blocks` | In order. `left`/`right` list slots (`T1`, `T2`, `A1`, `A2`); `trials` must divide evenly over the categories shown |
 | `scoring` | `greenwald2003` with `pairs` of 1-based block numbers (first pairing, reversed pairing), the drop and fast limits, the allowed proportion of fast responses, `population` or `sample` standard deviation, and the band `thresholds` |
-| `texts` | Per language: interface texts, one `instructions` text per block, and `2 × thresholds + 1` `interpretation` texts from strongest in the reference direction to strongest in the opposite direction |
+| `texts` | Per language: interface texts, an optional `about` sentence for lists of tests, one `instructions` text per block, and `2 × thresholds + 1` `interpretation` texts from strongest in the reference direction to strongest in the opposite direction |
+
+### Pairing order
+
+Which pairing comes first shifts the D-score a little, so studies usually
+balance it across participants. `SessionPlan(definition:language:pairingOrder:)`
+takes `.random` (the default: the definition's `counterbalancing` decides),
+`.referenceFirst` or `.referenceLast`. Left and right stay random.
 
 ### Stimulus selection
 
@@ -78,3 +96,56 @@ measured to the correct response (built-in error penalty):
 `Tests/IATCoreTests/Resources/dscore-vectors.json` holds conformance vectors
 for steps 1–4 and the interpretation bands, computed by an independent Python
 implementation. Other clients (Android, web) should pass the same vectors.
+
+## Research data (`open-tests/iat-session`, version 1)
+
+A `SessionRecord` is one finished session as data. It carries the side
+assignment, the block layout and the scoring rules, so the score can be
+recomputed from the record alone.
+
+```swift
+let record = SessionRecord(session: session, participant: "P01",
+                           startedAt: start, finishedAt: Date(),
+                           environment: environment)   // device, OS, app, how times were taken
+
+let archive = SessionArchive(directory: sessionsFolder)
+try archive.save(record)                 // one <id>.json per session
+let all = archive.loadAll()              // newest first
+
+SessionRecord.trialsCSV(all)             // one row per trial
+SessionRecord.sessionsCSV(all)           // one row per session
+try SessionRecord.jsonData(for: all)     // everything, as a JSON array
+```
+
+IATCore writes files only where the app tells it to. It never sends anything.
+
+### What is recorded for each trial
+
+| Field (CSV column) | Meaning |
+|---|---|
+| `block`, `trial` | 1-based block number and position in the block |
+| `stimulus`, `categoryID` (`category`), `role` | The word, its category and whether that is a target or an attribute |
+| `correctSide` (`correct_side`) | `left` or `right` |
+| `onsetMs` (`onset_ms`) | When the stimulus appeared, in ms since the session's first stimulus |
+| `firstLatencyMs` (`first_latency_ms`) | From onset to the first response, right or wrong |
+| `latencyMs` (`latency_ms`) | From onset to the correct response. The D-score uses this one |
+| `errors` | Wrong responses before the correct one |
+
+The trials file repeats the session's id, participant, test, language, start
+time and `reference_pairing_first` on every row, and adds each block's layout
+(`block_left`, `block_right`, for example `male+career`) and `block_scored`.
+
+The sessions file has one row per session: duration, which target and attribute
+were on the left, `valid`, `d_score` (oriented to the reference pairing),
+`raw_d`, `band`, the counts of scored, fast and wrong responses, and the device
+model, OS, display refresh rate and app version.
+
+Both files are UTF-8 with a header row and a dot as decimal separator. Dates
+are ISO 8601 in UTC with milliseconds. Flags are `1` or `0`.
+
+### Timing
+
+The app, not IATCore, measures time. It describes how in
+`environment.onsetClock` and `environment.responseClock`, and the display
+refresh rate in `environment.displayHz`: one frame at that rate is the
+resolution of the onset times. Keep those fields truthful when changing the UI.

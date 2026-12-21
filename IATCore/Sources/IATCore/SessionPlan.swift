@@ -24,6 +24,18 @@ public struct SideAssignment: Codable, Sendable, Equatable {
     }
 }
 
+/// Which pairing the first combined blocks show. The order of the two
+/// pairings shifts the D-score a little, so studies usually balance it
+/// across participants instead of leaving it to chance.
+public enum PairingOrder: String, Codable, Sendable, CaseIterable {
+    /// As the definition's `counterbalancing` decides.
+    case random
+    /// The first combined blocks pair the reference target with the reference attribute.
+    case referenceFirst
+    /// The first combined blocks pair the reference target with the other attribute.
+    case referenceLast
+}
+
 /// Everything a session will show, decided up front: the side assignment,
 /// and for every block its labels and its shuffled trials.
 public struct SessionPlan: Codable, Sendable, Equatable {
@@ -67,10 +79,15 @@ extension SessionPlan {
     /// list, repeated from the start of that same shuffled list; the block is
     /// then shuffled as a whole. This reproduces the stimulus selection of the
     /// original IAT app (1.x).
+    ///
+    /// `pairingOrder` fixes which pairing comes first. It is ignored when
+    /// `sides` are given. Left and right stay random where the definition
+    /// allows it: the order is met by swapping the two attributes if needed.
     public init<R: RandomNumberGenerator>(
         definition: TestDefinition,
         language requested: String? = nil,
         sides fixedSides: SideAssignment? = nil,
+        pairingOrder: PairingOrder = .random,
         using rng: inout R
     ) {
         let language = requested.flatMap { definition.texts[$0] != nil ? $0 : nil } ?? definition.defaultLanguage
@@ -82,7 +99,11 @@ extension SessionPlan {
             targets.shuffle(using: &rng)
             attributes.shuffle(using: &rng)
         }
-        let sides = fixedSides ?? SideAssignment(targets: targets, attributes: attributes)
+        var sides = fixedSides ?? SideAssignment(targets: targets, attributes: attributes)
+        if fixedSides == nil, pairingOrder != .random,
+           Self.pairsReferenceFirst(definition: definition, sides: sides) != (pairingOrder == .referenceFirst) {
+            sides.attributes.reverse()
+        }
         let scoredBlocks = Set(definition.scoring.pairs.flatMap { $0 })
 
         func label(_ slot: TestDefinition.Slot) -> Label {
@@ -116,9 +137,24 @@ extension SessionPlan {
                   language: language, sides: sides, blocks: blocks)
     }
 
-    public init(definition: TestDefinition, language: String? = nil) {
+    public init(definition: TestDefinition, language: String? = nil, pairingOrder: PairingOrder = .random) {
         var rng = SystemRandomNumberGenerator()
-        self.init(definition: definition, language: language, using: &rng)
+        self.init(definition: definition, language: language, pairingOrder: pairingOrder, using: &rng)
+    }
+
+    /// Whether, with these sides, the first scored block puts the reference
+    /// target on the same side as the reference attribute.
+    static func pairsReferenceFirst(definition: TestDefinition, sides: SideAssignment) -> Bool {
+        let number = definition.scoring.pairs.first?.first ?? 1
+        let left = definition.blocks[number - 1].left.map(sides.categoryID(for:))
+        return left.contains(definition.reference.target) == left.contains(definition.reference.attribute)
+    }
+
+    /// Whether this session's first scored block pairs the reference target
+    /// with the reference attribute.
+    public func pairsReferenceFirst(in definition: TestDefinition) -> Bool {
+        let first = definition.scoring.pairs.first?.first ?? 1
+        return orientation(firstBlock: first, reference: definition.reference) > 0
     }
 
     /// +1 when the first block of a scoring pair puts the reference target on
