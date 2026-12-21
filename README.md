@@ -84,6 +84,8 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
   - `@smoke`: the app speaks the device language (English and Italian), the info and licence pages work, the test picker and the research settings work, and a short research session is saved and can be exported;
   - `@research`: every research scenario, including short sessions of the other two tests, with the score shown and outside research mode (short sessions show each category once per block: 22 trials);
   - `@session @slow`: a complete 180-trial session in each language, ending with a valid D-score (about 9 minutes each).
+  - `@accessibility` (also `@smoke`): Xcode's accessibility audit (contrast, Dynamic Type, hit areas, labels) on the start, info, instructions and result screens;
+  - `@screenshots`: a short session and research mode in each language, with a screenshot of every screen.
 
 ```sh
 scripts/ci-test.sh unit      # unit tests only
@@ -91,6 +93,17 @@ scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 3 minutes)
 scripts/ci-test.sh tags research   # unit tests + @research scenarios
 scripts/ci-test.sh full      # everything, including both full sessions (about 20 minutes)
 ```
+
+To check layouts, or to make the App Store screenshots in `appstore/screenshots/`:
+
+```sh
+scripts/screenshots.sh <simulator-udid> <output-dir> [light|dark] [content-size]
+scripts/screenshots.sh $UDID /tmp/shots dark accessibility-extra-extra-extra-large
+```
+
+It sets the status bar to 9:41, runs the `@screenshots` scenarios and saves
+the images without alpha (App Store Connect rejects it), named `en-3-trial.png`
+and so on.
 
 The script picks the newest iPhone simulator (or the one in `SIMULATOR_ID`) and
 writes the result bundle to `build/test-results/iat.xcresult`.

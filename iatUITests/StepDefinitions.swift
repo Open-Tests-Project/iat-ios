@@ -112,18 +112,20 @@ extension Cucumber: @retroactive StepImplementation {
 
         // Answers every trial without knowing the categories: tap left, and if the
         // red X appears (wrong side) tap right, which is how the app asks for a correction.
-        When("I complete every block, correcting my mistakes") { _, _ in
+        /// Answers trials without knowing the categories: tap left, and if the red X
+        /// appears (wrong side) tap right, which is how the app asks for a correction.
+        /// Goes on through the instructions until `done` is true.
+        func play(until done: () -> Bool) {
             let stimulus = app.staticTexts["stimulus"]
             let errorX = app.images["errorX"]
             let left = app.buttons["leftButton"]
             let right = app.buttons["rightButton"]
             let continueButton = app.buttons["continueButton"]
-            let result = app.descendants(matching: .any)["resultPage"]
 
             let deadline = Date().addingTimeInterval(25 * 60)
-            while !result.exists {
+            while !done() {
                 guard Date() < deadline else {
-                    return XCTFail("session did not finish in time (after \(trials) trials)")
+                    return XCTFail("session did not get there in time (after \(trials) trials)")
                 }
                 if continueButton.exists && continueButton.isHittable {
                     continueButton.tap()
@@ -140,7 +142,49 @@ extension Cucumber: @retroactive StepImplementation {
             }
         }
 
+        When("I complete every block, correcting my mistakes") { _, _ in
+            let result = app.descendants(matching: .any)["resultPage"]
+            play { result.exists }
+        }
+
+        When("I play until the instructions of block {int}") { match, _ in
+            let block = try match.first(\.int)
+            let progress = app.staticTexts["blockProgress"]
+            let continueButton = app.buttons["continueButton"]
+            play { continueButton.exists && progress.exists && progress.label.hasPrefix("\(block)/") }
+        }
+
+        When("I continue") { _, _ in
+            app.buttons["continueButton"].tap()
+        }
+
+        When("I wait for a word") { _, _ in
+            XCTAssertTrue(app.staticTexts["stimulus"].waitForExistence(timeout: 5), "no word appeared")
+        }
+
+        // Screenshots for the App Store and for checking layouts; export them from
+        // the result bundle (see scripts/screenshots.sh).
+        When("I take the screenshot {string}") { match, _ in
+            let name = try match.first(\.string)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Screenshot \(name)") { $0.add(shot) }
+        }
+
         // MARK: Then
+
+        Then("the screen passes the accessibility audit") { _, _ in
+            var issues: [String] = []
+            try app.performAccessibilityAudit { issue in
+                // The D-score is a number, which VoiceOver reads well ("minus zero point two…").
+                if issue.auditType == .sufficientElementDescription,
+                   issue.element?.identifier == "dScore" { return true }
+                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element")")
+                return true // collect them all, then fail once with the list
+            }
+            XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+        }
 
         Then("I see the text {string}") { match, _ in
             let text = try match.first(\.string)

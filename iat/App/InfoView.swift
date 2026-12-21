@@ -49,8 +49,12 @@ struct InfoView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(strings.licence) { showsLicence = true }
-                    .accessibilityIdentifier("eula")
+                Button {
+                    showsLicence = true
+                } label: {
+                    Label(strings.licence, systemImage: "doc.plaintext")
+                }
+                .accessibilityIdentifier("eula")
             }
         }
         .alert(strings.licenceAlertTitle, isPresented: $showsLicence) {

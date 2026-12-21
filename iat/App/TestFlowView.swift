@@ -52,6 +52,12 @@ struct TestFlowView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
         .statusBarHidden(!runner.session.isFinished)
+        // During the trials the screen grows with the text size up to a point, so
+        // that the labels, the word and the buttons always fit without scrolling.
+        // Instructions and result scroll, so they follow any text size.
+        .dynamicTypeSize(runner.block != nil && !runner.isShowingInstructions
+                         ? DynamicTypeSize.xSmall ... .accessibility1
+                         : DynamicTypeSize.xSmall ... .accessibility5)
         .confirmationDialog(model.strings.stopTestQuestion, isPresented: $confirmsStop, titleVisibility: .visible) {
             Button(model.strings.stopTest, role: .destructive) {
                 runner.stop()
@@ -84,7 +90,7 @@ private struct BlockHeader: View {
         VStack(spacing: 4) {
             Text("\(number)/\(of)")
                 .font(.footnote.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .accessibilityIdentifier("blockProgress")
             HStack(alignment: .top) {
                 LabelColumn(labels: block.left, or: or, alignment: .leading)
@@ -96,6 +102,7 @@ private struct BlockHeader: View {
 }
 
 private struct LabelColumn: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let labels: [SessionPlan.Label]
     let or: String
     let alignment: HorizontalAlignment
@@ -104,10 +111,12 @@ private struct LabelColumn: View {
         VStack(alignment: alignment, spacing: 2) {
             ForEach(Array(labels.enumerated()), id: \.offset) { index, label in
                 if index > 0 {
-                    Text(or).font(.title3).foregroundStyle(.secondary)
+                    Text(or).font(sizeClass == .regular ? .title : .title3).foregroundStyle(.secondary)
                 }
                 Text(label.text)
-                    .font(.title.weight(.medium))
+                    .font((sizeClass == .regular ? Font.largeTitle : Font.title).weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .foregroundStyle(TestColors.color(for: label.role, combined: labels.count > 1))
             }
         }
@@ -123,7 +132,11 @@ enum TestColors {
         combined && role == .attribute ? attribute : .primary
     }
 
-    static let attribute = Color(red: 0.0, green: 0.6, blue: 0.2)
+    static let attribute = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.35, green: 0.85, blue: 0.45, alpha: 1)
+            : UIColor(red: 0.0, green: 0.55, blue: 0.2, alpha: 1)
+    })
 }
 
 private struct InstructionsView: View {
@@ -133,11 +146,23 @@ private struct InstructionsView: View {
     let onStop: () -> Void
     let stopTitle: String
 
+    private var paragraphs: [String] {
+        text.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             ScrollView {
-                Text(text)
-                    .font(.body)
+                VStack(alignment: .leading, spacing: 12) {
+                    // One text per paragraph: VoiceOver reads them one at a time.
+                    ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                        Text(paragraph)
+                            .font(.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                     .frame(maxWidth: 640, alignment: .leading)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 16)
@@ -152,42 +177,58 @@ private struct InstructionsView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .accessibilityIdentifier("continueButton")
-            Button(stopTitle, role: .destructive, action: onStop)
-                .font(.footnote)
-                .accessibilityIdentifier("stopTest")
+            Button(action: onStop) {
+                Text(stopTitle)
+                    .font(.callout)
+                    .foregroundStyle(.readableSecondary)
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 12)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("stopTest")
         }
     }
 }
 
 private struct TrialView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let runner: TestRunner
     let block: SessionPlan.Block
+    @ScaledMetric(relativeTo: .largeTitle) private var stimulusSize = 44
+    @ScaledMetric(relativeTo: .largeTitle) private var errorSize = 64
+    @ScaledMetric(relativeTo: .title2) private var buttonHeight = 110
 
     var body: some View {
         let trial = runner.session.currentTrial
+        // Larger on iPad, so the word takes about as much of the screen as on iPhone.
+        let scale = sizeClass == .regular ? 1.6 : 1.0
+        let stimulusSize = stimulusSize * scale
+        let errorSize = errorSize * scale
         VStack(spacing: 0) {
             Spacer()
             ZStack {
                 if runner.isStimulusVisible, let trial {
                     Text(trial.stimulus)
-                        .font(.system(size: 44, weight: .medium))
+                        .font(.system(size: stimulusSize, weight: .medium))
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                         .foregroundStyle(TestColors.color(for: trial.role, combined: block.left.count > 1))
                         .accessibilityIdentifier("stimulus")
                 }
             }
-            .frame(height: 80)
+            .frame(height: stimulusSize * 1.8)
             ZStack {
                 if runner.showsError {
                     Image(systemName: "xmark")
-                        .font(.system(size: 64, weight: .bold))
+                        .font(.system(size: errorSize, weight: .bold))
                         .foregroundStyle(.red)
-                        .accessibilityLabel("X")
+                        .accessibilityLabel(model.strings.wrongSide)
                         .accessibilityIdentifier("errorX")
                 }
             }
-            .frame(height: 90)
+            .frame(height: errorSize * 1.4)
             Spacer()
             HStack(spacing: 16) {
                 ResponseButton(title: runner.texts.left, identifier: "leftButton") { time in
@@ -197,7 +238,16 @@ private struct TrialView: View {
                     runner.respond(.right, at: time)
                 }
             }
-            .frame(height: 110)
+            .frame(height: min(buttonHeight, 200))
+        }
+        // VoiceOver says each word as it appears, and each mistake.
+        .onChange(of: runner.isStimulusVisible) { _, visible in
+            guard visible, UIAccessibility.isVoiceOverRunning, let stimulus = runner.session.currentTrial?.stimulus else { return }
+            AccessibilityNotification.Announcement(stimulus).post()
+        }
+        .onChange(of: runner.showsError) { _, error in
+            guard error, UIAccessibility.isVoiceOverRunning else { return }
+            AccessibilityNotification.Announcement(model.strings.wrongSide).post()
         }
     }
 }

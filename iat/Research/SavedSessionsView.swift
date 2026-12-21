@@ -83,12 +83,17 @@ struct SavedSessionsView: View {
 }
 
 private struct SessionRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let record: SessionRecord
     let strings: ResearchStrings
     let unknown: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // The score goes under the details at the largest text sizes.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.participant.isEmpty ? unknown : record.participant)
                     .font(.headline)
@@ -98,10 +103,11 @@ private struct SessionRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             Text(record.formattedScore ?? (record.score == nil ? strings.notScored : strings.notValid))
                 .font(.body.monospacedDigit())
                 .foregroundStyle(record.formattedScore == nil ? .secondary : .primary)
+                .fixedSize()
         }
         .accessibilityElement(children: .combine)
     }

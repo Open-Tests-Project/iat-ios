@@ -13,6 +13,7 @@ struct ResultView: View {
     let runner: TestRunner
     let showsScore: Bool
     let onDone: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize = 48
 
     var body: some View {
         let texts = runner.texts
@@ -38,8 +39,10 @@ struct ResultView: View {
         .navigationBarBackButtonHidden()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(model.strings.done, action: onDone)
-                    .accessibilityIdentifier("doneButton")
+                Button(action: onDone) {
+                    Label(model.strings.done, systemImage: "checkmark")
+                }
+                .accessibilityIdentifier("doneButton")
             }
         }
     }
@@ -49,7 +52,7 @@ struct ResultView: View {
         let name = runner.participant.trimmingCharacters(in: .whitespacesAndNewlines)
         VStack(alignment: .leading, spacing: 4) {
             Text(texts.participantName)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
             Text(name.isEmpty ? texts.unknownParticipant : name)
                 .font(.title2.bold())
         }
@@ -62,9 +65,9 @@ struct ResultView: View {
                                    language: runner.session.plan.language)
             VStack(alignment: .leading, spacing: 4) {
                 Text(texts.yourScore)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                 Text(score)
-                    .font(.system(size: 48, weight: .bold).monospacedDigit())
+                    .font(.system(size: scoreSize, weight: .bold).monospacedDigit())
                     .accessibilityIdentifier("dScore")
             }
             ScoreScaleView(scale: scale, accessibilityText: AppStrings.fill(strings.scaleDescription, [
@@ -75,7 +78,7 @@ struct ResultView: View {
             }
             Text(strings.caveat)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.readableSecondary)
                 .accessibilityIdentifier("caveat")
         } else {
             Text(texts.notValid)
@@ -84,13 +87,13 @@ struct ResultView: View {
                 Text(AppStrings.fill(strings.fastResponses, [
                     "fast": "\(result.fastCount)", "total": "\(result.trialCount)",
                     "limit": "\(Int(runner.session.definition.scoring.fastBelowMs))"]))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.readableSecondary)
                     .accessibilityIdentifier("fastResponses")
             }
         }
 
         Text(markdown: Self.markdown(fromDefinitionText: texts.moreInfo))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
     }
 
     /// The definitions' texts may contain `<br>` and bare URLs: make them

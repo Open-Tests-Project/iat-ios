@@ -38,11 +38,13 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         // In a form the row is the switch element; the control itself is inside it.
         let control = toggle.switches.firstMatch
         (control.exists ? control : toggle).tap()
-        XCTAssertTrue(app().switches["showScoreToggle"].waitForExistence(timeout: 5), "research mode did not turn on")
+        XCTAssertTrue(reveal(app().switches["showScoreToggle"], in: app()), "research mode did not turn on")
     }
 
     When("I open the saved sessions") { _, _ in
-        app().buttons["savedSessionsLink"].firstMatch.tap()
+        let link = app().buttons["savedSessionsLink"].firstMatch
+        XCTAssertTrue(reveal(link, in: app()), "no link to the saved sessions")
+        link.tap()
     }
 
     // The back button of the frontmost navigation bar. On iPad the settings are
@@ -60,6 +62,7 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 
     When("I let the participant see the score") { _, _ in
         let toggle = app().switches["showScoreToggle"]
+        XCTAssertTrue(reveal(toggle, in: app()))
         let control = toggle.switches.firstMatch
         (control.exists ? control : toggle).tap()
         XCTAssertEqual(toggle.value as? String, "1")
@@ -118,4 +121,15 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 /// The row of a participant in the saved sessions list.
 private func savedSession(of participant: String, in app: XCUIApplication) -> XCUIElement {
     app.buttons.matching(NSPredicate(format: "identifier == 'savedSession' AND label BEGINSWITH %@", participant)).firstMatch
+}
+
+/// Scrolls the settings form until `element` is on screen. A form only creates
+/// the rows it shows, so at large text sizes the lower ones do not exist yet.
+private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+    if element.waitForExistence(timeout: 2), element.isHittable { return true }
+    for _ in 0..<6 {
+        app.swipeUp(velocity: .slow)
+        if element.waitForExistence(timeout: 1), element.isHittable { return true }
+    }
+    return false
 }

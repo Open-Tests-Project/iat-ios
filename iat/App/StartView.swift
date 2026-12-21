@@ -24,14 +24,14 @@ struct StartView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(texts.testType)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.readableSecondary)
                             .textCase(.uppercase)
                         Text(texts.title)
                             .font(.largeTitle.bold())
                             .accessibilityAddTraits(.isHeader)
                         if let about = texts.about {
                             Text(about)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.readableSecondary)
                         }
                         TestPicker()
                             .padding(.top, 6)
@@ -45,8 +45,10 @@ struct StartView: View {
                         Text(texts.enterParticipantName)
                             .font(.headline)
                         TextField(texts.participantName.trimmingCharacters(in: CharacterSet(charactersIn: ": ")), text: $participantName)
-                            .textFieldStyle(.roundedBorder)
-                            .font(.title3)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(uiColor: .separator)))
                             .textContentType(.name)
                             .autocorrectionDisabled()
                             .submitLabel(.done)
@@ -61,6 +63,8 @@ struct StartView: View {
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .hardTopScrollEdge()
             .safeAreaInset(edge: .bottom) {
                 Button(action: start) {
                     Text(texts.start)
@@ -137,4 +141,28 @@ private struct TestLaunch: Identifiable {
     StartView()
         .environment(AppModel(preferredLanguages: ["it"]))
         .environment(ResearchModel())
+}
+
+extension View {
+    /// Content that scrolls under the toolbar fades out behind a hard edge
+    /// instead of showing through the glass buttons (iOS 26 and later; earlier
+    /// versions draw the bar background).
+    @ViewBuilder
+    func hardTopScrollEdge() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectStyle(.hard, for: .top)
+        } else {
+            self
+        }
+    }
+}
+
+extension ShapeStyle where Self == Color {
+    /// Like `.secondary`, but dark enough for a 4.5:1 contrast on the
+    /// background in light and dark mode.
+    static var readableSecondary: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(white: 0.74, alpha: 1) : UIColor(white: 0.36, alpha: 1)
+        })
+    }
 }

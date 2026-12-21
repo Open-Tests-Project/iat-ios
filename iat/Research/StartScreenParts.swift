@@ -21,9 +21,16 @@ struct TestPicker: View {
                 }
             }
         } label: {
-            Label(strings.chooseTest, systemImage: "chevron.up.chevron.down")
-                .font(.subheadline.weight(.medium))
+            Label {
+                Text(strings.chooseTest).foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: "chevron.up.chevron.down").foregroundStyle(Color.accentColor)
+            }
+            .font(.body.weight(.medium))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .tint(.primary) // a menu draws its label in the tint colour
         .accessibilityIdentifier("testPicker")
     }
 }

@@ -47,6 +47,7 @@ struct ScoreScale: Equatable {
 }
 
 struct ScoreScaleView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let scale: ScoreScale
     let accessibilityText: String
 
@@ -82,16 +83,24 @@ struct ScoreScaleView: View {
                 }
             }
             .frame(height: 26)
-            HStack(alignment: .top) {
+            // Side by side; one under the other at the largest text sizes.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 40))
+            layout {
                 Text(scale.negativeEnd)
-                Spacer(minLength: 40)
-                Text(scale.positiveEnd).multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(scale.positiveEnd)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .overlay(alignment: .top) {
-                Text("0").foregroundStyle(.tertiary)
+                if !typeSize.isAccessibilitySize {
+                    Text("0").foregroundStyle(.readableSecondary)
+                }
             }
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.readableSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

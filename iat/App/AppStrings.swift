@@ -21,6 +21,8 @@ struct AppStrings {
     var done: String
     var stopTest: String
     var stopTestQuestion: String
+    /// Spoken by VoiceOver when the red X appears.
+    var wrongSide: String
     /// "{fast} of {total} responses were faster than {limit} ms."
     var fastResponses: String
     /// What one IAT score can and cannot say.
@@ -65,6 +67,7 @@ struct AppStrings {
         done: "Done",
         stopTest: "Stop the test",
         stopTestQuestion: "Stop the test? Your answers so far will be lost.",
+        wrongSide: "Wrong side: press the other button",
         fastResponses: "{fast} of {total} responses were faster than {limit} ms.",
         caveat: "An IAT score describes this session only. Scores from the same person vary from one session to the next, so a single result is not a diagnosis and does not predict how anyone behaves.",
         scaleDescription: "Score {score}, on a scale from {from} to {to}.",
@@ -90,6 +93,7 @@ struct AppStrings {
         done: "Fine",
         stopTest: "Interrompi il test",
         stopTestQuestion: "Vuoi interrompere il test? Le risposte date finora andranno perse.",
+        wrongSide: "Lato sbagliato: premi l'altro pulsante",
         fastResponses: "{fast} risposte su {total} sono state più veloci di {limit} ms.",
         caveat: "Un punteggio IAT descrive solo questa sessione. I punteggi della stessa persona variano da una sessione all'altra: un singolo risultato non è una diagnosi e non prevede il comportamento di nessuno.",
         scaleDescription: "Punteggio {score}, su una scala da {from} a {to}.",
