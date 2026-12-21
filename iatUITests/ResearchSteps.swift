@@ -45,8 +45,12 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         app().buttons["savedSessionsLink"].firstMatch.tap()
     }
 
+    // The back button of the frontmost navigation bar. On iPad the settings are
+    // a form sheet and the start screen's bar stays in the hierarchy behind it.
     When("I go back") { _, _ in
-        app().navigationBars.buttons.element(boundBy: 0).tap()
+        let bars = app().navigationBars
+        XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: 5))
+        bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
     }
 
     When("I close the settings") { _, _ in
