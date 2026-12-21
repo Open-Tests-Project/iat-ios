@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, swift-rewrite]
+  pull_request:
+  schedule:
+    # Full run, including the two ~9-minute session scenarios, every Monday.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Which tests to run"
+        type: choice
+        options: [smoke, full, unit]
+        default: smoke
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }} tests
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest stable Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Run ${{ env.MODE }} tests
+        run: scripts/ci-test.sh "$MODE"
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iat-xcresult-${{ env.MODE }}
+          path: build/test-results/iat.xcresult
+          retention-days: 14

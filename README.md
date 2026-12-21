@@ -1,5 +1,7 @@
 # Implicit Association Test (IAT) for iOS
 
+[![Tests](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml)
+
 A free and open-source iOS app that runs the **Gender–Career Implicit Association
 Test** and computes the IAT score (D-score) with the improved scoring algorithm
 of Greenwald, Nosek & Banaji (2003). It is available in English and Italian.
@@ -53,13 +55,17 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
   - `@session @slow`: a complete 180-trial session in each language, ending with a valid D-score (about 9 minutes each).
 
 ```sh
-xcodebuild test -project iat.xcodeproj -scheme iat \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -skipPackagePluginValidation -skipMacroValidation
-
-# only the quick scenarios
-TEST_RUNNER_CUCUMBER_TAGS=@smoke xcodebuild test ... (same arguments)
+scripts/ci-test.sh unit      # unit tests only
+scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 1 minute)
+scripts/ci-test.sh full      # everything, including both full sessions (about 20 minutes)
 ```
+
+The script picks the newest iPhone simulator (or the one in `SIMULATOR_ID`) and
+writes the result bundle to `build/test-results/iat.xcresult`.
+
+GitHub Actions runs the same script (`.github/workflows/tests.yml`): `smoke` on
+every push to `master` or `swift-rewrite` and on every pull request, `full` every
+Monday, and any mode on demand from the Actions tab.
 
 ## Repository layout
 
