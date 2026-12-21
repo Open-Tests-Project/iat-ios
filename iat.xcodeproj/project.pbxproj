@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DD00612026122100000001 /* ScoreScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00602026122100000001 /* ScoreScale.swift */; };
 		DD00512026122100000001 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00502026122100000001 /* AppTests.swift */; };
 		DD00332026122100000001 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00132026122100000001 /* ResultView.swift */; };
 		DD00322026122100000001 /* TestFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00122026122100000001 /* TestFlowView.swift */; };
@@ -59,6 +60,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DD00602026122100000001 /* ScoreScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreScale.swift; sourceTree = "<group>"; };
 		DD00502026122100000001 /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
 		DD00132026122100000001 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
 		DD00122026122100000001 /* TestFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestFlowView.swift; sourceTree = "<group>"; };
@@ -231,6 +233,7 @@
 				CC00132026122100000001 /* StartView.swift */,
 				CC00142026122100000001 /* InfoView.swift */,
 				DD00132026122100000001 /* ResultView.swift */,
+				DD00602026122100000001 /* ScoreScale.swift */,
 				DD00122026122100000001 /* TestFlowView.swift */,
 				DD00112026122100000001 /* ResponseButton.swift */,
 				DD00102026122100000001 /* TestRunner.swift */,
@@ -393,6 +396,7 @@
 				CC00332026122100000001 /* StartView.swift in Sources */,
 				CC00342026122100000001 /* InfoView.swift in Sources */,
 				DD00332026122100000001 /* ResultView.swift in Sources */,
+				DD00612026122100000001 /* ScoreScale.swift in Sources */,
 				DD00322026122100000001 /* TestFlowView.swift in Sources */,
 				DD00312026122100000001 /* ResponseButton.swift in Sources */,
 				DD00302026122100000001 /* TestRunner.swift in Sources */,

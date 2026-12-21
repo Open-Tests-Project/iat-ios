@@ -1,0 +1,100 @@
+//
+//  ScoreScale.swift
+//  iat
+//
+//  The D-score on a scale from -1 to +1, with the bands of the definition's
+//  thresholds and the pairing each end stands for.
+//
+
+import IATCore
+import SwiftUI
+
+struct ScoreScale: Equatable {
+    /// The part of the D range the scale shows; scores beyond it sit at the end.
+    static let limit = 1.0
+
+    let d: Double
+    let thresholds: [Double]
+    /// The pairing a negative score points to, such as "Female + Career".
+    let negativeEnd: String
+    /// The pairing a positive score points to, such as "Male + Career".
+    let positiveEnd: String
+
+    init(d: Double, definition: TestDefinition, language: String) {
+        self.d = d
+        self.thresholds = definition.scoring.thresholds.sorted()
+        let reference = definition.reference
+        func label(_ id: String?) -> String {
+            guard let id, let category = definition.category(id) else { return "" }
+            return category.label[language] ?? category.label[definition.defaultLanguage] ?? id
+        }
+        let otherTarget = definition.targets.first { $0.id != reference.target }?.id
+        positiveEnd = "\(label(reference.target)) + \(label(reference.attribute))"
+        negativeEnd = "\(label(otherTarget)) + \(label(reference.attribute))"
+    }
+
+    /// Where a score sits on the scale, from 0 (left end) to 1 (right end).
+    static func position(of value: Double) -> Double {
+        (min(max(value, -limit), limit) + limit) / (2 * limit)
+    }
+
+    var markerPosition: Double { Self.position(of: d) }
+
+    /// The band borders as positions on the scale, left to right.
+    var bandEdges: [Double] {
+        (thresholds.reversed().map { -$0 } + thresholds).map(Self.position(of:))
+    }
+}
+
+struct ScoreScaleView: View {
+    let scale: ScoreScale
+    let accessibilityText: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                let edges = [0] + scale.bandEdges + [1]
+                let bands = edges.count - 1
+                let gap = 2.0
+                ZStack {
+                    // Bands: lightest in the middle, darker towards each end.
+                    HStack(spacing: gap) {
+                        ForEach(0..<bands, id: \.self) { index in
+                            let distance = abs(Double(index) - Double(bands - 1) / 2)
+                            Rectangle()
+                                .fill(Color.accentColor.opacity(0.12 + 0.22 * distance))
+                                .frame(width: max(0, (edges[index + 1] - edges[index]) * width - gap))
+                        }
+                    }
+                    .frame(width: width, height: 14)
+                    .clipShape(Capsule())
+                    .position(x: width / 2, y: 13)
+                    Rectangle()
+                        .fill(Color.secondary)
+                        .frame(width: 2, height: 24)
+                        .position(x: width / 2, y: 13)
+                    Circle()
+                        .fill(Color.accentColor)
+                        .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 3))
+                        .frame(width: 26, height: 26)
+                        .position(x: min(max(scale.markerPosition * width, 13), width - 13), y: 13)
+                }
+            }
+            .frame(height: 26)
+            HStack(alignment: .top) {
+                Text(scale.negativeEnd)
+                Spacer(minLength: 40)
+                Text(scale.positiveEnd).multilineTextAlignment(.trailing)
+            }
+            .overlay(alignment: .top) {
+                Text("0").foregroundStyle(.tertiary)
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityIdentifier("scoreScale")
+    }
+}

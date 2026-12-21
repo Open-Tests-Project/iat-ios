@@ -21,6 +21,12 @@ struct AppStrings {
     var done: String
     var stopTest: String
     var stopTestQuestion: String
+    /// "{fast} of {total} responses were faster than {limit} ms."
+    var fastResponses: String
+    /// What one IAT score can and cannot say.
+    var caveat: String
+    /// VoiceOver text of the score scale: {score}, {from}, {to}.
+    var scaleDescription: String
     var about: [String]
     var howItWorksTitle: String
     var howItWorks: [String]
@@ -43,6 +49,11 @@ struct AppStrings {
         "Nosek, B. A., Greenwald, A. G., & Banaji, M. R. (2007). The Implicit Association Test at age 7: A methodological and conceptual review (pp. 265–292). In J. A. Bargh (Ed.), *Automatic processes in social thinking and behavior*. Psychology Press.",
     ].enumerated().map { Reference(id: $0.offset, text: $0.element) }
 
+    /// Fills the `{name}` placeholders of `template`.
+    static func fill(_ template: String, _ values: [String: String]) -> String {
+        values.reduce(template) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+    }
+
     static func `for`(_ language: String) -> AppStrings {
         language == "it" ? .italian : .english
     }
@@ -54,6 +65,9 @@ struct AppStrings {
         done: "Done",
         stopTest: "Stop the test",
         stopTestQuestion: "Stop the test? Your answers so far will be lost.",
+        fastResponses: "{fast} of {total} responses were faster than {limit} ms.",
+        caveat: "An IAT score describes this session only. Scores from the same person vary from one session to the next, so a single result is not a diagnosis and does not predict how anyone behaves.",
+        scaleDescription: "Score {score}, on a scale from {from} to {to}.",
         about: [
             "The Implicit Association Test (IAT) is a procedure that detects automatic and unconscious associations between ideas, concepts and categories. It measures how strong and deep-rooted beliefs, attitudes and stereotypes may be.",
             "The Gender-Career IAT often reveals a relative link between family and women and between career and men.",
@@ -76,6 +90,9 @@ struct AppStrings {
         done: "Fine",
         stopTest: "Interrompi il test",
         stopTestQuestion: "Vuoi interrompere il test? Le risposte date finora andranno perse.",
+        fastResponses: "{fast} risposte su {total} sono state più veloci di {limit} ms.",
+        caveat: "Un punteggio IAT descrive solo questa sessione. I punteggi della stessa persona variano da una sessione all'altra: un singolo risultato non è una diagnosi e non prevede il comportamento di nessuno.",
+        scaleDescription: "Punteggio {score}, su una scala da {from} a {to}.",
         about: [
             "L'Implicit Association Test (IAT) è una procedura che rileva la forza associativa con la quale sono legati inconsciamente tra loro idee, concetti e categorie, fornendo una misura di quanto credenze, atteggiamenti e stereotipi possano essere più o meno forti e radicati.",
             "In questo caso, il Gender-Career IAT (IAT Genere-Lavoro) può rilevare l'eventuale presenza di uno stereotipo che lega maggiormente gli uomini con il lavoro e le donne con la famiglia.",

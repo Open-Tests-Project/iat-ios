@@ -54,21 +54,39 @@ struct ResultView: View {
                 .font(.title2.bold())
         }
 
-        if let result = runner.score(), result.isValid, let d = result.d {
+        let strings = AppStrings.for(runner.session.plan.language)
+        let result = runner.score()
+        if let result, result.isValid, let d = result.d {
+            let score = String(format: "%.3f", d)
+            let scale = ScoreScale(d: d, definition: runner.session.definition,
+                                   language: runner.session.plan.language)
             VStack(alignment: .leading, spacing: 4) {
                 Text(texts.yourScore)
                     .foregroundStyle(.secondary)
-                Text(String(format: "%.3f", d))
+                Text(score)
                     .font(.system(size: 48, weight: .bold).monospacedDigit())
                     .accessibilityIdentifier("dScore")
             }
+            ScoreScaleView(scale: scale, accessibilityText: AppStrings.fill(strings.scaleDescription, [
+                "score": score, "from": scale.negativeEnd, "to": scale.positiveEnd]))
             if let interpretation = runner.session.interpretation(for: result) {
                 Text(interpretation)
                     .font(.title3)
             }
+            Text(strings.caveat)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("caveat")
         } else {
             Text(texts.notValid)
                 .font(.title3)
+            if let result {
+                Text(AppStrings.fill(strings.fastResponses, [
+                    "fast": "\(result.fastCount)", "total": "\(result.trialCount)",
+                    "limit": "\(Int(runner.session.definition.scoring.fastBelowMs))"]))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("fastResponses")
+            }
         }
 
         Text(markdown: Self.markdown(fromDefinitionText: texts.moreInfo))

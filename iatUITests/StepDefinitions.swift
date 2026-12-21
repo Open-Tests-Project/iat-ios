@@ -177,6 +177,18 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(resultText(text).waitForExistence(timeout: 15), "result page does not show: \(text)")
         }
 
+        Then("the result page shows the score scale from {string} to {string}") { match, _ in
+            let ends = try match.allParameters(\.string)
+            let scale = app.descendants(matching: .any)["scoreScale"]
+            XCTAssertTrue(scale.waitForExistence(timeout: 15), "no score scale")
+            XCTAssertTrue(scale.label.contains(ends[0]) && scale.label.contains(ends[1]),
+                          "scale label: \(scale.label)")
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "Result"
+            shot.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Result screen") { $0.add(shot) }
+        }
+
         Then("the result page does not show {string}") { match, _ in
             XCTAssertFalse(resultText(try match.first(\.string)).exists)
         }

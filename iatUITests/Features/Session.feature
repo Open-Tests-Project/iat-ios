@@ -20,3 +20,14 @@ Feature: Taking the Implicit Association Test
       | language | score heading                             | not valid        | prompt                             |
       | English  | Your IAT score (D-score) is               | Test not valid   | Enter the name of the participant: |
       | Italian  | Il punteggio che hai ottenuto (D-score) è | Prova non valida | Inserire il nome del partecipante: |
+
+  @smoke
+  Scenario: The result places the score on a scale and says what one score cannot tell
+    Given the app runs short sessions in English
+    When I enter the participant name "UITest"
+    And I start the test
+    And I complete every block, correcting my mistakes
+    Then I have answered 22 trials
+    And the result page shows a D-score with 3 decimals
+    And the result page shows the score scale from "Female + Career" to "Male + Career"
+    And the result page shows "describes this session only"

@@ -116,3 +116,46 @@ final class TextTests: XCTestCase {
         XCTAssertEqual(AppModel(preferredLanguages: ["fr-FR"], defaults: defaults).language, "en")
     }
 }
+
+final class ScoreScaleTests: XCTestCase {
+    func testPositionsClampToTheEnds() {
+        XCTAssertEqual(ScoreScale.position(of: 0), 0.5)
+        XCTAssertEqual(ScoreScale.position(of: 0.5), 0.75)
+        XCTAssertEqual(ScoreScale.position(of: -1), 0)
+        XCTAssertEqual(ScoreScale.position(of: 1.7), 1, "beyond +1 sits at the right end")
+        XCTAssertEqual(ScoreScale.position(of: -2.4), 0, "beyond -1 sits at the left end")
+    }
+
+    func testBandEdgesFollowTheThresholds() throws {
+        let scale = ScoreScale(d: 0.2, definition: try TestDefinition.bundled("gender-career"), language: "en")
+        let expected = [-0.65, -0.35, -0.15, 0.15, 0.35, 0.65].map(ScoreScale.position(of:))
+        XCTAssertEqual(scale.bandEdges.count, expected.count)
+        for (edge, value) in zip(scale.bandEdges, expected) {
+            XCTAssertEqual(edge, value, accuracy: 1e-12)
+        }
+        XCTAssertEqual(scale.markerPosition, 0.6, accuracy: 1e-12)
+    }
+
+    /// A positive D means the definition's reference pairing: that pairing is the right end.
+    func testTheEndsNameThePairings() throws {
+        let career = try TestDefinition.bundled("gender-career")
+        let english = ScoreScale(d: 0, definition: career, language: "en")
+        XCTAssertEqual(english.positiveEnd, "Male + Career")
+        XCTAssertEqual(english.negativeEnd, "Female + Career")
+        let italian = ScoreScale(d: 0, definition: career, language: "it")
+        XCTAssertEqual(italian.positiveEnd, "Maschi + Lavoro")
+        XCTAssertEqual(italian.negativeEnd, "Femmine + Lavoro")
+        let flowers = ScoreScale(d: 0, definition: try TestDefinition.bundled("flowers-insects"), language: "en")
+        XCTAssertEqual(flowers.positiveEnd, "Flowers + Good")
+        XCTAssertEqual(flowers.negativeEnd, "Insects + Good")
+    }
+
+    func testPlaceholdersAreFilled() {
+        XCTAssertEqual(AppStrings.fill(AppStrings.english.fastResponses, ["fast": "13", "total": "120", "limit": "300"]),
+                       "13 of 120 responses were faster than 300 ms.")
+        for strings in [AppStrings.english, AppStrings.italian] {
+            let filled = AppStrings.fill(strings.scaleDescription, ["score": "0.412", "from": "A", "to": "B"])
+            XCTAssertFalse(filled.contains("{"), filled)
+        }
+    }
+}
