@@ -25,7 +25,6 @@
 		220248A91843EBC8005845D9 /* XYZExplanation.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248A81843EBC8005845D9 /* XYZExplanation.m */; };
 		221501CF1843404200905B5C /* XYZiat03.m in Sources */ = {isa = PBXBuildFile; fileRef = 221501CE1843404200905B5C /* XYZiat03.m */; };
 		221501D2184343D500905B5C /* XYZiat04Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 221501D1184343D500905B5C /* XYZiat04Intro.m */; };
-		222B19C5183FDBAD00AE680F /* error.ico in Resources */ = {isa = PBXBuildFile; fileRef = 222B19C2183FDBAD00AE680F /* error.ico */; };
 		222B19C6183FDBAD00AE680F /* error.png in Resources */ = {isa = PBXBuildFile; fileRef = 222B19C3183FDBAD00AE680F /* error.png */; };
 		222B19C9183FF48700AE680F /* XYZiat02Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 222B19C8183FF48700AE680F /* XYZiat02Intro.m */; };
 		2236F84C182A274100F4032F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84B182A274100F4032F /* Foundation.framework */; };
@@ -107,7 +106,6 @@
 		221501CE1843404200905B5C /* XYZiat03.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat03.m; sourceTree = "<group>"; };
 		221501D0184343D500905B5C /* XYZiat04Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat04Intro.h; sourceTree = "<group>"; };
 		221501D1184343D500905B5C /* XYZiat04Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat04Intro.m; sourceTree = "<group>"; };
-		222B19C2183FDBAD00AE680F /* error.ico */ = {isa = PBXFileReference; lastKnownFileType = image.ico; path = error.ico; sourceTree = "<group>"; };
 		222B19C3183FDBAD00AE680F /* error.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = error.png; sourceTree = "<group>"; };
 		222B19C7183FF48700AE680F /* XYZiat02Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat02Intro.h; path = ../XYZiat02Intro.h; sourceTree = "<group>"; };
 		222B19C8183FF48700AE680F /* XYZiat02Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat02Intro.m; path = ../XYZiat02Intro.m; sourceTree = "<group>"; };
@@ -273,7 +271,6 @@
 			children = (
 				22E69E46184B4BB3003ECF3A /* info_it.html */,
 				22C1240C184BAC6300E0321D /* info_en.html */,
-				222B19C2183FDBAD00AE680F /* error.ico */,
 				222B19C3183FDBAD00AE680F /* error.png */,
 				2236F853182A274100F4032F /* iat-Info.plist */,
 				2236F854182A274100F4032F /* InfoPlist.strings */,
@@ -475,7 +472,6 @@
 				2236F867182A274100F4032F /* Images.xcassets in Resources */,
 				2236F85F182A274100F4032F /* Main_iPhone.storyboard in Resources */,
 				2237027B183B81ED0032558D /* lang.json in Resources */,
-				222B19C5183FDBAD00AE680F /* error.ico in Resources */,
 				22E69E47184B4BB3003ECF3A /* info_it.html in Resources */,
 				222B19C6183FDBAD00AE680F /* error.png in Resources */,
 				2236F856182A274100F4032F /* InfoPlist.strings in Resources */,
