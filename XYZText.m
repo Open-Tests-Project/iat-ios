@@ -20,7 +20,19 @@
 @end
 
 
+NSString * const XYZDScoreOrientationKey = @"dScoreOrientation";
+
 @implementation XYZText
+
++(double)dScoreOrientationForShuffledA:(NSArray *)shuffledA
+                             originalA:(NSArray *)originalA
+                             shuffledB:(NSArray *)shuffledB
+                             originalB:(NSArray *)originalB
+{
+    BOOL referenceTargetOnLeft = [shuffledA[0] isEqual:originalA[0]];
+    BOOL referenceAttributeOnLeft = [shuffledB[0] isEqual:originalB[0]];
+    return (referenceTargetOnLeft == referenceAttributeOnLeft) ? 1.0 : -1.0;
+}
 
 -(NSMutableDictionary*)getLangObject
 {
@@ -99,6 +111,14 @@
     // randomize Family-Career
     NSArray *labelsTypeB = _LangObject[@"labels_type_B"];
     labelsTypeB = [labelsTypeB shuffledArray];
+
+    // remember which pairing blocks 3 and 4 use, so the result can be read
+    // in the direction the result texts describe (Male with Career)
+    double orientation = [XYZText dScoreOrientationForShuffledA:labelsTypeA
+                                                      originalA:_LangObject[@"labels_type_A"]
+                                                      shuffledB:labelsTypeB
+                                                      originalB:_LangObject[@"labels_type_B"]];
+    [[NSUserDefaults standardUserDefaults] setDouble:orientation forKey:XYZDScoreOrientationKey];
     
     // store the 2 labels for the 2 buttons (left/right)
     [[NSUserDefaults standardUserDefaults] setObject:_LangObject[@"left"]forKey:@"button_left"];
