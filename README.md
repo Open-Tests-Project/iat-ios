@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml)
 
-A free and open-source iOS app that runs the **Gender–Career Implicit Association
-Test** and computes the IAT score (D-score) with the improved scoring algorithm
-of Greenwald, Nosek & Banaji (2003). It is available in English and Italian.
+A free and open-source iOS app that runs **Implicit Association Tests** and
+computes the IAT score (D-score) with the improved scoring algorithm of
+Greenwald, Nosek & Banaji (2003). It comes with three tests (Gender–Career,
+Gender–Science and Flowers–Insects), in English and Italian, and has a
+**research mode** that saves every session with its trial-level data for export.
 
 It is part of [Open-Tests-Project](https://github.com/Open-Tests-Project), an
 open platform for running psychological tests for research, with iOS, Android
@@ -12,7 +14,7 @@ and web clients.
 
 - **App Store:** "Implicit Association Test". Version 1.1 was submitted for review in December 2026.
 - **Support page:** <https://open-tests-project.github.io/iat-ios/>
-- **Privacy policy:** <https://open-tests-project.github.io/iat-ios/privacy.html>. The app collects no data and makes no network requests.
+- **Privacy policy:** <https://open-tests-project.github.io/iat-ios/privacy.html>. The app sends no data anywhere and makes no network requests.
 
 > The result is meant for education and self-reflection. It is not a diagnosis,
 > and a single test is not an absolute measure of anyone's beliefs or behaviour.
@@ -30,6 +32,32 @@ two pairings:
 - trials over 10,000 ms are dropped;
 - the test is marked invalid when more than 10% of the trials are faster than 300 ms;
 - D is the mean of (M6 − M3) / SD(3 ∪ 6) and (M7 − M4) / SD(4 ∪ 7).
+
+## Research mode
+
+Research mode is for running a study. It is off until someone turns it on in
+the settings (the gear on the start screen). While it is on:
+
+- every finished session is saved on the device: participant code, test,
+  language, side assignment, each trial with its word, onset, latency to the
+  first response, latency to the correct response and errors, the score, and
+  the device model, iOS version, display refresh rate and app version;
+- the researcher chooses whether the participant sees the score at the end or
+  a neutral thank-you screen;
+- the researcher can fix which pairing the first combined blocks show (for
+  example *Male + Career first*), to balance it across participants, or leave
+  it random;
+- **Saved sessions** lists the sessions and exports them through the share
+  sheet as three files: `iat-trials-….csv` (one row per trial),
+  `iat-sessions-….csv` (one row per session) and `iat-sessions-….json`
+  (everything).
+
+Outside research mode the app saves nothing. Nothing is ever sent by the app
+itself: the files leave the device only through the share sheet. The columns
+and the JSON format are described in the [IATCore README](IATCore/README.md#research-data-open-testsiat-session-version-1).
+
+To add a test, add a definition JSON file to
+`IATCore/Sources/IATCore/Definitions/`; the app lists every bundled definition.
 
 ## Building
 
@@ -53,12 +81,14 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 
 - **Unit tests** (`iatTests/`): D-score calculation, standard deviation, the 300 ms validity rule and the 10,000 ms filter, checked against values computed independently.
 - **End-to-end tests** (`iatUITests/`): written in Gherkin and run with [CucumberSwift](https://cucumberswift.org/) on XCUITest. The feature files are in `iatUITests/Features/`:
-  - `@smoke`: the app speaks the device language (English and Italian), and the info and licence pages work;
+  - `@smoke`: the app speaks the device language (English and Italian), the info and licence pages work, the test picker and the research settings work, and a short research session is saved and can be exported;
+  - `@research`: every research scenario, including short sessions of the other two tests, with the score shown and outside research mode (short sessions show each category once per block: 22 trials);
   - `@session @slow`: a complete 180-trial session in each language, ending with a valid D-score (about 9 minutes each).
 
 ```sh
 scripts/ci-test.sh unit      # unit tests only
-scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 1 minute)
+scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 3 minutes)
+scripts/ci-test.sh tags research   # unit tests + @research scenarios
 scripts/ci-test.sh full      # everything, including both full sessions (about 20 minutes)
 ```
 

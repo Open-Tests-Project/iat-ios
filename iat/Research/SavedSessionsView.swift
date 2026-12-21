@@ -35,6 +35,7 @@ struct SavedSessionsView: View {
                             SessionRow(record: record, strings: strings,
                                        unknown: model.texts.unknownParticipant)
                         }
+                        .accessibilityIdentifier("savedSession")
                     }
                     .onDelete { offsets in
                         research.delete(offsets.map { research.sessions[$0] })
@@ -65,6 +66,7 @@ struct SavedSessionsView: View {
         }
         .confirmationDialog(strings.deleteAllQuestion, isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
             Button(strings.deleteAll, role: .destructive) { research.deleteAll() }
+                .accessibilityIdentifier("confirmDeleteAllSessions")
             Button(strings.cancel, role: .cancel) {}
         } message: {
             Text(strings.deleteAllWarning)

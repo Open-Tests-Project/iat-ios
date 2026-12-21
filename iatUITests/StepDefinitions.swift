@@ -53,8 +53,7 @@ extension Cucumber: @retroactive StepImplementation {
 
         // MARK: Given
 
-        Given("the app is launched in {word}") { match, _ in
-            let name = try match.first(\.word)
+        func launch(in name: String, extraArguments: [String] = []) {
             guard let code = languages[name] else {
                 return XCTFail("Unknown language \(name); add it to `languages` in StepDefinitions.swift")
             }
@@ -64,8 +63,18 @@ extension Cucumber: @retroactive StepImplementation {
             app.launchArguments += ["-AppleLanguages", "(\(code))", "-AppleLocale", region]
             // Every scenario starts from a clean app: default test, research mode off, no saved sessions.
             app.launchArguments += ["-UITestReset", "YES"]
+            app.launchArguments += extraArguments
             app.launch()
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
+        }
+
+        Given("the app is launched in {word}") { match, _ in
+            launch(in: try match.first(\.word))
+        }
+
+        // A session of 22 trials instead of 180: every block shows each category once.
+        Given("the app runs short sessions in {word}") { match, _ in
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
         }
 
         // MARK: When
