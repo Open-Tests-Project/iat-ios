@@ -57,4 +57,7 @@ Data Not Collected. The app makes no network requests and keeps the participant'
 ## Notes
 
 - Don't mention Harvard or Project Implicit in the store text. App Review can read it as implying an endorsement the app doesn't have. The link to their site inside the app is fine.
-- Screenshots are in `appstore/screenshots/`: `iphone-69-*` for the iPhone 6.9" Display (1320×2868) and `ipad-13-*` for the iPad 13" Display (2064×2752), numbered in upload order. They were generated from the simulator with the DEBUG-only `IAT_SCREEN` launch hook.
+- Screenshots are in `appstore/screenshots/`, numbered in upload order:
+  - `iphone-63-*` for "iPhone with Dynamic Island (medium display)" (1206×2622, iPhone 17 simulator). App Store Connect rejected the 6.9" size (1320×2868) for this slot.
+  - `ipad-13-*` for "iPad 13" display" (2064×2752).
+  - `iphone-duo/duo-outer-*` for "iPhone Duo" (1398×2034, outer screen of the iPhone Duo simulator), if that slot is required. The Duo's larger 2007×2853 screen rendered black in the simulator. They were generated from the simulator with the DEBUG-only `IAT_SCREEN` launch hook.
