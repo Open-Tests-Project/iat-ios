@@ -19,6 +19,8 @@ struct AppStrings {
     var showInfo: String
     var licence: String
     var done: String
+    var stopTest: String
+    var stopTestQuestion: String
     var about: [String]
     var howItWorksTitle: String
     var howItWorks: [String]
@@ -50,6 +52,8 @@ struct AppStrings {
         showInfo: "About the test",
         licence: "Licence",
         done: "Done",
+        stopTest: "Stop the test",
+        stopTestQuestion: "Stop the test? Your answers so far will be lost.",
         about: [
             "The Implicit Association Test (IAT) is a procedure that detects automatic and unconscious associations between ideas, concepts and categories. It measures how strong and deep-rooted beliefs, attitudes and stereotypes may be.",
             "The Gender-Career IAT often reveals a relative link between family and women and between career and men.",
@@ -70,6 +74,8 @@ struct AppStrings {
         showInfo: "Informazioni sul test",
         licence: "Licenza",
         done: "Fine",
+        stopTest: "Interrompi il test",
+        stopTestQuestion: "Vuoi interrompere il test? Le risposte date finora andranno perse.",
         about: [
             "L'Implicit Association Test (IAT) è una procedura che rileva la forza associativa con la quale sono legati inconsciamente tra loro idee, concetti e categorie, fornendo una misura di quanto credenze, atteggiamenti e stereotipi possano essere più o meno forti e radicati.",
             "In questo caso, il Gender-Career IAT (IAT Genere-Lavoro) può rilevare l'eventuale presenza di uno stereotipo che lega maggiormente gli uomini con il lavoro e le donne con la famiglia.",

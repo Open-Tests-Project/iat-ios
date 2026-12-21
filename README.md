@@ -25,6 +25,8 @@ participant sorts them into categories with a left and a right button. Blocks 3,
 Family*, then the reverse). The D-score compares the reaction times between the
 two pairings:
 
+- a trial's latency runs from the display frame that shows the word to the
+  touch-down on the correct button, so an error adds the time spent correcting it;
 - trials over 10,000 ms are dropped;
 - the test is marked invalid when more than 10% of the trials are faster than 300 ms;
 - D is the mean of (M6 − M3) / SD(3 ∪ 6) and (M7 − M4) / SD(4 ∪ 7).
@@ -71,11 +73,11 @@ Monday, and any mode on demand from the Actions tab.
 
 | Path | Contents |
 |---|---|
-| `iat/App/` | The SwiftUI app (2.0 rewrite, in progress): start screen, info page, and the bridge to the 1.x test screens |
-| `*.m`, `*.h` (root) | 1.x test screens, scoring and texts (`XYZExplanationWebView.m` holds the D-score), still used until the rewrite replaces them |
-| `iat/` | Storyboards with the 1.x test screens, stimuli and texts (`lang.json`), assets |
+| `iat/App/` | The SwiftUI app: start and info screens, the test (`TestRunner`, `TestFlowView`), the result |
+| `iat/Research/` | Research mode: settings, saved sessions, CSV/JSON export |
+| `iat/` | Info.plist, privacy manifest, assets |
 | `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
-| `iatTests/` | Unit tests |
+| `iatTests/` | Unit tests of the app (the scoring is tested in `IATCore`) |
 | `iatUITests/` | Gherkin features and step definitions |
 | `docs/` | GitHub Pages: support and privacy pages |
 | `appstore/` | App Store text and screenshots |

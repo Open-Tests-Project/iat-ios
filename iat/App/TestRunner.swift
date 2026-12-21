@@ -1,0 +1,144 @@
+//
+//  TestRunner.swift
+//  iat
+//
+//  Runs one session of a test on screen: shows the stimuli, takes the
+//  responses and tells IATCore's Session when each happened.
+//
+//  Timing, on one clock (CACurrentMediaTime, in seconds):
+//  - onset: the targetTimestamp of the first display frame after the stimulus
+//    is set, that is when that frame reaches the screen (resolution: one frame);
+//  - response: the UITouch timestamp at touch-down on a response button.
+//  See ResearchEnvironment.swift, which records the same in exported sessions.
+//
+
+import Foundation
+import IATCore
+import Observation
+import QuartzCore
+
+@MainActor
+@Observable
+final class TestRunner {
+    private(set) var session: Session
+    /// The current trial's stimulus is on screen.
+    private(set) var isStimulusVisible = false
+    /// The last response was on the wrong side: show the red X.
+    private(set) var showsError = false
+    let participant: String
+    let startedAt: Date
+    private(set) var finishedAt: Date?
+
+    @ObservationIgnored private let interTrialInterval: Duration
+    @ObservationIgnored private var onsetProbe: OnsetProbe?
+    @ObservationIgnored private var pendingStimulus: Task<Void, Never>?
+
+    init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
+         participant: String, now: Date = Date()) {
+        let plan = SessionPlan(definition: definition, language: language, pairingOrder: pairingOrder)
+        self.session = Session(definition: definition, plan: plan)
+        self.participant = participant
+        self.startedAt = now
+        self.interTrialInterval = .milliseconds(definition.interTrialIntervalMs)
+    }
+
+    var texts: TestDefinition.Texts { session.definition.texts[session.plan.language]! }
+
+    /// The block on screen, with its index in the plan.
+    var block: (index: Int, block: SessionPlan.Block)? {
+        switch session.phase {
+        case let .instructions(index), let .trial(index, _): (index, session.plan.blocks[index])
+        case .finished: nil
+        }
+    }
+
+    var isShowingInstructions: Bool {
+        if case .instructions = session.phase { true } else { false }
+    }
+
+    /// Leaves the instructions; the first stimulus follows after the inter-trial interval.
+    func startBlock() {
+        guard isShowingInstructions else { return }
+        session.startBlock()
+        scheduleStimulus()
+    }
+
+    /// A response button was touched down at `time` (seconds, CACurrentMediaTime clock).
+    func respond(_ side: Side, at time: TimeInterval) {
+        guard isStimulusVisible else { return }
+        switch session.respond(side, at: time) {
+        case .incorrect:
+            showsError = true
+        case .correct:
+            isStimulusVisible = false
+            showsError = false
+            switch session.phase {
+            case .trial: scheduleStimulus()
+            case .instructions: break
+            case .finished: finishedAt = Date()
+            }
+        case .ignored:
+            break // the stimulus has not reached the screen yet
+        }
+    }
+
+    /// Stops the timers, when the test is closed before the end.
+    func stop() {
+        pendingStimulus?.cancel()
+        pendingStimulus = nil
+        onsetProbe?.cancel()
+        onsetProbe = nil
+    }
+
+    /// The score, once the session is finished.
+    func score() -> DScore.Result? {
+        guard session.isFinished else { return nil }
+        return try? session.score()
+    }
+
+    private func scheduleStimulus() {
+        pendingStimulus?.cancel()
+        pendingStimulus = Task { [weak self, interTrialInterval] in
+            try? await Task.sleep(for: interTrialInterval)
+            guard !Task.isCancelled else { return }
+            self?.showStimulus()
+        }
+    }
+
+    private func showStimulus() {
+        guard case .trial = session.phase, !isStimulusVisible else { return }
+        isStimulusVisible = true
+        showsError = false
+        onsetProbe?.cancel()
+        onsetProbe = OnsetProbe { [weak self] onset in
+            self?.session.stimulusShown(at: onset)
+            self?.onsetProbe = nil
+        }
+    }
+}
+
+/// Reports when the next display frame reaches the screen.
+@MainActor
+private final class OnsetProbe: NSObject {
+    private var link: CADisplayLink?
+    private let handler: (CFTimeInterval) -> Void
+
+    init(handler: @escaping (CFTimeInterval) -> Void) {
+        self.handler = handler
+        super.init()
+        let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func frame(_ link: CADisplayLink) {
+        let onset = link.targetTimestamp
+        cancel()
+        handler(onset)
+    }
+
+    func cancel() {
+        link?.invalidate()
+        link = nil
+    }
+}

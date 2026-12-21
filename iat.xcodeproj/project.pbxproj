@@ -7,12 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DD00512026122100000001 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00502026122100000001 /* AppTests.swift */; };
+		DD00332026122100000001 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00132026122100000001 /* ResultView.swift */; };
+		DD00322026122100000001 /* TestFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00122026122100000001 /* TestFlowView.swift */; };
+		DD00312026122100000001 /* ResponseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00112026122100000001 /* ResponseButton.swift */; };
+		DD00302026122100000001 /* TestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00102026122100000001 /* TestRunner.swift */; };
 		CC00302026122100000001 /* IATApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00102026122100000001 /* IATApp.swift */; };
 		CC00312026122100000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00112026122100000001 /* AppModel.swift */; };
 		CC00322026122100000001 /* AppStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00122026122100000001 /* AppStrings.swift */; };
 		CC00332026122100000001 /* StartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00132026122100000001 /* StartView.swift */; };
 		CC00342026122100000001 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00142026122100000001 /* InfoView.swift */; };
-		CC00352026122100000001 /* LegacyTestFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00152026122100000001 /* LegacyTestFlow.swift */; };
 		DD0030002026122100000001 /* ResearchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010002026122100000001 /* ResearchModel.swift */; };
 		DD0030012026122100000001 /* ResearchEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010012026122100000001 /* ResearchEnvironment.swift */; };
 		DD0030022026122100000001 /* ResearchStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010022026122100000001 /* ResearchStrings.swift */; };
@@ -25,44 +29,16 @@
 		DD0030902026122100000001 /* ResearchSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010902026122100000001 /* ResearchSteps.swift */; };
 		BB0000132026122000000001 /* Features in Resources */ = {isa = PBXBuildFile; fileRef = BB0000112026122000000001 /* Features */; };
 		BB0000142026122000000001 /* CucumberSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000152026122000000001 /* CucumberSwift */; };
-		AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2026122000000001 /* XYZBaseViewController.m */; };
-		AA0000042026122000000001 /* XYZWebView.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022026122000000001 /* XYZWebView.m */; };
 		AA0000052026122000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000032026122000000001 /* PrivacyInfo.xcprivacy */; };
-		AA0000072026122000000001 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000062026122000000001 /* WebKit.framework */; };
-		220248941843BCCC005845D9 /* XYZiat04.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248931843BCCC005845D9 /* XYZiat04.m */; };
-		220248971843BDCE005845D9 /* XYZiat05Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248961843BDCE005845D9 /* XYZiat05Intro.m */; };
-		2202489A1843CC8B005845D9 /* XYZiat05.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248991843CC8B005845D9 /* XYZiat05.m */; };
-		2202489D1843CD18005845D9 /* XYZiat06Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 2202489C1843CD18005845D9 /* XYZiat06Intro.m */; };
-		220248A01843E81E005845D9 /* XYZiat06.m in Sources */ = {isa = PBXBuildFile; fileRef = 2202489F1843E81E005845D9 /* XYZiat06.m */; };
-		220248A31843E895005845D9 /* XYZiat07Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248A21843E895005845D9 /* XYZiat07Intro.m */; };
-		220248A61843EB50005845D9 /* XYZiat07.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248A51843EB50005845D9 /* XYZiat07.m */; };
-		220248A91843EBC8005845D9 /* XYZExplanation.m in Sources */ = {isa = PBXBuildFile; fileRef = 220248A81843EBC8005845D9 /* XYZExplanation.m */; };
-		221501CF1843404200905B5C /* XYZiat03.m in Sources */ = {isa = PBXBuildFile; fileRef = 221501CE1843404200905B5C /* XYZiat03.m */; };
-		221501D2184343D500905B5C /* XYZiat04Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 221501D1184343D500905B5C /* XYZiat04Intro.m */; };
-		222B19C6183FDBAD00AE680F /* error.png in Resources */ = {isa = PBXBuildFile; fileRef = 222B19C3183FDBAD00AE680F /* error.png */; };
-		222B19C9183FF48700AE680F /* XYZiat02Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 222B19C8183FF48700AE680F /* XYZiat02Intro.m */; };
 		2236F84C182A274100F4032F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84B182A274100F4032F /* Foundation.framework */; };
 		2236F84E182A274100F4032F /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84D182A274100F4032F /* CoreGraphics.framework */; };
 		2236F850182A274100F4032F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84F182A274100F4032F /* UIKit.framework */; };
 		2236F856182A274100F4032F /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 2236F854182A274100F4032F /* InfoPlist.strings */; };
-		2236F85F182A274100F4032F /* Main_iPhone.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2236F85D182A274100F4032F /* Main_iPhone.storyboard */; };
-		2236F862182A274100F4032F /* Main_iPad.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2236F860182A274100F4032F /* Main_iPad.storyboard */; };
 		2236F867182A274100F4032F /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2236F866182A274100F4032F /* Images.xcassets */; };
 		2236F86E182A274100F4032F /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F86D182A274100F4032F /* XCTest.framework */; };
 		2236F86F182A274100F4032F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84B182A274100F4032F /* Foundation.framework */; };
 		2236F870182A274100F4032F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2236F84F182A274100F4032F /* UIKit.framework */; };
 		2236F878182A274100F4032F /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 2236F876182A274100F4032F /* InfoPlist.strings */; };
-		2236F87A182A274100F4032F /* iatTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2236F879182A274100F4032F /* iatTests.m */; };
-		2236F88A182A2FDE00F4032F /* XYZiat01.m in Sources */ = {isa = PBXBuildFile; fileRef = 2236F889182A2FDE00F4032F /* XYZiat01.m */; };
-		22370279183B7B8E0032558D /* XYZText.m in Sources */ = {isa = PBXBuildFile; fileRef = 22370278183B7B8E0032558D /* XYZText.m */; };
-		2237027B183B81ED0032558D /* lang.json in Resources */ = {isa = PBXBuildFile; fileRef = 2237027A183B81ED0032558D /* lang.json */; };
-		22370282183BDCD70032558D /* NSArray+Shuffle.m in Sources */ = {isa = PBXBuildFile; fileRef = 22370281183BDCD70032558D /* NSArray+Shuffle.m */; };
-		223C6C5F1849EA7600C365F5 /* XYZCustomNavigationBar.m in Sources */ = {isa = PBXBuildFile; fileRef = 223C6C5E1849EA7600C365F5 /* XYZCustomNavigationBar.m */; };
-		227AF3881840FF5800F856C0 /* XYZiat02.m in Sources */ = {isa = PBXBuildFile; fileRef = 227AF3871840FF5800F856C0 /* XYZiat02.m */; };
-		227AF38B1841F5AA00F856C0 /* XYZiat03Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 227AF38A1841F5AA00F856C0 /* XYZiat03Intro.m */; };
-		228374A31840B03800D4BD84 /* XYZRunTheTask.m in Sources */ = {isa = PBXBuildFile; fileRef = 228374A21840B03800D4BD84 /* XYZRunTheTask.m */; };
-		22B6B8241851106F002215FF /* XYZExplanationWebView.m in Sources */ = {isa = PBXBuildFile; fileRef = 22B6B8231851106F002215FF /* XYZExplanationWebView.m */; };
-		22C6B986182C428100661507 /* XYZiat01Intro.m in Sources */ = {isa = PBXBuildFile; fileRef = 22C6B985182C428100661507 /* XYZiat01Intro.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,12 +59,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DD00502026122100000001 /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
+		DD00132026122100000001 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
+		DD00122026122100000001 /* TestFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestFlowView.swift; sourceTree = "<group>"; };
+		DD00112026122100000001 /* ResponseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseButton.swift; sourceTree = "<group>"; };
+		DD00102026122100000001 /* TestRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestRunner.swift; sourceTree = "<group>"; };
 		CC00102026122100000001 /* IATApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IATApp.swift; sourceTree = "<group>"; };
 		CC00112026122100000001 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		CC00122026122100000001 /* AppStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStrings.swift; sourceTree = "<group>"; };
 		CC00132026122100000001 /* StartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartView.swift; sourceTree = "<group>"; };
 		CC00142026122100000001 /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
-		CC00152026122100000001 /* LegacyTestFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyTestFlow.swift; sourceTree = "<group>"; };
 		DD0010002026122100000001 /* ResearchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchModel.swift; sourceTree = "<group>"; };
 		DD0010012026122100000001 /* ResearchEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchEnvironment.swift; sourceTree = "<group>"; };
 		DD0010022026122100000001 /* ResearchStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchStrings.swift; sourceTree = "<group>"; };
@@ -96,74 +76,22 @@
 		DD0010042026122100000001 /* SavedSessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSessionsView.swift; sourceTree = "<group>"; };
 		DD0010052026122100000001 /* StartScreenParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenParts.swift; sourceTree = "<group>"; };
 		DD0010062026122100000001 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
-		CC00012026122100000001 /* iat-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iat-Bridging-Header.h"; sourceTree = "<group>"; };
 		BB0000102026122000000001 /* StepDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDefinitions.swift; sourceTree = "<group>"; };
 		DD0010902026122100000001 /* ResearchSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchSteps.swift; sourceTree = "<group>"; };
 		BB0000112026122000000001 /* Features */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Features; sourceTree = "<group>"; };
 		BB0000052026122000000001 /* iatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA00000B2026122000000001 /* XYZBaseViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZBaseViewController.h; sourceTree = "<group>"; };
-		AA00000C2026122000000001 /* XYZBaseViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZBaseViewController.m; sourceTree = "<group>"; };
-		AA0000012026122000000001 /* XYZWebView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZWebView.h; sourceTree = "<group>"; };
-		AA0000022026122000000001 /* XYZWebView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZWebView.m; sourceTree = "<group>"; };
 		AA0000032026122000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		AA0000062026122000000001 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
-		220248921843BCCC005845D9 /* XYZiat04.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat04.h; sourceTree = "<group>"; };
-		220248931843BCCC005845D9 /* XYZiat04.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat04.m; sourceTree = "<group>"; };
-		220248951843BDCE005845D9 /* XYZiat05Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat05Intro.h; sourceTree = "<group>"; };
-		220248961843BDCE005845D9 /* XYZiat05Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat05Intro.m; sourceTree = "<group>"; };
-		220248981843CC8B005845D9 /* XYZiat05.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat05.h; sourceTree = "<group>"; };
-		220248991843CC8B005845D9 /* XYZiat05.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat05.m; sourceTree = "<group>"; };
-		2202489B1843CD18005845D9 /* XYZiat06Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat06Intro.h; sourceTree = "<group>"; };
-		2202489C1843CD18005845D9 /* XYZiat06Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat06Intro.m; sourceTree = "<group>"; };
-		2202489E1843E81E005845D9 /* XYZiat06.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat06.h; sourceTree = "<group>"; };
-		2202489F1843E81E005845D9 /* XYZiat06.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat06.m; sourceTree = "<group>"; };
-		220248A11843E895005845D9 /* XYZiat07Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat07Intro.h; sourceTree = "<group>"; };
-		220248A21843E895005845D9 /* XYZiat07Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat07Intro.m; sourceTree = "<group>"; };
-		220248A41843EB50005845D9 /* XYZiat07.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat07.h; sourceTree = "<group>"; };
-		220248A51843EB50005845D9 /* XYZiat07.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat07.m; sourceTree = "<group>"; };
-		220248A71843EBC8005845D9 /* XYZExplanation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZExplanation.h; path = ../XYZExplanation.h; sourceTree = "<group>"; };
-		220248A81843EBC8005845D9 /* XYZExplanation.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZExplanation.m; path = ../XYZExplanation.m; sourceTree = "<group>"; };
-		221501CD1843404200905B5C /* XYZiat03.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat03.h; sourceTree = "<group>"; };
-		221501CE1843404200905B5C /* XYZiat03.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat03.m; sourceTree = "<group>"; };
-		221501D0184343D500905B5C /* XYZiat04Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat04Intro.h; sourceTree = "<group>"; };
-		221501D1184343D500905B5C /* XYZiat04Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat04Intro.m; sourceTree = "<group>"; };
-		222B19C3183FDBAD00AE680F /* error.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = error.png; sourceTree = "<group>"; };
-		222B19C7183FF48700AE680F /* XYZiat02Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat02Intro.h; path = ../XYZiat02Intro.h; sourceTree = "<group>"; };
-		222B19C8183FF48700AE680F /* XYZiat02Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat02Intro.m; path = ../XYZiat02Intro.m; sourceTree = "<group>"; };
 		2236F848182A274100F4032F /* iat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2236F84B182A274100F4032F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		2236F84D182A274100F4032F /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		2236F84F182A274100F4032F /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		2236F853182A274100F4032F /* iat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iat-Info.plist"; sourceTree = "<group>"; };
 		2236F855182A274100F4032F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		2236F859182A274100F4032F /* iat-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iat-Prefix.pch"; sourceTree = "<group>"; };
-		2236F85E182A274100F4032F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main_iPhone.storyboard; sourceTree = "<group>"; };
-		2236F861182A274100F4032F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main_iPad.storyboard; sourceTree = "<group>"; };
 		2236F866182A274100F4032F /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		2236F86C182A274100F4032F /* iatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2236F86D182A274100F4032F /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		2236F875182A274100F4032F /* iatTests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iatTests-Info.plist"; sourceTree = "<group>"; };
 		2236F877182A274100F4032F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		2236F879182A274100F4032F /* iatTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = iatTests.m; sourceTree = "<group>"; };
-		2236F888182A2FDE00F4032F /* XYZiat01.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat01.h; path = ../XYZiat01.h; sourceTree = "<group>"; };
-		2236F889182A2FDE00F4032F /* XYZiat01.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat01.m; path = ../XYZiat01.m; sourceTree = "<group>"; };
-		22370277183B7B8E0032558D /* XYZText.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZText.h; path = ../XYZText.h; sourceTree = "<group>"; };
-		22370278183B7B8E0032558D /* XYZText.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZText.m; path = ../XYZText.m; sourceTree = "<group>"; };
-		2237027A183B81ED0032558D /* lang.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lang.json; sourceTree = "<group>"; };
-		22370280183BDCCB0032558D /* NSArray+Shuffle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSArray+Shuffle.h"; sourceTree = "<group>"; };
-		22370281183BDCD70032558D /* NSArray+Shuffle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSArray+Shuffle.m"; sourceTree = "<group>"; };
-		223C6C5D1849EA7600C365F5 /* XYZCustomNavigationBar.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZCustomNavigationBar.h; sourceTree = "<group>"; };
-		223C6C5E1849EA7600C365F5 /* XYZCustomNavigationBar.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZCustomNavigationBar.m; sourceTree = "<group>"; };
-		227AF3861840FF5800F856C0 /* XYZiat02.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat02.h; path = ../XYZiat02.h; sourceTree = "<group>"; };
-		227AF3871840FF5800F856C0 /* XYZiat02.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat02.m; path = ../XYZiat02.m; sourceTree = "<group>"; };
-		227AF3891841F5AA00F856C0 /* XYZiat03Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZiat03Intro.h; sourceTree = "<group>"; };
-		227AF38A1841F5AA00F856C0 /* XYZiat03Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XYZiat03Intro.m; sourceTree = "<group>"; };
-		228374A11840B03800D4BD84 /* XYZRunTheTask.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZRunTheTask.h; path = ../XYZRunTheTask.h; sourceTree = "<group>"; };
-		228374A21840B03800D4BD84 /* XYZRunTheTask.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZRunTheTask.m; path = ../XYZRunTheTask.m; sourceTree = "<group>"; };
-		22B6B8221851106F002215FF /* XYZExplanationWebView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZExplanationWebView.h; path = ../XYZExplanationWebView.h; sourceTree = "<group>"; };
-		22B6B8231851106F002215FF /* XYZExplanationWebView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZExplanationWebView.m; path = ../XYZExplanationWebView.m; sourceTree = "<group>"; };
-		22C6B984182C428100661507 /* XYZiat01Intro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = XYZiat01Intro.h; path = ../XYZiat01Intro.h; sourceTree = "<group>"; };
-		22C6B985182C428100661507 /* XYZiat01Intro.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = XYZiat01Intro.m; path = ../XYZiat01Intro.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -181,7 +109,6 @@
 			files = (
 				2236F84E182A274100F4032F /* CoreGraphics.framework in Frameworks */,
 				2236F850182A274100F4032F /* UIKit.framework in Frameworks */,
-				AA0000072026122000000001 /* WebKit.framework in Frameworks */,
 				CC00052026122100000001 /* IATCore in Frameworks */,
 				2236F84C182A274100F4032F /* Foundation.framework in Frameworks */,
 			);
@@ -213,8 +140,6 @@
 		2236F83F182A274100F4032F = {
 			isa = PBXGroup;
 			children = (
-				223C6C5D1849EA7600C365F5 /* XYZCustomNavigationBar.h */,
-				223C6C5E1849EA7600C365F5 /* XYZCustomNavigationBar.m */,
 				2236F851182A274100F4032F /* iat */,
 				2236F873182A274100F4032F /* iatTests */,
 				BB0000072026122000000001 /* iatUITests */,
@@ -239,7 +164,6 @@
 				2236F84B182A274100F4032F /* Foundation.framework */,
 				2236F84D182A274100F4032F /* CoreGraphics.framework */,
 				2236F84F182A274100F4032F /* UIKit.framework */,
-				AA0000062026122000000001 /* WebKit.framework */,
 				2236F86D182A274100F4032F /* XCTest.framework */,
 			);
 			name = Frameworks;
@@ -250,24 +174,6 @@
 			children = (
 				CC00022026122100000001 /* App */,
 				DD00022026122100000001 /* Research */,
-				CC00012026122100000001 /* iat-Bridging-Header.h */,
-				22370284183C17960032558D /* IAT intro controller */,
-				22370283183C17730032558D /* IAT controller */,
-				2237027C183BDB780032558D /* vendor */,
-				22B6B8221851106F002215FF /* XYZExplanationWebView.h */,
-				22B6B8231851106F002215FF /* XYZExplanationWebView.m */,
-				220248A71843EBC8005845D9 /* XYZExplanation.h */,
-				220248A81843EBC8005845D9 /* XYZExplanation.m */,
-				22370277183B7B8E0032558D /* XYZText.h */,
-				22370278183B7B8E0032558D /* XYZText.m */,
-				228374A11840B03800D4BD84 /* XYZRunTheTask.h */,
-				228374A21840B03800D4BD84 /* XYZRunTheTask.m */,
-				2236F85D182A274100F4032F /* Main_iPhone.storyboard */,
-				2236F860182A274100F4032F /* Main_iPad.storyboard */,
-				AA00000B2026122000000001 /* XYZBaseViewController.h */,
-				AA00000C2026122000000001 /* XYZBaseViewController.m */,
-				AA0000012026122000000001 /* XYZWebView.h */,
-				AA0000022026122000000001 /* XYZWebView.m */,
 				AA0000032026122000000001 /* PrivacyInfo.xcprivacy */,
 				2236F866182A274100F4032F /* Images.xcassets */,
 				2236F852182A274100F4032F /* Supporting Files */,
@@ -278,11 +184,8 @@
 		2236F852182A274100F4032F /* Supporting Files */ = {
 			isa = PBXGroup;
 			children = (
-				222B19C3183FDBAD00AE680F /* error.png */,
 				2236F853182A274100F4032F /* iat-Info.plist */,
 				2236F854182A274100F4032F /* InfoPlist.strings */,
-				2236F859182A274100F4032F /* iat-Prefix.pch */,
-				2237027A183B81ED0032558D /* lang.json */,
 			);
 			name = "Supporting Files";
 			sourceTree = "<group>";
@@ -290,7 +193,7 @@
 		2236F873182A274100F4032F /* iatTests */ = {
 			isa = PBXGroup;
 			children = (
-				2236F879182A274100F4032F /* iatTests.m */,
+				DD00502026122100000001 /* AppTests.swift */,
 				2236F874182A274100F4032F /* Supporting Files */,
 			);
 			path = iatTests;
@@ -303,57 +206,6 @@
 				2236F876182A274100F4032F /* InfoPlist.strings */,
 			);
 			name = "Supporting Files";
-			sourceTree = "<group>";
-		};
-		2237027C183BDB780032558D /* vendor */ = {
-			isa = PBXGroup;
-			children = (
-				22370280183BDCCB0032558D /* NSArray+Shuffle.h */,
-				22370281183BDCD70032558D /* NSArray+Shuffle.m */,
-			);
-			name = vendor;
-			sourceTree = "<group>";
-		};
-		22370283183C17730032558D /* IAT controller */ = {
-			isa = PBXGroup;
-			children = (
-				2236F888182A2FDE00F4032F /* XYZiat01.h */,
-				2236F889182A2FDE00F4032F /* XYZiat01.m */,
-				227AF3861840FF5800F856C0 /* XYZiat02.h */,
-				227AF3871840FF5800F856C0 /* XYZiat02.m */,
-				221501CD1843404200905B5C /* XYZiat03.h */,
-				221501CE1843404200905B5C /* XYZiat03.m */,
-				220248921843BCCC005845D9 /* XYZiat04.h */,
-				220248931843BCCC005845D9 /* XYZiat04.m */,
-				220248981843CC8B005845D9 /* XYZiat05.h */,
-				220248991843CC8B005845D9 /* XYZiat05.m */,
-				2202489E1843E81E005845D9 /* XYZiat06.h */,
-				2202489F1843E81E005845D9 /* XYZiat06.m */,
-				220248A41843EB50005845D9 /* XYZiat07.h */,
-				220248A51843EB50005845D9 /* XYZiat07.m */,
-			);
-			name = "IAT controller";
-			sourceTree = "<group>";
-		};
-		22370284183C17960032558D /* IAT intro controller */ = {
-			isa = PBXGroup;
-			children = (
-				22C6B984182C428100661507 /* XYZiat01Intro.h */,
-				22C6B985182C428100661507 /* XYZiat01Intro.m */,
-				222B19C7183FF48700AE680F /* XYZiat02Intro.h */,
-				222B19C8183FF48700AE680F /* XYZiat02Intro.m */,
-				227AF3891841F5AA00F856C0 /* XYZiat03Intro.h */,
-				227AF38A1841F5AA00F856C0 /* XYZiat03Intro.m */,
-				221501D0184343D500905B5C /* XYZiat04Intro.h */,
-				221501D1184343D500905B5C /* XYZiat04Intro.m */,
-				220248951843BDCE005845D9 /* XYZiat05Intro.h */,
-				220248961843BDCE005845D9 /* XYZiat05Intro.m */,
-				2202489B1843CD18005845D9 /* XYZiat06Intro.h */,
-				2202489C1843CD18005845D9 /* XYZiat06Intro.m */,
-				220248A11843E895005845D9 /* XYZiat07Intro.h */,
-				220248A21843E895005845D9 /* XYZiat07Intro.m */,
-			);
-			name = "IAT intro controller";
 			sourceTree = "<group>";
 		};
 		DD00022026122100000001 /* Research */ = {
@@ -378,7 +230,10 @@
 				CC00122026122100000001 /* AppStrings.swift */,
 				CC00132026122100000001 /* StartView.swift */,
 				CC00142026122100000001 /* InfoView.swift */,
-				CC00152026122100000001 /* LegacyTestFlow.swift */,
+				DD00132026122100000001 /* ResultView.swift */,
+				DD00122026122100000001 /* TestFlowView.swift */,
+				DD00112026122100000001 /* ResponseButton.swift */,
+				DD00102026122100000001 /* TestRunner.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -451,7 +306,6 @@
 		2236F840182A274100F4032F /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				CLASSPREFIX = XYZ;
 				LastUpgradeCheck = 0500;
 				ORGANIZATIONNAME = "Simone Sacchi";
 				TargetAttributes = {
@@ -504,11 +358,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000052026122000000001 /* PrivacyInfo.xcprivacy in Resources */,
-				2236F862182A274100F4032F /* Main_iPad.storyboard in Resources */,
 				2236F867182A274100F4032F /* Images.xcassets in Resources */,
-				2236F85F182A274100F4032F /* Main_iPhone.storyboard in Resources */,
-				2237027B183B81ED0032558D /* lang.json in Resources */,
-				222B19C6183FDBAD00AE680F /* error.png in Resources */,
 				2236F856182A274100F4032F /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -542,7 +392,10 @@
 				CC00322026122100000001 /* AppStrings.swift in Sources */,
 				CC00332026122100000001 /* StartView.swift in Sources */,
 				CC00342026122100000001 /* InfoView.swift in Sources */,
-				CC00352026122100000001 /* LegacyTestFlow.swift in Sources */,
+				DD00332026122100000001 /* ResultView.swift in Sources */,
+				DD00322026122100000001 /* TestFlowView.swift in Sources */,
+				DD00312026122100000001 /* ResponseButton.swift in Sources */,
+				DD00302026122100000001 /* TestRunner.swift in Sources */,
 				DD0030002026122100000001 /* ResearchModel.swift in Sources */,
 				DD0030012026122100000001 /* ResearchEnvironment.swift in Sources */,
 				DD0030022026122100000001 /* ResearchStrings.swift in Sources */,
@@ -550,28 +403,6 @@
 				DD0030042026122100000001 /* SavedSessionsView.swift in Sources */,
 				DD0030052026122100000001 /* StartScreenParts.swift in Sources */,
 				DD0030062026122100000001 /* UITestSupport.swift in Sources */,
-				AA0000042026122000000001 /* XYZWebView.m in Sources */,
-				AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */,
-				2202489D1843CD18005845D9 /* XYZiat06Intro.m in Sources */,
-				221501CF1843404200905B5C /* XYZiat03.m in Sources */,
-				222B19C9183FF48700AE680F /* XYZiat02Intro.m in Sources */,
-				223C6C5F1849EA7600C365F5 /* XYZCustomNavigationBar.m in Sources */,
-				2202489A1843CC8B005845D9 /* XYZiat05.m in Sources */,
-				22C6B986182C428100661507 /* XYZiat01Intro.m in Sources */,
-				220248A31843E895005845D9 /* XYZiat07Intro.m in Sources */,
-				220248A91843EBC8005845D9 /* XYZExplanation.m in Sources */,
-				22B6B8241851106F002215FF /* XYZExplanationWebView.m in Sources */,
-				220248941843BCCC005845D9 /* XYZiat04.m in Sources */,
-				227AF3881840FF5800F856C0 /* XYZiat02.m in Sources */,
-				220248A61843EB50005845D9 /* XYZiat07.m in Sources */,
-				22370279183B7B8E0032558D /* XYZText.m in Sources */,
-				228374A31840B03800D4BD84 /* XYZRunTheTask.m in Sources */,
-				220248A01843E81E005845D9 /* XYZiat06.m in Sources */,
-				221501D2184343D500905B5C /* XYZiat04Intro.m in Sources */,
-				227AF38B1841F5AA00F856C0 /* XYZiat03Intro.m in Sources */,
-				2236F88A182A2FDE00F4032F /* XYZiat01.m in Sources */,
-				22370282183BDCD70032558D /* NSArray+Shuffle.m in Sources */,
-				220248971843BDCE005845D9 /* XYZiat05Intro.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -579,7 +410,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2236F87A182A274100F4032F /* iatTests.m in Sources */,
+				DD00512026122100000001 /* AppTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -605,22 +436,6 @@
 				2236F855182A274100F4032F /* en */,
 			);
 			name = InfoPlist.strings;
-			sourceTree = "<group>";
-		};
-		2236F85D182A274100F4032F /* Main_iPhone.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				2236F85E182A274100F4032F /* Base */,
-			);
-			name = Main_iPhone.storyboard;
-			sourceTree = "<group>";
-		};
-		2236F860182A274100F4032F /* Main_iPad.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				2236F861182A274100F4032F /* Base */,
-			);
-			name = Main_iPad.storyboard;
 			sourceTree = "<group>";
 		};
 		2236F876182A274100F4032F /* InfoPlist.strings */ = {
@@ -679,6 +494,7 @@
 				COPY_PHASE_STRIP = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
+				ENABLE_TESTABILITY = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
@@ -740,14 +556,11 @@
 				CURRENT_PROJECT_VERSION = 2026122003;
 				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				ENABLE_PREVIEWS = YES;
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iat/iat-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				SWIFT_OBJC_BRIDGING_HEADER = "iat/iat-Bridging-Header.h";
 				SWIFT_VERSION = 6.0;
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iat;
@@ -766,14 +579,11 @@
 				CURRENT_PROJECT_VERSION = 2026122003;
 				DEVELOPMENT_TEAM = C3QGW6GN5E;
 				ENABLE_PREVIEWS = YES;
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iat/iat-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				SWIFT_OBJC_BRIDGING_HEADER = "iat/iat-Bridging-Header.h";
 				SWIFT_VERSION = 6.0;
 				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iat;
@@ -792,13 +602,12 @@
 					"$(inherited)",
 					"$(DEVELOPER_FRAMEWORKS_DIR)",
 				);
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "iatTests/iatTests-Info.plist";
+				SWIFT_VERSION = 6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUNDLE_LOADER)";
@@ -815,9 +624,8 @@
 					"$(inherited)",
 					"$(DEVELOPER_FRAMEWORKS_DIR)",
 				);
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "iat/iat-Prefix.pch";
 				INFOPLIST_FILE = "iatTests/iatTests-Info.plist";
+				SWIFT_VERSION = 6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zsimolabs.iatTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUNDLE_LOADER)";

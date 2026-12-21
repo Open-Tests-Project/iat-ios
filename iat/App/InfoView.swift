@@ -62,9 +62,10 @@ struct InfoView: View {
 }
 
 extension Text {
-    /// Text with inline Markdown: emphasis and links.
+    /// Text with inline Markdown (emphasis and links), keeping line breaks.
     init(markdown: String) {
-        self.init((try? AttributedString(markdown: markdown)) ?? AttributedString(markdown))
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        self.init((try? AttributedString(markdown: markdown, options: options)) ?? AttributedString(markdown))
     }
 }
 

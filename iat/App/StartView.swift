@@ -3,6 +3,7 @@
 //  iat
 //
 
+import IATCore
 import SwiftUI
 
 /// The first screen: who is taking the test, and the way into it.
@@ -12,7 +13,7 @@ struct StartView: View {
     @State private var participantName = ""
     @State private var showsInfo = false
     @State private var showsSettings = false
-    @State private var runsTest = false
+    @State private var launch: TestLaunch?
     @FocusState private var nameFieldFocused: Bool
 
     var body: some View {
@@ -99,17 +100,31 @@ struct StartView: View {
         .sheet(isPresented: $showsSettings) {
             ResearchSettingsView()
         }
-        .fullScreenCover(isPresented: $runsTest) {
-            LegacyTestFlow(onFinish: { runsTest = false })
-                .ignoresSafeArea()
+        .fullScreenCover(item: $launch) { launch in
+            TestFlowView(definition: launch.definition,
+                         language: launch.language,
+                         pairingOrder: launch.pairingOrder,
+                         participant: launch.participant,
+                         onClose: { self.launch = nil })
         }
     }
 
     private func start() {
         nameFieldFocused = false
-        LegacyTestFlow.prepareSession(participantName: participantName)
-        runsTest = true
+        launch = TestLaunch(definition: UITestSupport.definitionForSession(model.definition),
+                            language: model.language,
+                            pairingOrder: research.pairingOrder,
+                            participant: participantName)
     }
+}
+
+/// What a session runs with, fixed when Start is tapped.
+private struct TestLaunch: Identifiable {
+    let id = UUID()
+    let definition: TestDefinition
+    let language: String
+    let pairingOrder: PairingOrder
+    let participant: String
 }
 
 #Preview("English") {

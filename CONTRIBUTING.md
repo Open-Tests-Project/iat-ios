@@ -27,9 +27,11 @@ new tests, accessibility fixes and code are all welcome.
 
 ## Translations
 
-Texts and stimuli for each language are in `iat/lang.json`, and the info pages
-are in `iat/info_<language>.html`. A new language needs both, plus a Gherkin
-example row in `iatUITests/Features/StartAndInfo.feature`.
+The texts and stimuli of each test, per language, are in its definition in
+`IATCore/Sources/IATCore/Definitions/`; the app's own text (info page, buttons)
+is in `iat/App/AppStrings.swift`, and the research screens' text in
+`iat/Research/ResearchStrings.swift`. A new language needs all three, plus a
+Gherkin example row in `iatUITests/Features/StartAndInfo.feature`.
 
 ## Reporting a problem
 

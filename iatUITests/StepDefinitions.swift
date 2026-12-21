@@ -32,7 +32,7 @@ extension Cucumber: @retroactive StepImplementation {
         let languages = ["English": "en-US", "Italian": "it-IT"]
 
         func resultText(_ fragment: String) -> XCUIElement {
-            app.webViews["resultWebView"].staticTexts
+            app.descendants(matching: .any)["resultPage"].staticTexts
                 .containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
         }
 
@@ -109,7 +109,7 @@ extension Cucumber: @retroactive StepImplementation {
             let left = app.buttons["leftButton"]
             let right = app.buttons["rightButton"]
             let continueButton = app.buttons["continueButton"]
-            let result = app.webViews["resultWebView"]
+            let result = app.descendants(matching: .any)["resultPage"]
 
             let deadline = Date().addingTimeInterval(25 * 60)
             while !result.exists {
@@ -175,7 +175,7 @@ extension Cucumber: @retroactive StepImplementation {
         Then("the result page shows a D-score with {int} decimals") { match, _ in
             let decimals = try match.first(\.int)
             let pattern = "^ *-?[0-9]+\\.[0-9]{\(decimals)} *$"
-            let score = app.webViews["resultWebView"].staticTexts
+            let score = app.descendants(matching: .any)["resultPage"].staticTexts
                 .matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch
             XCTAssertTrue(score.waitForExistence(timeout: 15), "no D-score with \(decimals) decimals")
         }
