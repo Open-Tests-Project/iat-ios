@@ -75,7 +75,8 @@ Data Not Collected. The app makes no network requests. Research mode keeps the s
 ## Notes
 
 - Don't mention Harvard or Project Implicit in the store text. App Review can read it as implying an endorsement the app doesn't have. The link to their site inside the app is fine.
-- Set the effective date in `docs/privacy.html` to the day 2.0 is merged to `master`: the page describes research mode, which 1.x doesn't have.
+- `docs/privacy.html` is effective from 21 December 2026, the day 2.0 was merged to `master`: it describes research mode, which 1.x doesn't have. Change the date whenever the page changes.
+- Version 2.0 is build 2026122101.
 - Screenshots are in `appstore/screenshots/<language>/`, numbered in upload order. They're made by `scripts/screenshots.sh` (see `iatUITests/Features/Screenshots.feature`), in light mode at the default text size:
   - `iphone-63-*` for "iPhone with Dynamic Island (medium display)" (1206×2622, iPhone 17 simulator). App Store Connect rejected the 6.9" size (1320×2868) for this slot.
   - `ipad-13-*` for "iPad 13" display" (2064×2752, iPad Pro 13-inch simulator).
