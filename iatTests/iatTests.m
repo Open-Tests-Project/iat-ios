@@ -9,6 +9,7 @@
 
 #import <XCTest/XCTest.h>
 #import "../XYZExplanationWebView.h"
+#import "../XYZText.h"
 
 // Private scoring methods of XYZExplanationWebView, exposed for testing.
 @interface XYZExplanationWebView (Testing)
@@ -25,7 +26,7 @@
 
 static NSArray<NSString *> *TimeKeys(void)
 {
-    return @[@"timesArrayIAT03", @"timesArrayIAT04", @"timesArrayIAT06", @"timesArrayIAT07"];
+    return @[@"timesArrayIAT03", @"timesArrayIAT04", @"timesArrayIAT06", @"timesArrayIAT07", XYZDScoreOrientationKey];
 }
 
 static NSArray *Repeat(NSArray *values, NSUInteger times)
@@ -51,6 +52,9 @@ static NSArray *Repeat(NSArray *values, NSUInteger times)
         if (value) saved[key] = value;
     }
     self.savedDefaults = saved;
+
+    // Blocks 3 and 4 pair Male with Career unless a test says otherwise.
+    [[NSUserDefaults standardUserDefaults] setDouble:1.0 forKey:XYZDScoreOrientationKey];
 }
 
 - (void)tearDown
@@ -113,6 +117,86 @@ static NSArray *Repeat(NSArray *values, NSUInteger times)
     [self storeBlock3:invalid block4:invalid block6:invalid block7:invalid];
     NSArray *result = [self.scorer computeDScore];
     XCTAssertEqualObjects(result[1], @NO);
+}
+
+// The four equally likely side orders of a session. Index 0 of each shuffled
+// list is on the left in block 3, so block 3 pairs shuffledA[0] with shuffledB[0].
+- (void)testOrientationForEverySideOrder
+{
+    NSArray *genders = @[@"Male", @"Female"];
+    NSArray *roles = @[@"Career", @"Family"];
+    NSArray *reversedGenders = @[@"Female", @"Male"];
+    NSArray *reversedRoles = @[@"Family", @"Career"];
+
+    // Block 3 pairs Male with Career (and Female with Family): keep the sign.
+    XCTAssertEqual([XYZText dScoreOrientationForShuffledA:genders originalA:genders
+                                                shuffledB:roles originalB:roles], 1.0);
+    XCTAssertEqual([XYZText dScoreOrientationForShuffledA:reversedGenders originalA:genders
+                                                shuffledB:reversedRoles originalB:roles], 1.0);
+    // Block 3 pairs Female with Career (and Male with Family): flip the sign.
+    XCTAssertEqual([XYZText dScoreOrientationForShuffledA:reversedGenders originalA:genders
+                                                shuffledB:roles originalB:roles], -1.0);
+    XCTAssertEqual([XYZText dScoreOrientationForShuffledA:genders originalA:genders
+                                                shuffledB:reversedRoles originalB:roles], -1.0);
+}
+
+- (void)testOrientationWorksInItalian
+{
+    NSArray *genders = @[@"Maschi", @"Femmine"];
+    NSArray *roles = @[@"Lavoro", @"Famiglia"];
+    NSArray *reversedGenders = @[@"Femmine", @"Maschi"];
+    XCTAssertEqual([XYZText dScoreOrientationForShuffledA:reversedGenders originalA:genders
+                                                shuffledB:roles originalB:roles], -1.0);
+}
+
+- (void)testScoreIsFlippedWhenBlock3PairsFemaleWithCareer
+{
+    // Blocks 6 and 7 slower: the block 3/4 pairing was easier.
+    [self storeBlock3:Repeat(@[@600, @650, @700, @750, @800], 4)
+               block4:Repeat(@[@620, @680, @720, @760, @820], 4)
+               block6:Repeat(@[@800, @850, @900, @1000, @1100], 4)
+               block7:Repeat(@[@780, @880, @940, @990, @1150], 4)];
+
+    [[NSUserDefaults standardUserDefaults] setDouble:1.0 forKey:XYZDScoreOrientationKey];
+    XCTAssertEqualWithAccuracy([[self.scorer computeDScore][0] doubleValue], 1.5377639463069668, 1e-5);
+
+    // Same latencies, but block 3/4 paired Female with Career: that is an
+    // association of Female with Career, so the D-score must be negative.
+    [[NSUserDefaults standardUserDefaults] setDouble:-1.0 forKey:XYZDScoreOrientationKey];
+    XCTAssertEqualWithAccuracy([[self.scorer computeDScore][0] doubleValue], -1.5377639463069668, 1e-5);
+}
+
+// End to end inside the app: the orientation initTask stores must match the
+// labels it stores for blocks 3 and 4, for every side order it produces.
+- (void)testInitTaskStoresTheOrientationOfTheLabelsItShows
+{
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSMutableSet *seen = [NSMutableSet set];
+    for (int i = 0; i < 60; i++) {
+        XYZText *text = [[XYZText alloc] init];
+        [text initTask];
+        NSDictionary *lang = [text getLangObject];
+        NSString *or = [NSString stringWithFormat:@" %@ ", lang[@"or"]];
+        NSArray *left = [[defaults stringForKey:@"iat3_and_4_label_left"] componentsSeparatedByString:or];
+        BOOL maleOnLeft = [left[0] isEqualToString:lang[@"labels_type_A"][0]];
+        BOOL careerOnLeft = [left[1] isEqualToString:lang[@"labels_type_B"][0]];
+        double expected = (maleOnLeft == careerOnLeft) ? 1.0 : -1.0;
+        XCTAssertEqual([defaults doubleForKey:XYZDScoreOrientationKey], expected,
+                       @"block 3 left label: %@", [defaults stringForKey:@"iat3_and_4_label_left"]);
+        [seen addObject:[defaults stringForKey:@"iat3_and_4_label_left"]];
+    }
+    XCTAssertEqual(seen.count, 4u, @"all four side orders should appear in 60 sessions");
+}
+
+- (void)testMissingOrientationKeepsTheSign
+{
+    // Defaults written by 1.0 have no orientation: keep the old behaviour.
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:XYZDScoreOrientationKey];
+    [self storeBlock3:Repeat(@[@600, @650, @700, @750, @800], 4)
+               block4:Repeat(@[@620, @680, @720, @760, @820], 4)
+               block6:Repeat(@[@800, @850, @900, @1000, @1100], 4)
+               block7:Repeat(@[@780, @880, @940, @990, @1150], 4)];
+    XCTAssertGreaterThan([[self.scorer computeDScore][0] doubleValue], 0);
 }
 
 - (void)testTrialsOver10SecondsAreDropped

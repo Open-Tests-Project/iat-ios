@@ -8,6 +8,7 @@
 
 #import "XYZExplanationWebView.h"
 #import "XYZWebView.h"
+#import "XYZText.h"
 
 @interface XYZExplanationWebView ()
 
@@ -301,6 +302,13 @@ static bool debug = NO;
         // 7. D-score = the equal-weight average of the two resulting ratio
         NSNumber *tempSum = [NSNumber numberWithFloat:([differenceMediaTimesDividedByStandardDeviationIAT3AndIAT6 floatValue] + [differenceMediaTimesDividedByStandardDeviationIAT4AndIAT7 floatValue])];
         NSNumber *dScore = [NSNumber numberWithFloat:([tempSum floatValue] / 2)];
+
+        // 8. orient the D-score: positive must mean Male with Career, whichever
+        //    sides this session used (see XYZText dScoreOrientationFor...)
+        double orientation = [[NSUserDefaults standardUserDefaults] doubleForKey:XYZDScoreOrientationKey];
+        if (orientation == -1.0) {
+            dScore = [NSNumber numberWithFloat:-[dScore floatValue]];
+        }
         //        NSLog(@"d-score: %@", dScore);
         NSArray *dScoreResult = @[dScore, @YES];
         
