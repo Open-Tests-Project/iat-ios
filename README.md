@@ -73,6 +73,7 @@ Monday, and any mode on demand from the Actions tab.
 |---|---|
 | `*.m`, `*.h` (root) | Test screens, scoring and texts (`XYZExplanationWebView.m` holds the D-score) |
 | `iat/` | App delegate, scene delegate, storyboards, stimuli and texts (`lang.json`), info pages, assets |
+| `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
 | `iatTests/` | Unit tests |
 | `iatUITests/` | Gherkin features and step definitions |
 | `docs/` | GitHub Pages: support and privacy pages |

@@ -8,3 +8,7 @@ xcuserdata/
 # Build output
 build/
 DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/

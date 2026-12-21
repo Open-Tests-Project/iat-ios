@@ -23,8 +23,24 @@ permissions:
   contents: read
 
 jobs:
+  core:
+    name: IATCore package
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest stable Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          swift --version
+
+      - name: Test IATCore
+        run: swift test --package-path IATCore
+
   test:
-    name: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }} tests
+    name: App ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }} tests
     runs-on: macos-latest
     timeout-minutes: 60
     env:

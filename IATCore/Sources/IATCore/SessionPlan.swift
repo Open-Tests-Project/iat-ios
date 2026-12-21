@@ -1,0 +1,150 @@
+import Foundation
+
+public enum Side: String, Codable, Sendable { case left, right }
+
+/// Which target and which attribute start on the left in a session.
+public struct SideAssignment: Codable, Sendable, Equatable {
+    /// Category ids for the slots T1 and T2.
+    public var targets: [String]
+    /// Category ids for the slots A1 and A2.
+    public var attributes: [String]
+
+    public init(targets: [String], attributes: [String]) {
+        self.targets = targets
+        self.attributes = attributes
+    }
+
+    public func categoryID(for slot: TestDefinition.Slot) -> String {
+        switch slot {
+        case .T1: targets[0]
+        case .T2: targets[1]
+        case .A1: attributes[0]
+        case .A2: attributes[1]
+        }
+    }
+}
+
+/// Everything a session will show, decided up front: the side assignment,
+/// and for every block its labels and its shuffled trials.
+public struct SessionPlan: Codable, Sendable, Equatable {
+    public var definitionID: String
+    public var definitionVersion: String
+    public var language: String
+    public var sides: SideAssignment
+    public var blocks: [Block]
+
+    public struct Block: Codable, Sendable, Equatable {
+        /// 1-based, as in the scoring rules.
+        public var number: Int
+        public var instructions: String
+        public var left: [Label]
+        public var right: [Label]
+        public var trials: [Trial]
+        public var isScored: Bool
+    }
+
+    public struct Label: Codable, Sendable, Equatable {
+        public var categoryID: String
+        public var text: String
+        public var role: TestDefinition.Category.Role
+    }
+
+    public struct Trial: Codable, Sendable, Equatable {
+        public var stimulus: String
+        public var categoryID: String
+        public var role: TestDefinition.Category.Role
+        public var correctSide: Side
+    }
+
+    public var trialCount: Int { blocks.reduce(0) { $0 + $1.trials.count } }
+}
+
+extension SessionPlan {
+    /// Builds the plan for one session.
+    ///
+    /// Every category in a block gets the same share of its trials. Each
+    /// category's stimuli are shuffled and, when the share is larger than the
+    /// list, repeated from the start of that same shuffled list; the block is
+    /// then shuffled as a whole. This reproduces the stimulus selection of the
+    /// original IAT app (1.x).
+    public init<R: RandomNumberGenerator>(
+        definition: TestDefinition,
+        language requested: String? = nil,
+        sides fixedSides: SideAssignment? = nil,
+        using rng: inout R
+    ) {
+        let language = requested.flatMap { definition.texts[$0] != nil ? $0 : nil } ?? definition.defaultLanguage
+        let texts = definition.texts[language]!
+
+        var targets = definition.targets.map(\.id)
+        var attributes = definition.attributes.map(\.id)
+        if definition.counterbalancing == .randomSides {
+            targets.shuffle(using: &rng)
+            attributes.shuffle(using: &rng)
+        }
+        let sides = fixedSides ?? SideAssignment(targets: targets, attributes: attributes)
+        let scoredBlocks = Set(definition.scoring.pairs.flatMap { $0 })
+
+        func label(_ slot: TestDefinition.Slot) -> Label {
+            let category = definition.category(sides.categoryID(for: slot))!
+            return Label(categoryID: category.id, text: category.label[language]!, role: category.role)
+        }
+
+        var blocks: [Block] = []
+        for (index, block) in definition.blocks.enumerated() {
+            let slots = block.left.map { ($0, Side.left) } + block.right.map { ($0, Side.right) }
+            let share = block.trials / slots.count
+            var trials: [Trial] = []
+            for (slot, side) in slots {
+                let category = definition.category(sides.categoryID(for: slot))!
+                let words = category.stimuli[language]!.shuffled(using: &rng)
+                for i in 0..<share {
+                    trials.append(Trial(stimulus: words[i % words.count], categoryID: category.id,
+                                        role: category.role, correctSide: side))
+                }
+            }
+            trials.shuffle(using: &rng)
+            blocks.append(Block(number: index + 1,
+                                instructions: texts.instructions[index],
+                                left: block.left.map(label),
+                                right: block.right.map(label),
+                                trials: trials,
+                                isScored: scoredBlocks.contains(index + 1)))
+        }
+
+        self.init(definitionID: definition.id, definitionVersion: definition.version,
+                  language: language, sides: sides, blocks: blocks)
+    }
+
+    public init(definition: TestDefinition, language: String? = nil) {
+        var rng = SystemRandomNumberGenerator()
+        self.init(definition: definition, language: language, using: &rng)
+    }
+
+    /// +1 when the first block of a scoring pair puts the reference target on
+    /// the same side as the reference attribute, -1 otherwise. Multiplying the
+    /// raw D by this sign makes a positive D always mean the reference pairing
+    /// (for Gender–Career: Male with Career) was the easier one.
+    public func orientation(firstBlock number: Int, reference: TestDefinition.Reference) -> Double {
+        let block = blocks[number - 1]
+        let referenceTargetOnLeft = block.left.contains { $0.categoryID == reference.target }
+        let referenceAttributeOnLeft = block.left.contains { $0.categoryID == reference.attribute }
+        return referenceTargetOnLeft == referenceAttributeOnLeft ? 1 : -1
+    }
+}
+
+/// A small, fast, seedable generator (SplitMix64) so that tests and research
+/// replications can rebuild exactly the same session.
+public struct SeededGenerator: RandomNumberGenerator, Sendable {
+    private var state: UInt64
+
+    public init(seed: UInt64) { state = seed }
+
+    public mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
