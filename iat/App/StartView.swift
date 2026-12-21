@@ -8,8 +8,10 @@ import SwiftUI
 /// The first screen: who is taking the test, and the way into it.
 struct StartView: View {
     @Environment(AppModel.self) private var model
+    @Environment(ResearchModel.self) private var research
     @State private var participantName = ""
     @State private var showsInfo = false
+    @State private var showsSettings = false
     @State private var runsTest = false
     @FocusState private var nameFieldFocused: Bool
 
@@ -26,6 +28,16 @@ struct StartView: View {
                         Text(texts.title)
                             .font(.largeTitle.bold())
                             .accessibilityAddTraits(.isHeader)
+                        if let about = texts.about {
+                            Text(about)
+                                .foregroundStyle(.secondary)
+                        }
+                        TestPicker()
+                            .padding(.top, 6)
+                        if research.isEnabled {
+                            ResearchBadge()
+                                .padding(.top, 6)
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -63,6 +75,14 @@ struct StartView: View {
                 .background(.bar)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showsSettings = true
+                    } label: {
+                        Label(ResearchStrings.for(model.language).settings, systemImage: "gearshape")
+                    }
+                    .accessibilityIdentifier("settings")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showsInfo = true
@@ -75,6 +95,9 @@ struct StartView: View {
             .navigationDestination(isPresented: $showsInfo) {
                 InfoView()
             }
+        }
+        .sheet(isPresented: $showsSettings) {
+            ResearchSettingsView()
         }
         .fullScreenCover(isPresented: $runsTest) {
             LegacyTestFlow(onFinish: { runsTest = false })
@@ -90,9 +113,13 @@ struct StartView: View {
 }
 
 #Preview("English") {
-    StartView().environment(AppModel(preferredLanguages: ["en"]))
+    StartView()
+        .environment(AppModel(preferredLanguages: ["en"]))
+        .environment(ResearchModel())
 }
 
 #Preview("Italian") {
-    StartView().environment(AppModel(preferredLanguages: ["it"]))
+    StartView()
+        .environment(AppModel(preferredLanguages: ["it"]))
+        .environment(ResearchModel())
 }

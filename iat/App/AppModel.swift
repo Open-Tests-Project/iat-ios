@@ -7,28 +7,59 @@ import Foundation
 import IATCore
 import Observation
 
-/// The test the app gives and the language it speaks.
+/// The tests the app can give, the one selected, and the language it speaks.
 @Observable
 final class AppModel {
-    let definition: TestDefinition
+    static let selectedTestKey = "selectedTestID"
+    static let defaultTestID = "gender-career"
+
+    /// Every test the app can give, in the order of the picker.
+    let tests: [TestDefinition]
+    private(set) var definition: TestDefinition
     /// A language code of the definition, such as "en" or "it".
-    let language: String
+    private(set) var language: String
+
+    @ObservationIgnored private let preferredLanguages: [String]
+    @ObservationIgnored private let defaults: UserDefaults
 
     var texts: TestDefinition.Texts { definition.texts[language]! }
     var strings: AppStrings { AppStrings.for(language) }
 
-    init(definition: TestDefinition = AppModel.bundledDefinition(),
-         preferredLanguages: [String] = Locale.preferredLanguages) {
-        self.definition = definition
-        self.language = definition.language(for: preferredLanguages)
+    /// The id of the test to give. The choice is remembered between launches;
+    /// an id the app does not have is ignored.
+    var selectedTestID: String {
+        get { definition.id }
+        set {
+            guard newValue != definition.id, let chosen = tests.first(where: { $0.id == newValue }) else { return }
+            definition = chosen
+            language = chosen.language(for: preferredLanguages)
+            defaults.set(chosen.id, forKey: Self.selectedTestKey)
+        }
     }
 
-    static func bundledDefinition() -> TestDefinition {
+    init(tests: [TestDefinition] = AppModel.bundledTests(),
+         preferredLanguages: [String] = Locale.preferredLanguages,
+         defaults: UserDefaults = .standard) {
+        precondition(!tests.isEmpty, "the app needs at least one test")
+        let remembered = defaults.string(forKey: Self.selectedTestKey)
+        let definition = tests.first { $0.id == remembered }
+            ?? tests.first { $0.id == Self.defaultTestID }
+            ?? tests[0]
+        self.tests = tests
+        self.definition = definition
+        self.language = definition.language(for: preferredLanguages)
+        self.preferredLanguages = preferredLanguages
+        self.defaults = defaults
+    }
+
+    /// The bundled tests, the default one first.
+    static func bundledTests() -> [TestDefinition] {
         do {
-            return try TestDefinition.bundled("gender-career")
+            let all = try TestDefinition.allBundled()
+            return all.filter { $0.id == defaultTestID } + all.filter { $0.id != defaultTestID }
         } catch {
-            // The definition ships inside the app and is checked by IATCore's tests.
-            fatalError("Bundled test definition is unusable: \(error)")
+            // The definitions ship inside the app and are checked by IATCore's tests.
+            fatalError("A bundled test definition is unusable: \(error)")
         }
     }
 }

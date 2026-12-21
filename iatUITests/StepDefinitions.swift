@@ -40,6 +40,8 @@ extension Cucumber: @retroactive StepImplementation {
             trials = 0
         }
 
+        setupResearchSteps { app }
+
         AfterScenario { _ in
             guard let app = launchedApp else { return }
             let shot = XCTAttachment(screenshot: app.screenshot())
@@ -60,6 +62,8 @@ extension Cucumber: @retroactive StepImplementation {
             launchedApp = app
             let region = code.replacingOccurrences(of: "-", with: "_")
             app.launchArguments += ["-AppleLanguages", "(\(code))", "-AppleLocale", region]
+            // Every scenario starts from a clean app: default test, research mode off, no saved sessions.
+            app.launchArguments += ["-UITestReset", "YES"]
             app.launch()
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
         }

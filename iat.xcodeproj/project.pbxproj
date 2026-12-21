@@ -13,8 +13,16 @@
 		CC00332026122100000001 /* StartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00132026122100000001 /* StartView.swift */; };
 		CC00342026122100000001 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00142026122100000001 /* InfoView.swift */; };
 		CC00352026122100000001 /* LegacyTestFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00152026122100000001 /* LegacyTestFlow.swift */; };
+		DD0030002026122100000001 /* ResearchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010002026122100000001 /* ResearchModel.swift */; };
+		DD0030012026122100000001 /* ResearchEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010012026122100000001 /* ResearchEnvironment.swift */; };
+		DD0030022026122100000001 /* ResearchStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010022026122100000001 /* ResearchStrings.swift */; };
+		DD0030032026122100000001 /* ResearchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010032026122100000001 /* ResearchSettingsView.swift */; };
+		DD0030042026122100000001 /* SavedSessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010042026122100000001 /* SavedSessionsView.swift */; };
+		DD0030052026122100000001 /* StartScreenParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010052026122100000001 /* StartScreenParts.swift */; };
+		DD0030062026122100000001 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010062026122100000001 /* UITestSupport.swift */; };
 		CC00052026122100000001 /* IATCore in Frameworks */ = {isa = PBXBuildFile; productRef = CC00042026122100000001 /* IATCore */; };
 		BB0000122026122000000001 /* StepDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000102026122000000001 /* StepDefinitions.swift */; };
+		DD0030902026122100000001 /* ResearchSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010902026122100000001 /* ResearchSteps.swift */; };
 		BB0000132026122000000001 /* Features in Resources */ = {isa = PBXBuildFile; fileRef = BB0000112026122000000001 /* Features */; };
 		BB0000142026122000000001 /* CucumberSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000152026122000000001 /* CucumberSwift */; };
 		AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2026122000000001 /* XYZBaseViewController.m */; };
@@ -81,8 +89,16 @@
 		CC00132026122100000001 /* StartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartView.swift; sourceTree = "<group>"; };
 		CC00142026122100000001 /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
 		CC00152026122100000001 /* LegacyTestFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyTestFlow.swift; sourceTree = "<group>"; };
+		DD0010002026122100000001 /* ResearchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchModel.swift; sourceTree = "<group>"; };
+		DD0010012026122100000001 /* ResearchEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchEnvironment.swift; sourceTree = "<group>"; };
+		DD0010022026122100000001 /* ResearchStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchStrings.swift; sourceTree = "<group>"; };
+		DD0010032026122100000001 /* ResearchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchSettingsView.swift; sourceTree = "<group>"; };
+		DD0010042026122100000001 /* SavedSessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSessionsView.swift; sourceTree = "<group>"; };
+		DD0010052026122100000001 /* StartScreenParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenParts.swift; sourceTree = "<group>"; };
+		DD0010062026122100000001 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
 		CC00012026122100000001 /* iat-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iat-Bridging-Header.h"; sourceTree = "<group>"; };
 		BB0000102026122000000001 /* StepDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDefinitions.swift; sourceTree = "<group>"; };
+		DD0010902026122100000001 /* ResearchSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchSteps.swift; sourceTree = "<group>"; };
 		BB0000112026122000000001 /* Features */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Features; sourceTree = "<group>"; };
 		BB0000052026122000000001 /* iatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000B2026122000000001 /* XYZBaseViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XYZBaseViewController.h; sourceTree = "<group>"; };
@@ -188,6 +204,7 @@
 			isa = PBXGroup;
 			children = (
 				BB0000102026122000000001 /* StepDefinitions.swift */,
+				DD0010902026122100000001 /* ResearchSteps.swift */,
 				BB0000112026122000000001 /* Features */,
 			);
 			path = iatUITests;
@@ -232,6 +249,7 @@
 			isa = PBXGroup;
 			children = (
 				CC00022026122100000001 /* App */,
+				DD00022026122100000001 /* Research */,
 				CC00012026122100000001 /* iat-Bridging-Header.h */,
 				22370284183C17960032558D /* IAT intro controller */,
 				22370283183C17730032558D /* IAT controller */,
@@ -336,6 +354,20 @@
 				220248A21843E895005845D9 /* XYZiat07Intro.m */,
 			);
 			name = "IAT intro controller";
+			sourceTree = "<group>";
+		};
+		DD00022026122100000001 /* Research */ = {
+			isa = PBXGroup;
+			children = (
+				DD0010002026122100000001 /* ResearchModel.swift */,
+				DD0010012026122100000001 /* ResearchEnvironment.swift */,
+				DD0010022026122100000001 /* ResearchStrings.swift */,
+				DD0010032026122100000001 /* ResearchSettingsView.swift */,
+				DD0010042026122100000001 /* SavedSessionsView.swift */,
+				DD0010052026122100000001 /* StartScreenParts.swift */,
+				DD0010062026122100000001 /* UITestSupport.swift */,
+			);
+			path = Research;
 			sourceTree = "<group>";
 		};
 		CC00022026122100000001 /* App */ = {
@@ -497,6 +529,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000122026122000000001 /* StepDefinitions.swift in Sources */,
+				DD0030902026122100000001 /* ResearchSteps.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -510,6 +543,13 @@
 				CC00332026122100000001 /* StartView.swift in Sources */,
 				CC00342026122100000001 /* InfoView.swift in Sources */,
 				CC00352026122100000001 /* LegacyTestFlow.swift in Sources */,
+				DD0030002026122100000001 /* ResearchModel.swift in Sources */,
+				DD0030012026122100000001 /* ResearchEnvironment.swift in Sources */,
+				DD0030022026122100000001 /* ResearchStrings.swift in Sources */,
+				DD0030032026122100000001 /* ResearchSettingsView.swift in Sources */,
+				DD0030042026122100000001 /* SavedSessionsView.swift in Sources */,
+				DD0030052026122100000001 /* StartScreenParts.swift in Sources */,
+				DD0030062026122100000001 /* UITestSupport.swift in Sources */,
 				AA0000042026122000000001 /* XYZWebView.m in Sources */,
 				AA00000D2026122000000001 /* XYZBaseViewController.m in Sources */,
 				2202489D1843CD18005845D9 /* XYZiat06Intro.m in Sources */,
@@ -654,6 +694,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;

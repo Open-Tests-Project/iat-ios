@@ -1,0 +1,161 @@
+//
+//  ResearchStrings.swift
+//  iat
+//
+//  Text of the research-mode screens, in the languages of the test definitions.
+//
+
+import Foundation
+import IATCore
+
+struct ResearchStrings {
+    var settings: String
+    var done: String
+    var cancel: String
+    var test: String
+    var chooseTest: String
+    var researchMode: String
+    var researchModeFooter: String
+    var showScore: String
+    var showScoreFooter: String
+    var firstPairing: String
+    var firstPairingFooter: String
+    var random: String
+    /// "%@ first", with the pairing in place of %@.
+    var pairingFirst: String
+    var savedSessions: String
+    var noSessions: String
+    var noSessionsHint: String
+    var export: String
+    var exportFailed: String
+    var delete: String
+    var deleteAll: String
+    var deleteAllQuestion: String
+    var deleteAllWarning: String
+    var notValid: String
+    var notScored: String
+    var thankYou: String
+    var handBack: String
+
+    // Session details
+    var session: String
+    var participant: String
+    var started: String
+    var duration: String
+    var language: String
+    var score: String
+    var scoredTrials: String
+    var fastTrials: String
+    var errors: String
+    var device: String
+    var appVersion: String
+    var yes: String
+    var no: String
+
+    static func `for`(_ language: String) -> ResearchStrings {
+        language == "it" ? .italian : .english
+    }
+
+    static let english = ResearchStrings(
+        settings: "Settings",
+        done: "Done",
+        cancel: "Cancel",
+        test: "Test",
+        chooseTest: "Choose the test",
+        researchMode: "Research mode",
+        researchModeFooter: "For studies. Each finished session is saved on this device with every trial and response time, ready to export. Nothing is sent anywhere. Identify participants with a code, not a name.",
+        showScore: "Show the score to the participant",
+        showScoreFooter: "When off, the test ends with a thank-you screen. The score is still saved.",
+        firstPairing: "First pairing",
+        firstPairingFooter: "The pairing shown in the first combined blocks. Its order shifts the score a little: balance it across participants, or leave it random.",
+        random: "Random",
+        pairingFirst: "%@ first",
+        savedSessions: "Saved sessions",
+        noSessions: "No saved sessions",
+        noSessionsHint: "Sessions finished in research mode appear here.",
+        export: "Export",
+        exportFailed: "The files could not be written.",
+        delete: "Delete",
+        deleteAll: "Delete all",
+        deleteAllQuestion: "Delete all saved sessions?",
+        deleteAllWarning: "They will be removed from this device for good. Export them first if you need the data.",
+        notValid: "not valid",
+        notScored: "not scored",
+        thankYou: "Thank you!",
+        handBack: "The test is finished. Please hand the device back.",
+        session: "Session",
+        participant: "Participant",
+        started: "Started",
+        duration: "Duration",
+        language: "Language",
+        score: "D-score",
+        scoredTrials: "Scored trials",
+        fastTrials: "Faster than 300 ms",
+        errors: "Errors",
+        device: "Device",
+        appVersion: "App version",
+        yes: "Yes",
+        no: "No")
+
+    static let italian = ResearchStrings(
+        settings: "Impostazioni",
+        done: "Fine",
+        cancel: "Annulla",
+        test: "Test",
+        chooseTest: "Scegli il test",
+        researchMode: "Modalità ricerca",
+        researchModeFooter: "Per gli studi. Ogni sessione completata viene salvata su questo dispositivo con tutte le prove e i tempi di risposta, pronta per l'esportazione. Nessun dato viene inviato. Identificate i partecipanti con un codice, non con il nome.",
+        showScore: "Mostra il punteggio al partecipante",
+        showScoreFooter: "Se disattivato, il test termina con una schermata di ringraziamento. Il punteggio viene comunque salvato.",
+        firstPairing: "Primo abbinamento",
+        firstPairingFooter: "L'abbinamento mostrato nei primi blocchi combinati. L'ordine sposta leggermente il punteggio: bilanciatelo tra i partecipanti, oppure lasciatelo casuale.",
+        random: "Casuale",
+        pairingFirst: "Prima %@",
+        savedSessions: "Sessioni salvate",
+        noSessions: "Nessuna sessione salvata",
+        noSessionsHint: "Le sessioni completate in modalità ricerca compaiono qui.",
+        export: "Esporta",
+        exportFailed: "Non è stato possibile scrivere i file.",
+        delete: "Elimina",
+        deleteAll: "Elimina tutto",
+        deleteAllQuestion: "Eliminare tutte le sessioni salvate?",
+        deleteAllWarning: "Verranno rimosse definitivamente da questo dispositivo. Esportatele prima, se i dati vi servono.",
+        notValid: "non valida",
+        notScored: "senza punteggio",
+        thankYou: "Grazie!",
+        handBack: "Il test è terminato. Restituite il dispositivo, per favore.",
+        session: "Sessione",
+        participant: "Partecipante",
+        started: "Inizio",
+        duration: "Durata",
+        language: "Lingua",
+        score: "D-score",
+        scoredTrials: "Prove valutate",
+        fastTrials: "Più veloci di 300 ms",
+        errors: "Errori",
+        device: "Dispositivo",
+        appVersion: "Versione dell'app",
+        yes: "Sì",
+        no: "No")
+}
+
+extension ResearchStrings {
+    /// The label of a pairing order for a test, for example "Male + Career first".
+    func label(for order: PairingOrder, in definition: TestDefinition, language: String) -> String {
+        guard order != .random else { return random }
+        let reference = definition.reference
+        let attribute = order == .referenceFirst
+            ? reference.attribute
+            : definition.attributes.first { $0.id != reference.attribute }?.id ?? reference.attribute
+        func label(_ id: String) -> String { definition.category(id)?.label[language] ?? id }
+        return String(format: pairingFirst, "\(label(reference.target)) + \(label(attribute))")
+    }
+}
+
+extension SessionRecord {
+    /// The D-score with three decimals and a dot, as the result screen shows it.
+    var formattedScore: String? {
+        guard let d = score?.d else { return nil }
+        return String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), d)
+    }
+}
