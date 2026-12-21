@@ -57,4 +57,4 @@ Data Not Collected. The app makes no network requests and keeps the participant'
 ## Notes
 
 - Don't mention Harvard or Project Implicit in the store text. App Review can read it as implying an endorsement the app doesn't have. The link to their site inside the app is fine.
-- Screenshots (iPhone 6.9" at 1320×2868, iPad 13" at 2064×2752) were generated from the simulator with the DEBUG-only `IAT_SCREEN` launch hook.
+- Screenshots are in `appstore/screenshots/`: `iphone-69-*` for the iPhone 6.9" Display (1320×2868) and `ipad-13-*` for the iPad 13" Display (2064×2752), numbered in upload order. They were generated from the simulator with the DEBUG-only `IAT_SCREEN` launch hook.
