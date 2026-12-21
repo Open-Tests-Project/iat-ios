@@ -15,7 +15,7 @@ that it can be reused and relicensed with confidence.
 | Task instructions and result wording (English and Italian) | `iat/lang.json` | Adapted from the standard Project Implicit IAT instructions and feedback wording, as published in Project Implicit's Minno task scripts. Italian translation by the author | Apache-2.0 (see below) |
 | Gender–Career test definition | `IATCore/Sources/IATCore/Definitions/gender-career.json` | The stimuli and texts of `iat/lang.json` in the new definition format (the "not valid" message was reworded to describe the actual rule) | Apache-2.0, as stated in the file |
 | D-score conformance vectors | `IATCore/Tests/IATCoreTests/Resources/dscore-vectors.json` | Generated for this project by an independent Python implementation | MIT |
-| Info pages | `iat/info_en.html`, `iat/info_it.html` | Written for this project, with literature citations | MIT |
+| Info page text | `iat/App/AppStrings.swift` | Written for this project, with literature citations | MIT |
 | Support and privacy pages | `docs/` | Written for this project | MIT |
 | App Store screenshots and store text | `appstore/` | Generated or written for this project | MIT |
 | D-score algorithm | `XYZExplanationWebView.m` | Implementation of the improved scoring algorithm described in Greenwald, Nosek & Banaji (2003). Algorithms are not subject to copyright; the paper is cited | MIT (implementation) |

@@ -31,7 +31,7 @@ two pairings:
 
 ## Building
 
-Requirements: a recent Xcode (tested with Xcode 27.3). The app runs on iOS 15 and later.
+Requirements: Xcode 16.3 or later (tested with Xcode 27.3). On this branch the app runs on iOS 17 and later; the 1.x app on `master` runs on iOS 15.
 
 ```sh
 open iat.xcodeproj        # scheme "iat"
@@ -71,8 +71,9 @@ Monday, and any mode on demand from the Actions tab.
 
 | Path | Contents |
 |---|---|
-| `*.m`, `*.h` (root) | Test screens, scoring and texts (`XYZExplanationWebView.m` holds the D-score) |
-| `iat/` | App delegate, scene delegate, storyboards, stimuli and texts (`lang.json`), info pages, assets |
+| `iat/App/` | The SwiftUI app (2.0 rewrite, in progress): start screen, info page, and the bridge to the 1.x test screens |
+| `*.m`, `*.h` (root) | 1.x test screens, scoring and texts (`XYZExplanationWebView.m` holds the D-score), still used until the rewrite replaces them |
+| `iat/` | Storyboards with the 1.x test screens, stimuli and texts (`lang.json`), assets |
 | `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
 | `iatTests/` | Unit tests |
 | `iatUITests/` | Gherkin features and step definitions |

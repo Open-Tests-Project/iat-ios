@@ -67,12 +67,12 @@ extension Cucumber: @retroactive StepImplementation {
         // MARK: When
 
         When("I open the info page") { _, _ in
-            app.navigationBars.buttons["info"].tap()
-            XCTAssertTrue(app.webViews["infoWebView"].waitForExistence(timeout: 10))
+            app.buttons["info"].firstMatch.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["infoPage"].waitForExistence(timeout: 10))
         }
 
         When("I open the licence") { _, _ in
-            app.navigationBars.buttons["eula"].tap()
+            app.buttons["eula"].firstMatch.tap()
         }
 
         When("I close the alert") { _, _ in
@@ -89,6 +89,12 @@ extension Cucumber: @retroactive StepImplementation {
 
         When("I start the test") { _, _ in
             app.buttons["startButton"].tap()
+        }
+
+        When("I close the results") { _, _ in
+            let done = app.buttons["doneButton"].firstMatch
+            XCTAssertTrue(done.waitForExistence(timeout: 10))
+            done.tap()
         }
 
         // Answers every trial without knowing the categories: tap left, and if the
@@ -135,7 +141,7 @@ extension Cucumber: @retroactive StepImplementation {
 
         Then("the info page says {string}") { match, _ in
             let text = try match.first(\.string)
-            let found = app.webViews["infoWebView"].staticTexts
+            let found = app.descendants(matching: .any)["infoPage"].staticTexts
                 .containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
             XCTAssertTrue(found.waitForExistence(timeout: 10), "info page does not contain: \(text)")
         }

@@ -13,8 +13,10 @@ Feature: Taking the Implicit Association Test
     And the result page shows "UITest"
     And the result page shows a D-score with 3 decimals
     And the result page does not show "<not valid>"
+    When I close the results
+    Then I see the text "<prompt>"
 
     Examples:
-      | language | score heading                             | not valid        |
-      | English  | Your IAT score (D-score) is               | Test not valid   |
-      | Italian  | Il punteggio che hai ottenuto (D-score) è | Prova non valida |
+      | language | score heading                             | not valid        | prompt                             |
+      | English  | Your IAT score (D-score) is               | Test not valid   | Enter the name of the participant: |
+      | Italian  | Il punteggio che hai ottenuto (D-score) è | Prova non valida | Inserire il nome del partecipante: |

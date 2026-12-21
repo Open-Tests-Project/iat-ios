@@ -6,7 +6,6 @@
 //  Copyright (c) 2013 Simone Sacchi. All rights reserved.
 //
 
-#import "XYZViewController.h"
 #import "XYZiat01Intro.h"
 #import "XYZiat01.h"
 
