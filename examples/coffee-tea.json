@@ -185,7 +185,7 @@
     "dropAboveMs": 10000,
     "fastBelowMs": 300,
     "maxFastProportion": 0.1,
-    "standardDeviation": "population",
+    "standardDeviation": "sample",
     "thresholds": [
       0.15,
       0.35,
