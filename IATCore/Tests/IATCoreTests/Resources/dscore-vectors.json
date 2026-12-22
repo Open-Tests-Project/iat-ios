@@ -1,14 +1,14 @@
 {
   "format": "open-tests/iat-dscore-vectors",
-  "formatVersion": 1,
-  "description": "Conformance vectors for the IAT D-score as computed by the Open-Tests-Project IAT clients. Expected values were computed with Python's statistics module (population standard deviation).",
+  "formatVersion": 2,
+  "description": "Conformance vectors for the IAT D-score as computed by the Open-Tests-Project IAT clients. Expected values were computed with Python's statistics module, with the sample standard deviation (divided by n - 1) since format version 2; version 1 used the population standard deviation.",
   "method": {
     "reference": "Greenwald, A. G., Nosek, B. A., & Banaji, M. R. (2003). JPSP 85(2), 197-216.",
     "latency": "milliseconds from stimulus onset to the correct response (built-in error penalty)",
     "dropAboveMs": 10000,
     "fastBelowMs": 300,
     "validity": "valid when fastCount <= trialCount / 10 (integer division), counted over blocks 3, 4, 6 and 7 after dropping slow trials",
-    "rawD": "mean of (mean6 - mean3) / pstdev(3 and 6) and (mean7 - mean4) / pstdev(4 and 7); positive means the block 3/4 pairing was faster",
+    "rawD": "mean of (mean6 - mean3) / stdev(3 and 6) and (mean7 - mean4) / stdev(4 and 7); positive means the block 3/4 pairing was faster; stdev divides by n - 1",
     "tolerance": 1e-09
   },
   "mean": {
@@ -19,7 +19,8 @@
       1617.736995220184
     ],
     "expectedMean": 1233.9622378349302,
-    "expectedPopulationSD": 373.8591585989822
+    "expectedPopulationSD": 373.8591585989822,
+    "expectedSampleSD": 431.69537171225875
   },
   "cases": [
     {
@@ -119,7 +120,7 @@
         "valid": true,
         "trialCount": 80,
         "fastCount": 0,
-        "rawD": 1.5377639463069668
+        "rawD": 1.518420233564324
       }
     },
     {
@@ -359,7 +360,7 @@
         "valid": true,
         "trialCount": 120,
         "fastCount": 0,
-        "rawD": -1.7642893700510274
+        "rawD": -1.7475530199046103
       }
     },
     {
@@ -700,7 +701,7 @@
         "valid": true,
         "trialCount": 119,
         "fastCount": 0,
-        "rawD": 0.878137906880698
+        "rawD": 0.8662790999715753
       }
     },
     {
@@ -979,7 +980,7 @@
         "valid": true,
         "trialCount": 120,
         "fastCount": 0,
-        "rawD": 0.9106455680259637
+        "rawD": 0.9017425571251718
       }
     },
     {
@@ -1119,7 +1120,7 @@
         "valid": true,
         "trialCount": 120,
         "fastCount": 0,
-        "rawD": -0.10556459918825481
+        "rawD": -0.104629237952711
       }
     }
   ],

@@ -6,7 +6,10 @@ import Testing
 /// computed by an independent Python implementation.
 struct ConformanceVectors: Decodable {
     struct Method: Decodable { var dropAboveMs: Double; var fastBelowMs: Double; var tolerance: Double }
-    struct Mean: Decodable { var values: [Double]; var expectedMean: Double; var expectedPopulationSD: Double }
+    struct Mean: Decodable {
+        var values: [Double]; var expectedMean: Double
+        var expectedPopulationSD: Double; var expectedSampleSD: Double
+    }
     struct Case: Decodable, CustomTestStringConvertible {
         struct Expected: Decodable { var valid: Bool; var trialCount: Int; var fastCount: Int; var rawD: Double? }
         var name: String
@@ -36,9 +39,18 @@ private let rules = try! TestDefinition.bundled("gender-career").scoring
 struct ScoringTests {
     let vectors = ConformanceVectors.shared
 
-    @Test func meanAndPopulationStandardDeviation() {
+    @Test func meanAndStandardDeviations() {
         #expect(abs(DScore.mean(vectors.mean.values) - vectors.mean.expectedMean) < 1e-9)
-        #expect(abs(DScore.standardDeviation(vectors.mean.values) - vectors.mean.expectedPopulationSD) < 1e-9)
+        #expect(abs(DScore.standardDeviation(vectors.mean.values, kind: .population) - vectors.mean.expectedPopulationSD) < 1e-9)
+        #expect(abs(DScore.standardDeviation(vectors.mean.values, kind: .sample) - vectors.mean.expectedSampleSD) < 1e-9)
+    }
+
+    /// The bundled tests divide by n − 1, as the reference implementations of
+    /// the algorithm do; the vectors are computed that way.
+    @Test func bundledTestsUseTheSampleStandardDeviation() throws {
+        for id in TestDefinition.bundledIDs {
+            #expect(try TestDefinition.bundled(id).scoring.standardDeviation == .sample, "\(id)")
+        }
     }
 
     @Test(arguments: ConformanceVectors.shared.cases)

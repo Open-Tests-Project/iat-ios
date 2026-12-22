@@ -90,12 +90,28 @@ measured to the correct response (built-in error penalty):
 1. Drop trials slower than `dropAboveMs`.
 2. Not valid when more than `maxFastProportion` of the remaining scored trials are faster than `fastBelowMs`.
 3. For each pair: (mean of the second block − mean of the first) / standard deviation of both blocks together.
+   `standardDeviation` chooses the divisor: `sample` (n − 1) or `population` (n).
 4. The raw D is the mean of those ratios: positive when the first block's pairing was faster.
 5. D is the raw D multiplied by the session's **orientation**: +1 when the first scored block put the reference target with the reference attribute, −1 otherwise. A positive D therefore always means the reference pairing was easier, whichever sides the session used.
 
+The bundled tests use `sample` since their version 1.1.0. This is what the
+reference implementations do: with it, `IATCore` gives the same D as the R
+packages `IAT` 0.3 and `IATscores` 0.2.8 on 300 sessions (largest difference
+5 × 10⁻¹¹). Version 1.0.0 of the bundled tests, like the original app, used
+`population`, which gives a D about 1% larger (a factor of 1.013 for a pair of
+20-trial blocks, 1.006 for a pair of 40-trial blocks). A saved session records
+the rules it was scored with, so the two can always be told apart.
+
+One difference from those packages remains, in step 2. `IATCore` counts the
+fast trials over all scored trials, as the paper's wording says; the `IAT`
+package and the SAS macro it follows average the four blocks' percentages.
+The two can disagree for a session with close to 10% fast trials.
+
 `Tests/IATCoreTests/Resources/dscore-vectors.json` holds conformance vectors
 for steps 1–4 and the interpretation bands, computed by an independent Python
-implementation. Other clients (Android, web) should pass the same vectors.
+implementation with the sample standard deviation (format version 2; version 1
+used the population one). Other clients (Android, web) should pass the same
+vectors.
 
 ## Research data (`open-tests/iat-session`, version 1)
 

@@ -9,6 +9,10 @@ import Foundation
 ///    `maxFastProportion` (10%) are faster than `fastBelowMs` (300 ms).
 /// 3. For each pair of blocks (3 with 6, 4 with 7):
 ///    (mean of the second − mean of the first) / SD of both blocks together.
+///    The rules say which SD: `sample` divides by n − 1, as the reference
+///    implementations of the algorithm do, and is what the bundled tests use
+///    since their version 1.1.0; `population` divides by n, as the original
+///    app did, and gives a D about 1% larger.
 /// 4. D is the mean of those ratios. A positive raw D means the first block's
 ///    pairing was answered faster.
 public enum DScore {

@@ -2,7 +2,7 @@
   "format": "open-tests/iat-definition",
   "formatVersion": 1,
   "id": "gender-science",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "en": "Gender – Science IAT",
     "it": "IAT Genere – Scienze"
@@ -227,7 +227,7 @@
     "dropAboveMs": 10000,
     "fastBelowMs": 300,
     "maxFastProportion": 0.1,
-    "standardDeviation": "population",
+    "standardDeviation": "sample",
     "thresholds": [
       0.15,
       0.35,
