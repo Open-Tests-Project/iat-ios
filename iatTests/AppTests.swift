@@ -81,6 +81,15 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertEqual(runner.session.phase, .trial(block: 0, trial: 1))
     }
 
+    func testTheScreenRunsAtFullFrameRateOnlyDuringABlock() throws {
+        let runner = try makeRunner()
+        XCTAssertFalse(runner.keepsFullFrameRate, "not during the instructions")
+        runner.startBlock()
+        XCTAssertTrue(runner.keepsFullFrameRate)
+        runner.stop()
+        XCTAssertFalse(runner.keepsFullFrameRate)
+    }
+
     func testStopCancelsThePendingStimulus() async throws {
         let runner = try makeRunner()
         runner.startBlock()

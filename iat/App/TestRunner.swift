@@ -7,7 +7,10 @@
 //
 //  Timing, on one clock (CACurrentMediaTime, in seconds):
 //  - onset: the targetTimestamp of the first display frame after the stimulus
-//    is set, that is when that frame reaches the screen (resolution: one frame);
+//    is set, that is when that frame reaches the screen (resolution: one frame).
+//    During a block a display link keeps the screen at its highest refresh
+//    rate (120 Hz on ProMotion iPhones, with CADisableMinimumFrameDurationOnPhone
+//    in Info.plist; otherwise iOS caps display links there at 60 Hz);
 //  - response: the UITouch timestamp at touch-down on a response button.
 //  See ResearchEnvironment.swift, which records the same in exported sessions.
 //
@@ -16,6 +19,7 @@ import Foundation
 import IATCore
 import Observation
 import QuartzCore
+import UIKit
 
 @MainActor
 @Observable
@@ -30,7 +34,7 @@ final class TestRunner {
     private(set) var finishedAt: Date?
 
     @ObservationIgnored private let interTrialInterval: Duration
-    @ObservationIgnored private var onsetProbe: OnsetProbe?
+    @ObservationIgnored private let frameClock = FrameClock()
     @ObservationIgnored private var pendingStimulus: Task<Void, Never>?
 
     init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
@@ -60,6 +64,7 @@ final class TestRunner {
     func startBlock() {
         guard isShowingInstructions else { return }
         session.startBlock()
+        frameClock.start()
         scheduleStimulus()
     }
 
@@ -74,8 +79,10 @@ final class TestRunner {
             showsError = false
             switch session.phase {
             case .trial: scheduleStimulus()
-            case .instructions: break
-            case .finished: finishedAt = Date()
+            case .instructions: frameClock.stop()
+            case .finished:
+                frameClock.stop()
+                finishedAt = Date()
             }
         case .ignored:
             break // the stimulus has not reached the screen yet
@@ -86,9 +93,11 @@ final class TestRunner {
     func stop() {
         pendingStimulus?.cancel()
         pendingStimulus = nil
-        onsetProbe?.cancel()
-        onsetProbe = nil
+        frameClock.stop()
     }
+
+    /// A display link keeps the screen at its highest refresh rate (during a block).
+    var keepsFullFrameRate: Bool { frameClock.isRunning }
 
     /// The score, once the session is finished.
     func score() -> DScore.Result? {
@@ -109,36 +118,47 @@ final class TestRunner {
         guard case .trial = session.phase, !isStimulusVisible else { return }
         isStimulusVisible = true
         showsError = false
-        onsetProbe?.cancel()
-        onsetProbe = OnsetProbe { [weak self] onset in
+        frameClock.start() // already running during a block; this is a safeguard
+        frameClock.atNextFrame { [weak self] onset in
             self?.session.stimulusShown(at: onset)
-            self?.onsetProbe = nil
         }
     }
 }
 
-/// Reports when the next display frame reaches the screen.
+/// A display link that runs at the screen's highest refresh rate while a block
+/// is on screen, so that the screen does not slow down between stimuli, and
+/// reports when the next frame reaches the screen.
 @MainActor
-private final class OnsetProbe: NSObject {
+private final class FrameClock: NSObject {
     private var link: CADisplayLink?
-    private let handler: (CFTimeInterval) -> Void
+    private var handler: ((CFTimeInterval) -> Void)?
 
-    init(handler: @escaping (CFTimeInterval) -> Void) {
-        self.handler = handler
-        super.init()
+    var isRunning: Bool { link != nil }
+
+    func start() {
+        guard link == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
+        let fastest = Float(UIScreen.main.maximumFramesPerSecond)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: fastest, maximum: fastest, preferred: fastest)
         link.add(to: .main, forMode: .common)
         self.link = link
     }
 
-    @objc private func frame(_ link: CADisplayLink) {
-        let onset = link.targetTimestamp
-        cancel()
-        handler(onset)
-    }
-
-    func cancel() {
+    func stop() {
         link?.invalidate()
         link = nil
+        handler = nil
+    }
+
+    /// Calls `handler` with the targetTimestamp of the next frame: the frame
+    /// that shows what the app changed in this turn of the run loop.
+    func atNextFrame(_ handler: @escaping (CFTimeInterval) -> Void) {
+        self.handler = handler
+    }
+
+    @objc private func frame(_ link: CADisplayLink) {
+        guard let handler else { return }
+        self.handler = nil
+        handler(link.targetTimestamp)
     }
 }
