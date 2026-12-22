@@ -50,6 +50,21 @@ final class TestLibrary {
         return try Data(contentsOf: url)
     }
 
+    /// Ids a new test may not take: the tests that come with the app and the ones already here.
+    var takenIDs: Set<String> { Set(TestDefinition.bundledIDs).union(imported.map(\.id)) }
+
+    /// The stored file of a test, to share it.
+    func fileURL(forTestID id: String) -> URL? { store.fileURL(id: id) }
+
+    /// Writes a study file for a test into the temporary folder, to share it:
+    /// the test together with the research settings of this device.
+    nonisolated static func writeStudyFile(for definition: TestDefinition, settings: StudySettings,
+                                           in folder: URL = .temporaryDirectory) throws -> URL {
+        let file = folder.appending(path: "\(definition.id)-study.json", directoryHint: .notDirectory)
+        try StudyFile(definition: definition, settings: settings).fileData().write(to: file, options: .atomic)
+        return file
+    }
+
     func remove(id: String) {
         try? store.delete(id: id)
         imported = store.loadAll()

@@ -47,11 +47,21 @@ struct ImportedTestView: View {
     @Environment(AppModel.self) private var model
     @Environment(TestLibrary.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @Environment(ResearchModel.self) private var research
     @State private var confirmsRemoval = false
+    @State private var editing: EditorSession?
+    @State private var studyFile: URL?
+    /// The test as it was when the page opened; `current` follows an edit.
     let test: ImportedTest
 
+    private var current: ImportedTest { library.imported.first { $0.id == test.id } ?? test }
+
     var body: some View {
+        let test = current
         let strings = ImportStrings.for(model.language)
+        let editorStrings = EditorStrings.for(model.language)
+        let settings = StudySettings(showScoreToParticipant: research.showsScoreToParticipant,
+                                     pairingOrder: research.chosenPairingOrder)
         let definition = test.definition
         let language = definition.language(for: [model.language])
         List {
@@ -93,9 +103,31 @@ struct ImportedTestView: View {
                 Text(strings.fingerprintFooter)
             }
             Section {
+                Button(editorStrings.edit) {
+                    editing = EditorSession(draft: TestDraft(editing: definition), preferredLanguage: model.language)
+                }
+                .accessibilityIdentifier("editImportedTest")
+                if let file = library.fileURL(forTestID: test.id) {
+                    ShareLink(item: file) { Text(editorStrings.shareFile) }
+                        .accessibilityIdentifier("shareTestFile")
+                }
+                if let studyFile {
+                    ShareLink(item: studyFile) { Text(editorStrings.shareStudy) }
+                        .accessibilityIdentifier("shareStudyFile")
+                }
+            } footer: {
+                Text(editorStrings.shareStudyFooter)
+            }
+            Section {
                 Button(strings.remove, role: .destructive) { confirmsRemoval = true }
                     .accessibilityIdentifier("removeImportedTest")
             }
+        }
+        .task(id: "\(test.sha256) \(settings)") {
+            studyFile = try? TestLibrary.writeStudyFile(for: definition, settings: settings)
+        }
+        .sheet(item: $editing) { session in
+            TestEditorView(session: session)
         }
         .navigationTitle(definition.displayName(in: language))
         .navigationBarTitleDisplayMode(.inline)
@@ -117,8 +149,6 @@ struct ImportedTestView: View {
 /// Text of the import screens, in the languages of the app.
 struct ImportStrings {
     var importTest: String
-    var importFooter: String
-    var importedTests: String
     var imported: String
     /// With the test's name in place of %@.
     var importedMessage: String
@@ -150,8 +180,6 @@ struct ImportStrings {
 
     static let english = ImportStrings(
         importTest: "Import a test…",
-        importFooter: "Add your own test from a definition or study file (JSON). The file stays on this device.",
-        importedTests: "Imported tests",
         imported: "Test imported",
         importedMessage: "“%@” is now the selected test.",
         rejected: "This file can't be used",
@@ -176,8 +204,6 @@ struct ImportStrings {
 
     static let italian = ImportStrings(
         importTest: "Importa un test…",
-        importFooter: "Aggiungete un vostro test da un file di definizione o di studio (JSON). Il file resta su questo dispositivo.",
-        importedTests: "Test importati",
         imported: "Test importato",
         importedMessage: "«%@» è ora il test selezionato.",
         rejected: "Questo file non può essere usato",

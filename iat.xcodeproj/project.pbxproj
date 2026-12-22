@@ -26,6 +26,8 @@
 		DD0030052026122100000001 /* StartScreenParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010052026122100000001 /* StartScreenParts.swift */; };
 		DD0030062026122100000001 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010062026122100000001 /* UITestSupport.swift */; };
 		DD0030082026122100000001 /* ImportedTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010082026122100000001 /* ImportedTestView.swift */; };
+		DD0030092026122100000001 /* TestEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010092026122100000001 /* TestEditorView.swift */; };
+		DD00300A2026122100000001 /* EditorStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00100A2026122100000001 /* EditorStrings.swift */; };
 		DD0030072026122100000001 /* TestLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010072026122100000001 /* TestLibrary.swift */; };
 		CC00052026122100000001 /* IATCore in Frameworks */ = {isa = PBXBuildFile; productRef = CC00042026122100000001 /* IATCore */; };
 		BB0000122026122000000001 /* StepDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000102026122000000001 /* StepDefinitions.swift */; };
@@ -82,6 +84,8 @@
 		DD0010062026122100000001 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
 		DD0010072026122100000001 /* TestLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLibrary.swift; sourceTree = "<group>"; };
 		DD0010082026122100000001 /* ImportedTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedTestView.swift; sourceTree = "<group>"; };
+		DD0010092026122100000001 /* TestEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestEditorView.swift; sourceTree = "<group>"; };
+		DD00100A2026122100000001 /* EditorStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorStrings.swift; sourceTree = "<group>"; };
 		BB0000102026122000000001 /* StepDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDefinitions.swift; sourceTree = "<group>"; };
 		DD0010902026122100000001 /* ResearchSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchSteps.swift; sourceTree = "<group>"; };
 		BB0000112026122000000001 /* Features */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Features; sourceTree = "<group>"; };
@@ -226,6 +230,8 @@
 				DD0010062026122100000001 /* UITestSupport.swift */,
 				DD0010072026122100000001 /* TestLibrary.swift */,
 				DD0010082026122100000001 /* ImportedTestView.swift */,
+				DD0010092026122100000001 /* TestEditorView.swift */,
+				DD00100A2026122100000001 /* EditorStrings.swift */,
 			);
 			path = Research;
 			sourceTree = "<group>";
@@ -415,6 +421,8 @@
 				DD0030062026122100000001 /* UITestSupport.swift in Sources */,
 				DD0030072026122100000001 /* TestLibrary.swift in Sources */,
 				DD0030082026122100000001 /* ImportedTestView.swift in Sources */,
+				DD0030092026122100000001 /* TestEditorView.swift in Sources */,
+				DD00300A2026122100000001 /* EditorStrings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

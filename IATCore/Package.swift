@@ -10,7 +10,7 @@ let package = Package(
     targets: [
         .target(
             name: "IATCore",
-            resources: [.process("Definitions")]
+            resources: [.process("Definitions"), .copy("Templates")]
         ),
         .testTarget(
             name: "IATCoreTests",

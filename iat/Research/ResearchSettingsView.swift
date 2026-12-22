@@ -17,12 +17,14 @@ struct ResearchSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var picksFile = false
     @State private var outcome: ImportOutcome?
+    @State private var editing: EditorSession?
 
     var body: some View {
         @Bindable var model = model
         @Bindable var research = research
         let strings = ResearchStrings.for(model.language)
         let importStrings = ImportStrings.for(model.language)
+        let editorStrings = EditorStrings.for(model.language)
 
         NavigationStack {
             Form {
@@ -47,6 +49,23 @@ struct ResearchSettingsView: View {
                         }
                         .accessibilityIdentifier("importedTest")
                     }
+                    Menu {
+                        Button(editorStrings.standardTest) { write(.init(new: .standard, language: newTestLanguage, takenIDs: library.takenIDs)) }
+                        Button(editorStrings.singleTargetTest) { write(.init(new: .singleTarget, language: newTestLanguage, takenIDs: library.takenIDs)) }
+                        Section(editorStrings.copies) {
+                            ForEach(model.tests, id: \.id) { test in
+                                Button(String(format: editorStrings.copyOf, test.displayName(in: model.language))) {
+                                    write(.init(copyOf: test, copySuffix: editorStrings.copySuffix, takenIDs: library.takenIDs))
+                                }
+                            }
+                        }
+                    } label: {
+                        // The whole row opens the menu, not only its words.
+                        Text(editorStrings.newTest)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("newTest")
                     Button(importStrings.importTest) {
                         // A UI test hands its file over directly; see UITestSupport.
                         if let data = UITestSupport.fileToImport {
@@ -57,9 +76,9 @@ struct ResearchSettingsView: View {
                     }
                     .accessibilityIdentifier("importTest")
                 } header: {
-                    if !library.imported.isEmpty { Text(importStrings.importedTests) }
+                    Text(editorStrings.yourTests)
                 } footer: {
-                    Text(importStrings.importFooter)
+                    Text(editorStrings.yourTestsFooter)
                 }
 
                 Section {
@@ -140,6 +159,9 @@ struct ResearchSettingsView: View {
                     Text(importStrings.summary(of: reasons))
                 }
             }
+            .sheet(item: $editing) { session in
+                TestEditorView(session: session)
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.done) { dismiss() }
@@ -147,6 +169,13 @@ struct ResearchSettingsView: View {
                 }
             }
         }
+    }
+
+    /// A blank test starts in the language the app is showing, when there is a template for it.
+    private var newTestLanguage: String { model.language == "it" ? "it" : "en" }
+
+    private func write(_ draft: TestDraft) {
+        editing = EditorSession(draft: draft, preferredLanguage: model.language)
     }
 
     private func finishImport(_ file: Result<Data, Error>) {

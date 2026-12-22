@@ -21,6 +21,22 @@ public struct StudyFile: Codable, Sendable, Equatable {
     public var settings: StudySettings {
         StudySettings(name: name, showScoreToParticipant: showScoreToParticipant, pairingOrder: pairingOrder)
     }
+
+    public init(definition: TestDefinition, settings: StudySettings) {
+        format = Self.format
+        formatVersion = Self.supportedFormatVersion
+        name = settings.name
+        showScoreToParticipant = settings.showScoreToParticipant
+        pairingOrder = settings.pairingOrder
+        self.definition = definition
+    }
+
+    /// The study file: JSON with sorted keys, as `TestDefinition.fileData()`.
+    public func fileData() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(self) + Data("\n".utf8)
+    }
 }
 
 /// The research settings a study file asks for. A missing value leaves the
@@ -214,6 +230,13 @@ public struct ImportedTestStore: Sendable {
                 return test
             }
             .sorted { $0.id < $1.id }
+    }
+
+    /// Where the file of a stored test is, to share it.
+    public func fileURL(id: String) -> URL? {
+        guard id.wholeMatch(of: /[a-z0-9][a-z0-9-]{0,63}/) != nil else { return nil }
+        let file = url(for: id)
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
     public func delete(id: String) throws {

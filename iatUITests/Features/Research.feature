@@ -25,7 +25,7 @@ Feature: Choosing the test and research mode
     Then I do not see the text "Saved sessions"
     When I turn on research mode
     Then I see the text "Show the score to the participant"
-    And I see the text "First pairing"
+    And the first pairing is set to "Random"
     When I open the saved sessions
     Then I see the text "No saved sessions"
     When I go back

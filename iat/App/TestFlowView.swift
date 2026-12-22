@@ -14,10 +14,13 @@ struct TestFlowView: View {
     @Environment(ResearchModel.self) private var research
     @State private var runner: TestRunner
     @State private var confirmsStop = false
+    /// A run to look at a test, from the editor: the score is shown and nothing is saved.
+    private let isTrialRun: Bool
     private let onClose: () -> Void
 
     init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
-         participant: String, onClose: @escaping () -> Void) {
+         participant: String, isTrialRun: Bool = false, onClose: @escaping () -> Void) {
+        self.isTrialRun = isTrialRun
         _runner = State(initialValue: TestRunner(
             definition: definition, language: language,
             pairingOrder: pairingOrder, participant: participant))
@@ -28,7 +31,7 @@ struct TestFlowView: View {
         Group {
             if runner.session.isFinished {
                 NavigationStack {
-                    ResultView(runner: runner, showsScore: research.showsScore, onDone: onClose)
+                    ResultView(runner: runner, showsScore: isTrialRun || research.showsScore, onDone: onClose)
                 }
             } else if let (index, block) = runner.block {
                 VStack(spacing: 0) {
@@ -71,7 +74,7 @@ struct TestFlowView: View {
             runner.stop()
         }
         .onChange(of: runner.finishedAt) { _, finishedAt in
-            guard let finishedAt else { return }
+            guard let finishedAt, !isTrialRun else { return }
             // Kept only in research mode; does nothing otherwise.
             research.save(runner.session, participant: runner.participant,
                           startedAt: runner.startedAt, finishedAt: finishedAt)

@@ -401,6 +401,25 @@ extension TestDefinition {
         name[language] ?? name[defaultLanguage] ?? id
     }
 
+    /// The same test with every block cut down to one trial per category:
+    /// a quick run to look at a test, not one to score.
+    public func shortened() -> TestDefinition {
+        var short = self
+        for index in short.blocks.indices {
+            short.blocks[index].trials = categoriesShown(in: short.blocks[index])
+            short.blocks[index].proportions = nil
+        }
+        return short
+    }
+
+    /// The file for this definition: JSON with sorted keys, so that the same
+    /// definition always gives the same bytes and the same fingerprint.
+    public func fileData() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(self) + Data("\n".utf8)
+    }
+
     /// The contents of a bundled definition file, as shipped.
     public static func bundledData(_ id: String) throws -> Data {
         guard let url = Bundle.module.url(forResource: id, withExtension: "json") else {

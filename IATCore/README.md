@@ -139,6 +139,32 @@ own scoring. Bar-Anan & Nosek report that their modification made no
 difference to the psychometric qualities in two large samples. Say which
 procedure you used when you report results.
 
+### Writing a test in an editor
+
+`TestDraft` is a definition being written or changed by hand, for an editor
+such as the one in the app. It starts blank from a template
+(`TestDraft(new: .standard, language: "en")` or `.singleTarget`), as a copy of
+a test, or from a test to change in place, and it keeps the definition
+coherent while it is edited:
+
+- the test's id follows its name until someone types an id, and never takes
+  an id listed in `takenIDs`;
+- a category's id follows its label in the default language, because the id
+  is what the data files show; the reference pairing follows;
+- the seven result texts are written from the category labels, and rewritten
+  when a label changes, until one of them is edited by hand
+  (`writeResultTexts(language:)` starts that again);
+- `issues` lists what is still to put right as values an app can put into
+  words in its own language, and `isReady` is true exactly when the file
+  would pass the checks below;
+- `fileData()` gives the file: JSON with sorted keys, so the same definition
+  always has the same fingerprint.
+
+The templates are in `Sources/IATCore/Templates`: a blank definition of each
+kind with its texts in English and Italian, and the patterns of the result
+texts. Their instructions were written for this project. To add a language to
+the blank tests, add it to both template files.
+
 ### Checking a file someone wrote
 
 `TestImport.read(_:)` reads a definition or a study file a researcher supplied

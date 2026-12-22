@@ -59,7 +59,35 @@ and the JSON format are described in the [IATCore README](IATCore/README.md#rese
 ## Your own tests
 
 A researcher can give the app their own IAT without changing the app: other
-categories, other words, another language.
+categories, other words, another language. There are two ways: write the test
+in the app, or import a file.
+
+### Writing a test in the app
+
+In the settings, **New test…** starts a test from a blank one (a standard IAT
+with two targets, or a Single-Target IAT with one) or from a copy of any test
+on the device.
+
+- You fill in the name, the categories with their labels and words (a list can
+  be pasted, one word per line or separated by commas), and, if you want, any
+  text the participant reads. Everything else is filled in for you: the
+  instructions, and the result texts, which are written from your category
+  names until you edit them.
+- The editor lists what is still missing or wrong, and saves only a test that
+  works. **Try it** runs a short session, one trial per category in each
+  block, without saving anything.
+- The blocks and the scoring rules come from the kind of test and are not
+  edited in the app. For anything else, edit the file and import it.
+- A test can have several languages; a new one starts as a copy to translate.
+- A saved test is a file like an imported one. Its page in the settings lets
+  you edit it, share the file, or share it as a study file together with this
+  device's research settings.
+
+The identifier is written in every saved session, together with the file's
+fingerprint. Change the version when you change a test you have already
+collected data with.
+
+### Importing a file
 
 1. Copy [`examples/coffee-tea.json`](examples/coffee-tea.json) and edit it:
    the `id` and `name`, the two target and two attribute categories with their

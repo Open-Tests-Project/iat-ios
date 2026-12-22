@@ -92,8 +92,10 @@ struct ResultView: View {
             }
         }
 
-        Text(markdown: Self.markdown(fromDefinitionText: texts.moreInfo))
-            .foregroundStyle(.readableSecondary)
+        if !texts.moreInfo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Text(markdown: Self.markdown(fromDefinitionText: texts.moreInfo))
+                .foregroundStyle(.readableSecondary)
+        }
     }
 
     /// The definitions' texts may contain `<br>` and bare URLs: make them

@@ -149,10 +149,13 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         XCTAssertTrue(found.waitForExistence(timeout: 5), "the alert does not say: \(text)")
     }
 
-    // A row with a label and a value reads as one text, such as "Identifier, my-test".
+    // A row with a label and a value reads as one text, such as "Identifier, my-test",
+    // and a row that combines its texts is not a text element at all.
     Then("the page says {string}") { match, _ in
         let text = try match.first(\.string)
-        let found = app().staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        let found = app().descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType != %d", text, XCUIElement.ElementType.application.rawValue))
+            .firstMatch
         XCTAssertTrue(found.waitForExistence(timeout: 10), "the page does not say: \(text)")
     }
 
@@ -198,6 +201,128 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     Then("the start screen does not show research mode") { _, _ in
         XCTAssertFalse(app().descendants(matching: .any)["researchBadge"].exists)
     }
+
+    // MARK: Test editor
+
+    /// Opens the "New test" menu of the settings, which can be above what is on screen.
+    func openNewTestMenu() {
+        let menu = app().buttons["newTest"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "no way to a new test in the settings")
+        for _ in 0..<4 where !menu.isHittable { app().swipeDown(velocity: .slow) }
+        menu.tap()
+    }
+
+    When("I start a new {word} test") { match, _ in
+        let kind = try match.first(\.word)
+        openNewTestMenu()
+        // The items of a menu are found by their title; they carry no identifier.
+        let choice = app().buttons[kind == "single-target" ? "Single-Target IAT (one target)" : "Standard IAT (two targets)"].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "the menu does not offer a \(kind) test")
+        choice.tap()
+        XCTAssertTrue(app().textFields["testName"].waitForExistence(timeout: 5), "the editor did not open")
+    }
+
+    When("I start a copy of {string}") { match, _ in
+        let name = try match.first(\.string)
+        openNewTestMenu()
+        let choice = app().buttons["Copy of \(name)"].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "the menu does not offer a copy of \(name)")
+        choice.tap()
+        XCTAssertTrue(app().textFields["testName"].waitForExistence(timeout: 5), "the editor did not open")
+    }
+
+    When("I edit the imported test") { _, _ in
+        let edit = app().buttons["editImportedTest"].firstMatch
+        XCTAssertTrue(reveal(edit, in: app()))
+        edit.tap()
+        XCTAssertTrue(app().textFields["testName"].waitForExistence(timeout: 5), "the editor did not open")
+    }
+
+    When("I name the test {string}") { match, _ in
+        replaceText(in: app().textFields["testName"], with: try match.first(\.string))
+    }
+
+    When("I set the version to {string}") { match, _ in
+        replaceText(in: app().textFields["testVersion"], with: try match.first(\.string))
+    }
+
+    When("I fill category {int} with the label {string} and the words {string}") { match, _ in
+        let texts = try match.allParameters(\.string)
+        let link = app().buttons["editCategory\(try match.first(\.int))"].firstMatch
+        XCTAssertTrue(reveal(link, in: app()), "the editor does not list that category")
+        link.tap()
+        let label = app().textFields["categoryLabel"]
+        XCTAssertTrue(label.waitForExistence(timeout: 5))
+        replaceText(in: label, with: texts[0])
+        replaceText(in: app().textViews["categoryWords"], with: texts[1], multiline: true)
+        let bars = app().navigationBars
+        bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app().textFields["testName"].waitForExistence(timeout: 5))
+    }
+
+    // A row of the editor that leads to another screen, by its title.
+    When("I open {string} in the editor") { match, _ in
+        let row = app().buttons[try match.first(\.string)].firstMatch
+        XCTAssertTrue(reveal(row, in: app()), "the editor has no such row")
+        row.tap()
+    }
+
+    When("I try the test") { _, _ in
+        let button = app().buttons["tryTest"].firstMatch
+        XCTAssertTrue(reveal(button, in: app()))
+        button.tap()
+    }
+
+    When("I save the test") { _, _ in
+        let save = app().buttons["saveTest"].firstMatch
+        XCTAssertTrue(save.isEnabled, "the test cannot be saved yet")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "the editor did not close")
+    }
+
+    Then("I cannot save the test") { _, _ in
+        let save = app().buttons["saveTest"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled)
+    }
+
+    Then("the editor says the test can be saved") { _, _ in
+        XCTAssertTrue(reveal(app().descendants(matching: .any).matching(identifier: "editorReady").firstMatch, in: app()),
+                      "the editor still lists something to fix")
+        XCTAssertTrue(app().buttons["saveTest"].firstMatch.isEnabled)
+    }
+
+    Then("the editor lists the problem {string}") { match, _ in
+        let text = try match.first(\.string)
+        let issue = app().descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'editorIssue' AND label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(reveal(issue, in: app()), "the editor does not list: \(text)")
+    }
+
+    // The row reads as the name followed by the version.
+    Then("the settings list the imported test {string} in version {string}") { match, _ in
+        let texts = try match.allParameters(\.string)
+        let row = importedTest(texts[0], in: app())
+        XCTAssertTrue(reveal(row, in: app()), "the settings do not list the test")
+        XCTAssertTrue(row.label.hasSuffix(texts[1]), "the row says: \(row.label)")
+    }
+
+    Then("no session has been saved") { _, _ in
+        let link = app().buttons["savedSessionsLink"].firstMatch
+        XCTAssertTrue(reveal(link, in: app()), "no link to the saved sessions")
+        XCTAssertTrue(link.label.hasSuffix("0"), "saved sessions: \(link.label)")
+    }
+}
+
+/// Puts new text in a field, in place of what it holds. A tap at the far end
+/// puts the cursor after the last character, so the deletes reach all of it.
+/// In a one-line field Return then puts the keyboard away, which would
+/// otherwise cover the rows below.
+private func replaceText(in field: XCUIElement, with text: String, multiline: Bool = false) {
+    XCTAssertTrue(field.waitForExistence(timeout: 5), "no such field")
+    field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: multiline ? 0.97 : 0.5)).tap()
+    let current = (field.value as? String) ?? ""
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text + (multiline ? "" : "\n"))
 }
 
 /// The row of a participant in the saved sessions list.

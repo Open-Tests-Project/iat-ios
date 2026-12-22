@@ -361,3 +361,129 @@ final class ImportedTestsTests: XCTestCase {
         XCTAssertEqual(research.sessions.first?.test.id, "example-coffee-tea")
     }
 }
+
+// MARK: - Tests written in the app
+
+@MainActor
+final class TestEditorTests: XCTestCase {
+    private var directory: URL!
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        directory = FileManager.default.temporaryDirectory.appending(path: "editor-\(UUID().uuidString)")
+        defaults = UserDefaults(suiteName: "editor-\(UUID().uuidString)")
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    private func makeLibrary() -> TestLibrary { TestLibrary(directory: directory.appending(path: "Tests")) }
+
+    private func teaDraft(takenIDs: Set<String>) -> TestDraft {
+        var draft = TestDraft(new: .singleTarget, language: "en", takenIDs: takenIDs)
+        draft.setName("Tea study", language: "en")
+        for (index, (label, words)) in [("Tea", ["Assam", "Sencha"]), ("Good", ["Joy", "Love"]), ("Bad", ["Evil", "Hurt"])].enumerated() {
+            draft.setLabel(label, category: index, language: "en")
+            draft.setWords(words, category: index, language: "en")
+        }
+        return draft
+    }
+
+    func testTheTemplatesAreNotOfferedAsTests() {
+        XCTAssertEqual(AppModel.bundledTests().map(\.id), ["gender-career", "flowers-insects", "gender-science"])
+    }
+
+    func testATestWrittenInTheAppIsKeptLikeAnImportedOne() throws {
+        let library = makeLibrary()
+        XCTAssertEqual(library.takenIDs, ["gender-career", "gender-science", "flowers-insects"])
+        let draft = teaDraft(takenIDs: library.takenIDs)
+        XCTAssertTrue(draft.isReady)
+
+        let saved = try library.add(draft.fileData())
+        XCTAssertEqual(saved.id, "tea-study")
+        XCTAssertEqual(saved.sha256, TestImport.sha256(try draft.fileData()))
+        XCTAssertTrue(library.takenIDs.contains("tea-study"))
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(library.fileURL(forTestID: "tea-study"))), try draft.fileData())
+
+        // After a restart it is still there, and a second new test gets another id.
+        let later = makeLibrary()
+        XCTAssertEqual(later.definitions.map(\.id), ["tea-study"])
+        XCTAssertEqual(teaDraft(takenIDs: later.takenIDs).definition.id, "tea-study-2")
+
+        // Editing in place replaces the file and changes its fingerprint.
+        var edit = TestDraft(editing: later.definitions[0])
+        edit.setVersion("1.1.0")
+        let edited = try later.add(edit.fileData())
+        XCTAssertEqual(later.imported.count, 1)
+        XCTAssertEqual(edited.definition.version, "1.1.0")
+        XCTAssertNotEqual(edited.sha256, saved.sha256)
+    }
+
+    func testAStudyFileToShareCarriesTheTestAndTheSettings() throws {
+        let definition = teaDraft(takenIDs: []).cleanDefinition
+        let settings = StudySettings(showScoreToParticipant: false, pairingOrder: .referenceLast)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = try TestLibrary.writeStudyFile(for: definition, settings: settings, in: directory)
+        XCTAssertEqual(file.lastPathComponent, "tea-study-study.json")
+
+        let read = try TestImport.read(Data(contentsOf: file), reservedIDs: Set(TestDefinition.bundledIDs))
+        XCTAssertEqual(read.definition, definition)
+        XCTAssertEqual(read.study, settings)
+    }
+
+    func testEveryIssueHasWordsInBothLanguages() {
+        var draft = TestDraft(new: .standard, language: "en", takenIDs: ["drinks"])
+        draft.setLabel("Tea", category: 0, language: "en")
+        draft.setWords(["Assam", "Assam", "Joy"], category: 0, language: "en")
+        draft.setLabel("Good", category: 2, language: "en")
+        draft.setWords(["Joy"], category: 2, language: "en")
+        draft.setID("drinks")
+        draft.setVersion("")
+        draft.setText("", for: \.start, language: "en")
+
+        let english = draft.issues.map { EditorStrings.english.text(for: $0, in: draft.definition) }
+        XCTAssertEqual(english, [
+            "The test has no name.",
+            "Another test already has this identifier.",
+            "The version is empty.",
+            "Tea lists “Assam” twice.",
+            "Target 2 has no label.",
+            "Target 2 has no words.",
+            "“Joy” is in both Tea and Good.",
+            "Attribute 2 has no label.",
+            "Attribute 2 has no words.",
+            "The start or the continue button has no text.",
+        ])
+        let italian = draft.issues.map { EditorStrings.italian.text(for: $0, in: draft.definition) }
+        XCTAssertEqual(italian[3], "Tea contiene «Assam» due volte.")
+        XCTAssertEqual(italian[6], "«Joy» è sia in Tea sia in Good.")
+        XCTAssertEqual(Set(italian).count, english.count)
+        XCTAssertTrue(zip(english, italian).allSatisfy { $0 != $1 })
+
+        // With more than one language, an issue says which one it is in.
+        draft.addLanguage("it")
+        XCTAssertTrue(draft.issues.map { EditorStrings.english.text(for: $0, in: draft.definition) }
+            .contains("Target 2 has no words. (it)"))
+    }
+
+    func testResultTextsAreLabelledWithTheirScoreRange() {
+        let thresholds = [0.15, 0.35, 0.65]
+        XCTAssertEqual((0..<7).map { EditorStrings.scoreRange(band: $0, thresholds: thresholds) }, [
+            "D ≥ 0.65", "0.35 … 0.65", "0.15 … 0.35", "−0.15 … 0.15", "−0.35 … −0.15", "−0.65 … −0.35", "D < −0.65",
+        ])
+        // The labels agree with the band a score falls in.
+        XCTAssertEqual([0.7, 0.5, 0.2, 0, -0.2, -0.5, -0.7].map { DScore.band(for: $0, thresholds: thresholds) }, Array(0..<7))
+    }
+
+    func testCategoriesAreCalledByTheirRoleUntilTheyHaveALabel() {
+        var draft = TestDraft(new: .singleTarget, language: "it")
+        let strings = EditorStrings.italian
+        XCTAssertEqual((0..<3).map { strings.name(ofCategory: $0, in: draft.definition, language: "it") },
+                       ["Target", "Attributo 1", "Attributo 2"])
+        draft.setLabel("Tè", category: 0, language: "it")
+        XCTAssertEqual(strings.name(ofCategory: 0, in: draft.definition, language: "it"), "Tè")
+        XCTAssertEqual(strings.role(ofCategory: 0, in: draft.definition), "Target")
+    }
+}
+

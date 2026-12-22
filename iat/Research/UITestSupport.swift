@@ -41,12 +41,7 @@ enum UITestSupport {
     static func definitionForSession(_ definition: TestDefinition) -> TestDefinition {
         #if DEBUG
         guard UserDefaults.standard.bool(forKey: "UITestShortSession") else { return definition }
-        var short = definition
-        for index in short.blocks.indices {
-            short.blocks[index].trials = definition.categoriesShown(in: short.blocks[index])
-            short.blocks[index].proportions = nil
-        }
-        return short
+        return definition.shortened()
         #else
         return definition
         #endif
