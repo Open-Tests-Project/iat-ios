@@ -61,6 +61,7 @@ struct EditorStrings {
     var discardQuestion: String
     var discard: String
     var cannotSave: String
+    var notReady: String
 
     // Languages
     var defaultLanguage: String
@@ -69,6 +70,7 @@ struct EditorStrings {
     var languagesFooter: String
     /// With the language in place of %@.
     var removeLanguage: String
+    var languageExists: String
 
     // Text fields
     var description: String
@@ -161,11 +163,13 @@ struct EditorStrings {
         discardQuestion: "Discard your changes?",
         discard: "Discard changes",
         cannotSave: "The test could not be saved.",
+        notReady: "There is still something to fix",
         defaultLanguage: "default",
-        addLanguage: "Add",
-        languageCode: "Language code, such as fr",
+        addLanguage: "Add the language",
+        languageCode: "Code of a new language, such as fr",
         languagesFooter: "A new language starts as a copy of the default one, for you to translate. Participants get the language of their device when the test has it, and the default one otherwise.",
         removeLanguage: "Remove %@",
+        languageExists: "The test already has %@.",
         description: "Description (optional)",
         testType: "Line above the name",
         askName: "Request for the participant's name",
@@ -247,11 +251,13 @@ struct EditorStrings {
         discardQuestion: "Annullare le modifiche?",
         discard: "Annulla le modifiche",
         cannotSave: "Non è stato possibile salvare il test.",
+        notReady: "C'è ancora qualcosa da correggere",
         defaultLanguage: "predefinita",
-        addLanguage: "Aggiungi",
-        languageCode: "Codice della lingua, per esempio fr",
+        addLanguage: "Aggiungi la lingua",
+        languageCode: "Codice di una nuova lingua, per esempio fr",
         languagesFooter: "Una nuova lingua parte come copia di quella predefinita, da tradurre. I partecipanti vedono la lingua del loro dispositivo quando il test la prevede, altrimenti quella predefinita.",
         removeLanguage: "Rimuovi %@",
+        languageExists: "Il test ha già %@.",
         description: "Descrizione (facoltativa)",
         testType: "Riga sopra il nome",
         askName: "Richiesta del nome del partecipante",

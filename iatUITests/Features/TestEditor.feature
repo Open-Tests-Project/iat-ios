@@ -76,3 +76,38 @@ Feature: Writing a test in the app
     Then the page shows the file's fingerprint
     When I go back
     Then the settings list the imported test "Coffee – Tea IAT (example)" in version "1.1.0"
+
+  Scenario: The editor in Italian
+    Given the app runs short sessions in Italian
+    When I open the settings
+    And I start a new single-target test
+    And I name the test "Studio sul tè"
+    And I fill category 1 with the label "Tè" and the words "Assam, Sencha"
+    And I fill category 2 with the label "Positivo" and the words "Gioia, Amore"
+    Then the editor lists the problem "Attributo 2 non ha un'etichetta."
+    When I fill category 3 with the label "Negativo" and the words "Male, Dolore"
+    Then the editor says the test can be saved
+    When I save the test
+    Then the settings list the imported test "Studio sul tè"
+    When I close the settings
+    Then I see the text "Studio sul tè"
+    When I start the test
+    And I complete every block, correcting my mistakes
+    Then I have answered 14 trials
+    And the result page shows the score scale from "Tè + Negativo" to "Tè + Positivo"
+
+  # Each screen is audited as it opens. Scrolled part of the way, a form has
+  # rows cut by the edge of the screen, which the audit reports as clipped.
+  # On iPad the steps run without the audit (see the step's comment).
+  @accessibility
+  Scenario: The editor's screens pass the accessibility audit on iPhone
+    Given the app runs short sessions in English
+    When I open the settings
+    And I start a new standard test
+    Then on iPhone the screen passes the accessibility audit
+    When I name the test "Drinks"
+    And I open "Languages" in the editor
+    Then on iPhone the screen passes the accessibility audit
+    When I go back
+    And I open "Result" in the editor
+    Then on iPhone the screen passes the accessibility audit

@@ -31,6 +31,7 @@ struct TestEditorView: View {
     @State private var language: String
     @State private var trial: TrialRun?
     @State private var confirmsDiscard = false
+    @State private var showsWhatIsMissing = false
     @State private var failure: [String]?
     private let original: TestDraft
 
@@ -55,18 +56,24 @@ struct TestEditorView: View {
                     EditorField(title: strings.name, id: "testName", value: definition.name[language] ?? "") {
                         draft.setName($0, language: language)
                     }
-                    EditorField(title: strings.identifier, id: "testIdentifier", value: definition.id) {
-                        draft.setID($0)
+                    if draft.canChangeID {
+                        EditorField(title: strings.identifier, id: "testIdentifier", value: definition.id) {
+                            draft.setID($0)
+                        }
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    } else {
+                        LabeledContent(strings.identifier) {
+                            Text(definition.id).foregroundStyle(.readableSecondary)
+                        }
+                        .accessibilityIdentifier("testIdentifier")
                     }
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .disabled(!draft.canChangeID)
                     EditorField(title: strings.version, id: "testVersion", value: definition.version) {
                         draft.setVersion($0)
                     }
                     .autocorrectionDisabled()
                 } footer: {
-                    Text(draft.canChangeID ? strings.identifierFooter : strings.identifierFixedFooter)
+                    Text(draft.canChangeID ? strings.identifierFooter : strings.identifierFixedFooter).foregroundStyle(.readableSecondary)
                 }
 
                 Section {
@@ -76,12 +83,15 @@ struct TestEditorView: View {
                                 Text(Self.languageName(code, in: model.language)).tag(code)
                             }
                         }
+                        .tint(.primary)
                         .accessibilityIdentifier("editedLanguage")
                     }
                     NavigationLink {
                         LanguagesEditor(draft: $draft, language: $language, strings: strings, appLanguage: model.language)
                     } label: {
-                        LabeledContent(strings.languages, value: definition.languages.joined(separator: ", "))
+                        LabeledContent(strings.languages) {
+                            Text(definition.languages.joined(separator: ", ")).foregroundStyle(.readableSecondary)
+                        }
                     }
                     .accessibilityIdentifier("editLanguages")
                 }
@@ -102,9 +112,9 @@ struct TestEditorView: View {
                         .accessibilityIdentifier("editCategory\(index + 1)")
                     }
                 } header: {
-                    Text(strings.categories)
+                    Text(strings.categories).foregroundStyle(.readableSecondary)
                 } footer: {
-                    Text(strings.categoriesFooter)
+                    Text(strings.categoriesFooter).foregroundStyle(.readableSecondary)
                 }
 
                 Section {
@@ -117,6 +127,7 @@ struct TestEditorView: View {
                                     .tag(definition.categories[index].id)
                             }
                         }
+                        .tint(.primary)
                         .accessibilityIdentifier("referenceTarget")
                     }
                     Picker(strings.attribute, selection: Binding(
@@ -127,14 +138,15 @@ struct TestEditorView: View {
                                 .tag(definition.categories[index].id)
                         }
                     }
+                    .tint(.primary)
                     .accessibilityIdentifier("referenceAttribute")
                 } header: {
-                    Text("\(strings.positiveScore): \(referencePairing(strings))")
+                    Text("\(strings.positiveScore): \(referencePairing(strings))").foregroundStyle(.readableSecondary)
                 } footer: {
-                    Text(strings.positiveScoreFooter)
+                    Text(strings.positiveScoreFooter).foregroundStyle(.readableSecondary)
                 }
 
-                Section(strings.texts) {
+                Section {
                     NavigationLink(strings.startScreen) {
                         TextsEditor(draft: $draft, language: language, title: strings.startScreen, fields: [
                             .init(strings.description, id: "textAbout", lines: true, about: true),
@@ -161,10 +173,12 @@ struct TestEditorView: View {
                         ])
                     }
                     .accessibilityIdentifier("editButtons")
+                } header: {
+                    Text(strings.texts).foregroundStyle(.readableSecondary)
                 }
 
                 Section {
-                    EditorField(title: strings.licence, id: "testLicence", prompt: strings.licencePlaceholder,
+                    EditorField(title: "\(strings.licence), \(strings.licencePlaceholder)", id: "testLicence",
                                 value: definition.license) {
                         draft.setLicense($0)
                     }
@@ -179,43 +193,62 @@ struct TestEditorView: View {
                         }
                     }
                 } header: {
-                    Text(strings.file)
+                    Text(strings.file).foregroundStyle(.readableSecondary)
                 } footer: {
-                    Text("\(strings.sourcesFooter)\n\(String(format: strings.structure, definition.blocks.count, definition.blocks.reduce(0) { $0 + $1.trials }))")
+                    Text("\(strings.sourcesFooter)\n\(String(format: strings.structure, definition.blocks.count, definition.blocks.reduce(0) { $0 + $1.trials }))").foregroundStyle(.readableSecondary)
                 }
 
                 Section {
                     IssueList(draft: draft, strings: strings)
-                    Button(strings.tryIt) {
-                        trial = TrialRun(definition: draft.cleanDefinition.shortened(), language: language)
+                    Button {
+                        if draft.isReady {
+                            trial = TrialRun(definition: draft.cleanDefinition.shortened(), language: language)
+                        } else {
+                            showsWhatIsMissing = true
+                        }
+                    } label: {
+                        ActionLabel(title: strings.tryIt, systemImage: "play.circle")
                     }
-                    .disabled(!draft.isReady)
                     .accessibilityIdentifier("tryTest")
                 } header: {
-                    Text(strings.check)
+                    Text(strings.check).foregroundStyle(.readableSecondary)
                 } footer: {
-                    Text(strings.tryItFooter)
+                    Text(strings.tryItFooter).foregroundStyle(.readableSecondary)
                 }
             }
             .navigationTitle(draft.canChangeID ? strings.newTestTitle : strings.editTestTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .editorBar()
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(ResearchStrings.for(model.language).cancel) {
+                    Button {
                         if draft == original { dismiss() } else { confirmsDiscard = true }
+                    } label: {
+                        Label(ResearchStrings.for(model.language).cancel, systemImage: "xmark")
                     }
                     .accessibilityIdentifier("cancelEditing")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(strings.save, action: save)
-                        .disabled(!draft.isReady)
-                        .accessibilityIdentifier("saveTest")
+                    // Never disabled: a dead button far from the list of what
+                    // is missing explains nothing, and its grey is hard to read.
+                    Button {
+                        if draft.isReady { save() } else { showsWhatIsMissing = true }
+                    } label: {
+                        Label(strings.save, systemImage: "checkmark")
+                    }
+                    .accessibilityIdentifier("saveTest")
                 }
             }
             .confirmationDialog(strings.discardQuestion, isPresented: $confirmsDiscard, titleVisibility: .visible) {
                 Button(strings.discard, role: .destructive) { dismiss() }
                     .accessibilityIdentifier("discardChanges")
+            }
+            .alert(strings.notReady, isPresented: $showsWhatIsMissing) {
+                Button("OK") {}
+            } message: {
+                Text(ImportStrings.for(model.language).summary(
+                    of: draft.issues.map { strings.text(for: $0, in: draft.definition) } + draft.otherProblems))
             }
             .alert(strings.cannotSave, isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }),
                    presenting: failure) { _ in
@@ -265,14 +298,14 @@ struct TestEditorView: View {
 
 /// A caption with a text field under it.
 ///
-/// The field keeps its own text and hands every change over, and takes the
-/// draft's value back only when that differs (the id following the name, a
-/// switch of language). Bound straight to the draft, which is recomputed at
-/// every keystroke, a field can lose letters typed quickly.
+/// The field keeps its own text and hands every change over. It takes the
+/// draft's value back only for a change that came from elsewhere (the id
+/// following the name, a switch of language, result texts written again).
+/// Bound straight to the draft, which is a step behind while someone types
+/// quickly, a field loses letters.
 private struct EditorField: View {
     let title: String
     let id: String
-    let prompt: String
     /// Several lines: Return starts a new one.
     let lines: Bool
     /// A box of several lines, for long texts.
@@ -280,12 +313,12 @@ private struct EditorField: View {
     let value: String
     let onEdit: (String) -> Void
     @State private var text: String
+    @FocusState private var isFocused: Bool
 
-    init(title: String, id: String, prompt: String = "", lines: Bool = false, box: Bool = false,
+    init(title: String, id: String, lines: Bool = false, box: Bool = false,
          value: String, onEdit: @escaping (String) -> Void) {
         self.title = title
         self.id = id
-        self.prompt = prompt
         self.lines = lines
         self.box = box
         self.value = value
@@ -305,20 +338,58 @@ private struct EditorField: View {
                 if box {
                     TextEditor(text: $text).frame(minHeight: 170)
                 } else if lines {
-                    TextField(prompt, text: $text, axis: .vertical).lineLimit(1...8)
+                    TextField("", text: $text, axis: .vertical).lineLimit(1...(text.isEmpty ? 1 : 8))
                 } else {
-                    TextField(prompt, text: $text)
+                    // One line of text that may wrap, so a long one is never
+                    // cut off at large text sizes. Return ends the editing.
+                    // No placeholder: its pale grey is hard to read. The caption says what goes here.
+                    // An empty field that may grow is drawn at its full height,
+                    // so it is allowed to grow only once it holds text.
+                    TextField("", text: $text, axis: .vertical)
+                        .lineLimit(1...(text.isEmpty ? 1 : 4))
+                        .submitLabel(.done)
+                        .focused($isFocused)
                 }
             }
             .accessibilityLabel(title)
             .accessibilityIdentifier(id)
         }
         .onChange(of: text) { _, new in
-            if new != value { onEdit(new) }
+            if !lines, !box, new.contains(where: \.isNewline) {
+                text = new.filter { !$0.isNewline }
+                isFocused = false
+            } else if new != value {
+                onEdit(new)
+            }
         }
-        .onChange(of: value) { _, new in
-            if new != text { text = new }
+        .onChange(of: value) { old, new in
+            // Take the draft's value only when the field was in step with it:
+            // then the change came from elsewhere. While letters typed quickly
+            // are still on their way, the draft is behind and must not win.
+            if old == text, new != text { text = new }
         }
+    }
+}
+
+/// The label of a button in a form row: its words in the colour of text, which
+/// is easier to read than the accent colour, and an icon in the accent colour.
+private struct ActionLabel: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        // Not a Label: in a form row its title stays on one line, and large
+        // text is then cut off. This text is free to wrap.
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            Text(title)
+                .foregroundStyle(Color.primary)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())
     }
 }
 
@@ -368,7 +439,7 @@ private struct IssueList: View {
             Label {
                 Text(strings.text(for: issue, in: draft.definition))
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.readableWarning)
             }
             .accessibilityIdentifier("editorIssue")
         }
@@ -377,7 +448,7 @@ private struct IssueList: View {
                 Label {
                     Text(problem)
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.readableWarning)
                 }
                 .accessibilityIdentifier("editorIssue")
             }
@@ -385,7 +456,7 @@ private struct IssueList: View {
                 Label {
                     Text(strings.ready)
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(TestColors.attribute)
                 }
                 .accessibilityIdentifier("editorReady")
             }
@@ -415,9 +486,9 @@ private struct CategoryEditor: View {
                 }
                 .autocorrectionDisabled()
             } header: {
-                Text("\(strings.words) · \(String(format: strings.wordCount, category.stimuli[language]?.count ?? 0))")
+                Text("\(strings.words) · \(String(format: strings.wordCount, category.stimuli[language]?.count ?? 0))").foregroundStyle(.readableSecondary)
             } footer: {
-                Text(strings.wordsFooter)
+                Text(strings.wordsFooter).foregroundStyle(.readableSecondary)
             }
             Section {
                 IssueList(draft: draft, strings: strings, category: index)
@@ -425,6 +496,7 @@ private struct CategoryEditor: View {
         }
         .navigationTitle(strings.role(ofCategory: index, in: draft.definition))
         .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
         .scrollDismissesKeyboard(.interactively)
     }
 }
@@ -461,6 +533,7 @@ private struct TextsEditor: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -495,14 +568,15 @@ private struct InstructionsEditor: View {
                         draft.setInstructions($0, block: index, language: language)
                     }
                 } header: {
-                    Text(String(format: strings.block, index + 1, definition.blocks[index].trials))
+                    Text(String(format: strings.block, index + 1, definition.blocks[index].trials)).foregroundStyle(.readableSecondary)
                 } footer: {
-                    if index == definition.blocks.count - 1 { Text(strings.instructionsFooter) }
+                    if index == definition.blocks.count - 1 { Text(strings.instructionsFooter).foregroundStyle(.readableSecondary) }
                 }
             }
         }
         .navigationTitle(strings.instructions)
         .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
         .scrollDismissesKeyboard(.interactively)
     }
 }
@@ -528,13 +602,17 @@ private struct ResultTextsEditor: View {
                     }
                 }
                 if draft.canWriteResultTexts(language: language) {
-                    Button(strings.writeFromNames) { draft.writeResultTexts(language: language) }
-                        .accessibilityIdentifier("writeResultTexts")
+                    Button {
+                        draft.writeResultTexts(language: language)
+                    } label: {
+                        ActionLabel(title: strings.writeFromNames, systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .accessibilityIdentifier("writeResultTexts")
                 }
             } header: {
-                Text(strings.resultTexts)
+                Text(strings.resultTexts).foregroundStyle(.readableSecondary)
             } footer: {
-                Text(strings.resultTextsFooter)
+                Text(strings.resultTextsFooter).foregroundStyle(.readableSecondary)
             }
             Section {
                 field(strings.notValidText, \.notValid, id: "textNotValid", lines: true)
@@ -545,6 +623,7 @@ private struct ResultTextsEditor: View {
         }
         .navigationTitle(strings.result)
         .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -562,6 +641,8 @@ private struct LanguagesEditor: View {
     let strings: EditorStrings
     let appLanguage: String
     @State private var code = ""
+    /// The code the last tap on Add could not use.
+    @State private var refused: String?
 
     var body: some View {
         let definition = draft.definition
@@ -596,26 +677,57 @@ private struct LanguagesEditor: View {
                 }
             }
             Section {
-                HStack {
-                    TextField(strings.languageCode, text: $code)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("languageCode")
-                    Button(strings.addLanguage) {
-                        if draft.addLanguage(typed) {
-                            language = typed
-                            code = ""
-                        }
+                EditorField(title: strings.languageCode, id: "languageCode", value: code) { code = $0 }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button {
+                    if draft.addLanguage(typed) {
+                        language = typed
+                        code = ""
+                        refused = nil
+                    } else {
+                        refused = typed
                     }
-                    .buttonStyle(.borderless)
-                    .disabled(!TestDraft.isLanguageCode(typed) || definition.texts[typed] != nil)
-                    .accessibilityIdentifier("addLanguage")
+                } label: {
+                    ActionLabel(title: strings.addLanguage, systemImage: "plus.circle")
+                }
+                .accessibilityIdentifier("addLanguage")
+                if let refused {
+                    Label {
+                        Text(definition.texts[refused] != nil
+                             ? String(format: strings.languageExists, TestEditorView.languageName(refused, in: appLanguage))
+                             : String(format: strings.invalidLanguage, refused))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.readableWarning)
+                    }
+                    .accessibilityIdentifier("languageRefused")
                 }
             } footer: {
-                Text(strings.languagesFooter)
+                Text(strings.languagesFooter).foregroundStyle(.readableSecondary)
             }
         }
         .navigationTitle(strings.languages)
         .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
+    }
+}
+
+extension ShapeStyle where Self == Color {
+    /// An orange dark enough to stand out on a light background (about 5:1);
+    /// the system's orange on a dark one.
+    static var readableWarning: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? .systemOrange : UIColor(red: 0.70, green: 0.33, blue: 0, alpha: 1)
+        })
+    }
+}
+
+private extension View {
+    /// The form ends at the bar instead of scrolling under it, where its text
+    /// would show through, pale and mixed with the title. One point of padding
+    /// is what keeps a scrolling view from reaching under the bar.
+    func editorBar() -> some View {
+        padding(.top, 1)
+            .toolbarBackground(.visible, for: .navigationBar)
     }
 }

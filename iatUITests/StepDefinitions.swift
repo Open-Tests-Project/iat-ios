@@ -187,7 +187,7 @@ extension Cucumber: @retroactive StepImplementation {
                 // The D-score is a number, which VoiceOver reads well ("minus zero point two…").
                 if issue.auditType == .sufficientElementDescription,
                    issue.element?.identifier == "dScore" { return true }
-                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element")")
+                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
                 return true // collect them all, then fail once with the list
             }
             XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
