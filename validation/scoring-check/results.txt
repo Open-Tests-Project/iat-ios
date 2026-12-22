@@ -1,0 +1,30 @@
+R 4.6.2 | IAT 0.3 | IATscores 0.2.8 | dplyr 1.2.1 
+88 real sessions, 300 simulated sessions, 43040 trials
+IATscores columns: subject p1112 
+rules of gender-career 1.1.0: pairs [[3, 6], [4, 7]], drop above 10000.0, fast below 300.0, max fast 0.1, standard deviation sample
+
+== real : 88 sessions
+core: valid 87 not valid 1 | ref1: excluded for speed 1 
+validity agrees with ref1 in 88 of 88 
+core (sample SD)     vs ref1 IAT::cleanIAT                 n= 87  max |diff| = 4.88e-11  r = 1.000000
+core (sample SD)     vs ref2 IATscores                     n= 87  max |diff| = 4.88e-11  r = 1.000000
+ref1 vs ref2                                               n= 87  max |diff| = 0.00e+00  r = 1.000000
+core (population SD, as before app 2.0) vs ref1            n= 87  max |diff| = 1.55e-02  r = 1.000000
+population/sample ratio: 1.0127 to 1.0130 (median 1.0127)
+
+== sim : 300 sessions
+core: valid 213 not valid 87 | ref1: excluded for speed 82 
+validity agrees with ref1 in 293 of 300 
+ session valid trials fast  ref1_fast
+  sim061     1    119   11 0.10690789
+  sim078     0    119   13 0.08814103
+  sim129     0    120   14 0.10000000
+  sim151     0    120   14 0.10000000
+  sim205     0    118   12 0.09520918
+  sim212     0    120   13 0.08750000
+  sim236     0    118   13 0.08847841
+core (sample SD)     vs ref1 IAT::cleanIAT                 n=213  max |diff| = 4.99e-11  r = 1.000000
+core (sample SD)     vs ref2 IATscores                     n=213  max |diff| = 4.99e-11  r = 1.000000
+ref1 vs ref2                                               n=213  max |diff| = 0.00e+00  r = 1.000000
+core (population SD, as before app 2.0) vs ref1            n=213  max |diff| = 1.26e-02  r = 0.999999
+population/sample ratio: 0.9450 to 1.0525 (median 1.0098)

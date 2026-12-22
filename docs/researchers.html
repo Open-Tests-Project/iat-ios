@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAT (Implicit Association Test) – For researchers</title>
+<meta name="description" content="What the IAT app for iPhone and iPad records, how it computes the score, what has been verified and what has not, and how to cite it.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="icon.png" alt="">
+    <a href="./">IAT</a>
+    <nav>
+      <a href="./">Support</a>
+      <a href="researchers.html" aria-current="page">Researchers</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="langs"><a href="#en">English</a> · <a href="#it">Italiano</a></p>
+
+  <section id="en" lang="en">
+    <h1>For researchers</h1>
+    <p class="meta">IAT – Implicit Association Test for iPhone and iPad, version 2.0 and later. Last updated 22 December 2026.</p>
+
+    <p>The app is free and open source under the <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/LICENSE">MIT licence</a>. You may use it in research and teaching, change it and pass it on, without asking and without paying. This page says what the app records, how it computes the score, what has been checked and what has not.</p>
+
+    <h2>In short</h2>
+    <ul>
+      <li><strong>The computation of the score has been verified</strong> against two independent implementations of the published algorithm.</li>
+      <li><strong>No validation study with participants has been done with this app.</strong> Its reliability on a touch screen, and its agreement with the keyboard version of the test, have not been measured.</li>
+      <li><strong>There are no norms and no cut-offs.</strong> The app is not a diagnostic tool, and a single score says little about one person.</li>
+    </ul>
+
+    <h2>The procedure</h2>
+    <p>The three tests in the app (Gender–Career, Gender–Science, Flowers–Insects) are standard seven-block IATs with 180 trials: blocks of 20, 20, 20, 40, 20, 20 and 40. Blocks 3, 4, 6 and 7 are scored. A wrong answer shows a red X and the participant must give the right one before the test goes on. The pause between an answer and the next word is 250 ms. Each session decides at random which categories start on the left, and so which pairing comes first; in research mode you can fix the pairing order to balance it across participants.</p>
+    <p>Words, instructions and result texts are adapted from the scripts that Project Implicit publishes under the Apache 2.0 licence. The app is not affiliated with Project Implicit. Where every text and word list comes from is written in <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/THIRD_PARTY_NOTICES.md">the notices file</a>.</p>
+
+    <h2>What is recorded</h2>
+    <p>Outside research mode the app saves nothing. In research mode each finished session is saved on the device, and you export the sessions as two CSV files (one row per trial, one row per session) and one JSON file. Nothing is sent anywhere by the app.</p>
+    <ul>
+      <li><strong>For each trial:</strong> block and position, the word and its category, the correct side, when the word appeared, the time to the first answer, the time to the correct answer, and the number of wrong answers.</li>
+      <li><strong>For each session:</strong> the participant code you typed, start time and duration, the language, which categories were on the left, which pairing came first, the score and whether the session was valid, the counts of scored, fast and wrong answers.</li>
+      <li><strong>For reproducing the score:</strong> the test's identifier and version, the scoring rules that were used, the app version, the device model, the iOS version, the screen's refresh rate and how time was measured.</li>
+    </ul>
+    <p>The columns are described in <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/IATCore/README.md">the documentation of the app's core</a>. Use participant codes, not names.</p>
+
+    <h2>How the score is computed</h2>
+    <p>The D-score follows the improved algorithm of Greenwald, Nosek and Banaji (2003), in the variant with the built-in error penalty: the time of a trial runs until the correct answer, so a mistake adds the time needed to correct it.</p>
+    <ol>
+      <li>Trials slower than 10,000 ms are dropped.</li>
+      <li>The session is not valid, and gets no score, when more than 10% of the remaining trials are faster than 300 ms.</li>
+      <li>For blocks 3 and 6, and again for blocks 4 and 7: the difference between the two mean times, divided by the standard deviation of all trials of both blocks together (divided by n − 1).</li>
+      <li>D is the mean of those two ratios. Its sign is set so that a positive D always means the same pairing was easier (for Gender–Career: Male with Career), whichever sides the session used.</li>
+    </ol>
+    <p>The words shown with the score (slight, moderate, strong) use the conventional limits of 0.15, 0.35 and 0.65. They are a convention for feedback, not norms. In research mode you can hide the score from the participant.</p>
+    <p><strong>Version 1 of the app</strong> divided the standard deviation by n instead of n − 1, which gives a D about 1% larger. Each saved session records which rule was used.</p>
+
+    <h2>What has been verified</h2>
+    <ul>
+      <li><strong>Scoring.</strong> The same trial data were scored by the app's core and by two R packages written by other researchers: <code>IAT</code> 0.3 (Martin, 2016), which follows the standard SAS macro, and <code>IATscores</code> 0.2.8 (Costantini, 2025). On 88 real sessions and 300 simulated ones, the app's core gave the same D as both in every valid session (largest difference 5 × 10⁻¹¹). The script and its output are <a href="https://github.com/Open-Tests-Project/iat-ios/tree/master/validation/scoring-check">in the repository</a>, so anyone can repeat the check.</li>
+      <li><strong>One known difference.</strong> The app counts the answers under 300 ms over all scored trials, as the paper's wording says. The <code>IAT</code> package averages the percentages of the four blocks. The two agreed on all 88 real sessions and on 293 of the 300 simulated ones; the 7 that differed had between 9% and 12% fast answers.</li>
+      <li><strong>Tests in the code.</strong> The scoring is also tested against values computed by a separate program, and the app's screens are tested automatically on every change.</li>
+    </ul>
+    <p>The check was done by the project itself, not by an independent party.</p>
+
+    <h2>Timing</h2>
+    <p>The start of a trial is the time at which the first frame showing the word reaches the screen. The answer is the time stamp the system gives to the touch. Both are read on one clock. Start times have the resolution of one screen frame: about 8 ms on a 120 Hz screen and 17 ms on a 60 Hz one. Each session records the screen's refresh rate.</p>
+    <p><strong>Not measured:</strong> the delay a device adds between the finger touching the glass and that time stamp. Measuring it needs external hardware. A D-score is a difference between mean times divided by their spread, so a constant delay mostly cancels out; raw response times from this app should not be compared with times from a keyboard as if they were the same measure.</p>
+
+    <h2>What has not been done</h2>
+    <ul>
+      <li>No study has compared scores from this app with scores from the keyboard version in the same people.</li>
+      <li>Reliability (internal consistency, test–retest) has not been estimated for this app. Estimate it in your own sample from the trial data, as you would with any IAT.</li>
+      <li>There are no norms, in any language or population.</li>
+      <li>The Italian texts are a translation by the project, not a validated adaptation.</li>
+    </ul>
+    <p>If you would like to run such a study, the project would be glad to help: write to the address below.</p>
+
+    <h2>Your own tests (versions after 2.0)</h2>
+    <p>From the version after 2.0, you can write your own IAT in the app or import it as a file: other categories, other words, another language, also with a single target category (Single-Target IAT, after Bar-Anan and Nosek, 2014). Each saved session then records the test's identifier, version and the fingerprint of its file. What you verify for a bundled test does not carry over to a test you write: the content and its interpretation are yours.</p>
+
+    <h2>Your responsibilities</h2>
+    <p>Ethics approval, informed consent and the protection of the data you export are yours, as in any study. The app helps by keeping everything on the device and by asking for a code instead of a name. See the <a href="privacy.html">privacy policy</a>.</p>
+
+    <h2>How to cite</h2>
+    <p>Cite the app with its version, and the paper of the method. In your method section, give the app version, the test's identifier and version, and the device: all three are in the exported files.</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.0) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
+    <p class="cite">Greenwald, A. G., Nosek, B. A., &amp; Banaji, M. R. (2003). Understanding and using the Implicit Association Test: I. An improved scoring algorithm. <em>Journal of Personality and Social Psychology, 85</em>(2), 197–216. https://doi.org/10.1037/0022-3514.85.2.197</p>
+    <p>The repository has a <code>CITATION.cff</code> file, which GitHub turns into a ready-made citation ("Cite this repository").</p>
+
+    <h2>Contact</h2>
+    <p>For questions, mistakes on this page, or a study you are planning, <a href="https://github.com/Open-Tests-Project/iat-ios/issues">open an issue on GitHub</a> or write to <a href="mailto:zsimolabs@gmail.com">zsimolabs@gmail.com</a>.</p>
+  </section>
+
+  <section id="it" lang="it" class="lang">
+    <h1>Per chi fa ricerca</h1>
+    <p class="meta">IAT – Implicit Association Test per iPhone e iPad, dalla versione 2.0. Ultimo aggiornamento: 22 dicembre 2026.</p>
+
+    <p>L'app è gratuita e open source, con <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/LICENSE">licenza MIT</a>. Si può usare nella ricerca e nella didattica, modificare e ridistribuire, senza chiedere il permesso e senza pagare. Questa pagina spiega che cosa registra l'app, come calcola il punteggio, che cosa è stato verificato e che cosa no.</p>
+
+    <h2>In breve</h2>
+    <ul>
+      <li><strong>Il calcolo del punteggio è stato verificato</strong> con due implementazioni indipendenti dell'algoritmo pubblicato.</li>
+      <li><strong>Con questa app non è stato fatto alcuno studio di validazione con partecipanti.</strong> La sua attendibilità su schermo tattile e la concordanza con la versione a tastiera del test non sono state misurate.</li>
+      <li><strong>Non ci sono norme né valori soglia.</strong> L'app non è uno strumento diagnostico, e un singolo punteggio dice poco su una persona.</li>
+    </ul>
+
+    <h2>La procedura</h2>
+    <p>I tre test dell'app (Genere–Lavoro, Genere–Scienze, Fiori–Insetti) sono IAT standard a sette blocchi, con 180 prove: blocchi di 20, 20, 20, 40, 20, 20 e 40. Il punteggio usa i blocchi 3, 4, 6 e 7. Dopo una risposta sbagliata compare una X rossa e il partecipante deve dare quella giusta prima di proseguire. La pausa tra una risposta e la parola successiva è di 250 ms. Ogni sessione decide a caso quali categorie partono a sinistra, e quindi quale abbinamento viene per primo; in modalità ricerca l'ordine degli abbinamenti si può fissare, per bilanciarlo tra i partecipanti.</p>
+    <p>Parole, istruzioni e testi del risultato sono adattati dagli script che Project Implicit pubblica con licenza Apache 2.0. L'app non è affiliata a Project Implicit. La provenienza di ogni testo e di ogni lista di parole è scritta nel <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/THIRD_PARTY_NOTICES.md">file delle attribuzioni</a>.</p>
+
+    <h2>Che cosa viene registrato</h2>
+    <p>Fuori dalla modalità ricerca l'app non salva nulla. In modalità ricerca ogni sessione completata viene salvata sul dispositivo, e le sessioni si esportano in due file CSV (una riga per prova, una riga per sessione) e un file JSON. L'app non invia nulla.</p>
+    <ul>
+      <li><strong>Per ogni prova:</strong> blocco e posizione, la parola e la sua categoria, il lato corretto, il momento in cui la parola è comparsa, il tempo fino alla prima risposta, il tempo fino alla risposta corretta e il numero di risposte sbagliate.</li>
+      <li><strong>Per ogni sessione:</strong> il codice del partecipante inserito, ora di inizio e durata, la lingua, quali categorie erano a sinistra, quale abbinamento è venuto per primo, il punteggio e la validità della sessione, il numero di risposte conteggiate, veloci e sbagliate.</li>
+      <li><strong>Per ricalcolare il punteggio:</strong> l'identificativo e la versione del test, le regole di calcolo usate, la versione dell'app, il modello del dispositivo, la versione di iOS, la frequenza di aggiornamento dello schermo e il modo in cui è stato misurato il tempo.</li>
+    </ul>
+    <p>Le colonne sono descritte nella <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/IATCore/README.md">documentazione del nucleo dell'app</a> (in inglese). Usa codici, non nomi, per i partecipanti.</p>
+
+    <h2>Come viene calcolato il punteggio</h2>
+    <p>Il D-score segue l'algoritmo migliorato di Greenwald, Nosek e Banaji (2003), nella variante con la penalità d'errore incorporata: il tempo di una prova arriva fino alla risposta corretta, quindi un errore aggiunge il tempo necessario a correggerlo.</p>
+    <ol>
+      <li>Le prove più lente di 10.000 ms vengono scartate.</li>
+      <li>La sessione non è valida, e non riceve un punteggio, se più del 10% delle prove rimaste è più veloce di 300 ms.</li>
+      <li>Per i blocchi 3 e 6, e poi per i blocchi 4 e 7: la differenza tra i due tempi medi, divisa per la deviazione standard di tutte le prove dei due blocchi insieme (con divisore n − 1).</li>
+      <li>D è la media dei due rapporti. Il segno è fissato in modo che un D positivo indichi sempre lo stesso abbinamento come più facile (per Genere–Lavoro: Maschi con Lavoro), qualunque fosse la disposizione dei lati nella sessione.</li>
+    </ol>
+    <p>Le parole mostrate con il punteggio (leggera, moderata, forte) usano i limiti convenzionali di 0,15, 0,35 e 0,65. Sono una convenzione per il riscontro al partecipante, non norme. In modalità ricerca il punteggio si può nascondere al partecipante.</p>
+    <p><strong>La versione 1 dell'app</strong> divideva la deviazione standard per n anziché per n − 1, il che dà un D più grande di circa l'1%. Ogni sessione salvata registra la regola usata.</p>
+
+    <h2>Che cosa è stato verificato</h2>
+    <ul>
+      <li><strong>Il calcolo.</strong> Gli stessi dati sono stati elaborati dal nucleo dell'app e da due pacchetti R scritti da altri ricercatori: <code>IAT</code> 0.3 (Martin, 2016), che segue la macro SAS di riferimento, e <code>IATscores</code> 0.2.8 (Costantini, 2025). Su 88 sessioni reali e 300 simulate, il nucleo dell'app ha dato lo stesso D di entrambi in tutte le sessioni valide (differenza massima 5 × 10⁻¹¹). Lo script e il suo risultato sono <a href="https://github.com/Open-Tests-Project/iat-ios/tree/master/validation/scoring-check">nel repository</a>, così chiunque può ripetere la verifica.</li>
+      <li><strong>Una differenza nota.</strong> L'app conta le risposte sotto i 300 ms su tutte le prove conteggiate, come dice il testo dell'articolo. Il pacchetto <code>IAT</code> fa la media delle percentuali dei quattro blocchi. I due criteri hanno dato lo stesso esito in tutte le 88 sessioni reali e in 293 delle 300 simulate; le 7 diverse avevano tra il 9% e il 12% di risposte veloci.</li>
+      <li><strong>Test nel codice.</strong> Il calcolo è controllato anche con valori ottenuti da un programma separato, e le schermate dell'app sono provate automaticamente a ogni modifica.</li>
+    </ul>
+    <p>La verifica è stata fatta dal progetto stesso, non da una parte indipendente.</p>
+
+    <h2>I tempi</h2>
+    <p>L'inizio di una prova è il momento in cui il primo fotogramma con la parola arriva sullo schermo. La risposta è il tempo che il sistema assegna al tocco. Entrambi sono letti sullo stesso orologio. I tempi di inizio hanno la risoluzione di un fotogramma dello schermo: circa 8 ms su uno schermo a 120 Hz e 17 ms su uno a 60 Hz. Ogni sessione registra la frequenza di aggiornamento dello schermo.</p>
+    <p><strong>Non misurato:</strong> il ritardo che un dispositivo aggiunge tra il dito che tocca il vetro e quel tempo. Per misurarlo serve uno strumento esterno. Il D-score è una differenza tra tempi medi divisa per la loro dispersione, quindi un ritardo costante in gran parte si annulla; i tempi di risposta grezzi di questa app non vanno confrontati con quelli di una tastiera come se fossero la stessa misura.</p>
+
+    <h2>Che cosa non è stato fatto</h2>
+    <ul>
+      <li>Nessuno studio ha confrontato, nelle stesse persone, i punteggi di questa app con quelli della versione a tastiera.</li>
+      <li>L'attendibilità (coerenza interna, test–retest) non è stata stimata per questa app. Va stimata nel proprio campione dai dati delle prove, come per ogni IAT.</li>
+      <li>Non ci sono norme, per nessuna lingua o popolazione.</li>
+      <li>I testi italiani sono una traduzione del progetto, non un adattamento validato.</li>
+    </ul>
+    <p>Se vuoi condurre uno studio di questo tipo, il progetto ti aiuta volentieri: scrivi all'indirizzo qui sotto.</p>
+
+    <h2>I tuoi test (versioni successive alla 2.0)</h2>
+    <p>Dalla versione successiva alla 2.0 si può scrivere un proprio IAT nell'app o importarlo da un file: altre categorie, altre parole, un'altra lingua, anche con una sola categoria bersaglio (Single-Target IAT, secondo Bar-Anan e Nosek, 2014). Ogni sessione salvata registra allora l'identificativo e la versione del test e l'impronta del suo file. Ciò che è stato verificato per un test incluso non vale per un test scritto da te: il contenuto e la sua interpretazione sono tuoi.</p>
+
+    <h2>Le tue responsabilità</h2>
+    <p>L'approvazione etica, il consenso informato e la protezione dei dati esportati spettano a te, come in ogni studio. L'app aiuta tenendo tutto sul dispositivo e chiedendo un codice anziché un nome. Leggi l'<a href="privacy.html#it">informativa sulla privacy</a>.</p>
+
+    <h2>Come citare</h2>
+    <p>Cita l'app con la sua versione, e l'articolo del metodo. Nella sezione del metodo indica la versione dell'app, l'identificativo e la versione del test e il dispositivo: tutti e tre sono nei file esportati.</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.0) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
+    <p class="cite">Greenwald, A. G., Nosek, B. A., &amp; Banaji, M. R. (2003). Understanding and using the Implicit Association Test: I. An improved scoring algorithm. <em>Journal of Personality and Social Psychology, 85</em>(2), 197–216. https://doi.org/10.1037/0022-3514.85.2.197</p>
+    <p>Nel repository c'è un file <code>CITATION.cff</code>, che GitHub trasforma in una citazione pronta ("Cite this repository").</p>
+
+    <h2>Contatti</h2>
+    <p>Per domande, errori in questa pagina o uno studio in preparazione, <a href="https://github.com/Open-Tests-Project/iat-ios/issues">apri una segnalazione su GitHub</a> o scrivi a <a href="mailto:zsimolabs@gmail.com">zsimolabs@gmail.com</a>.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">© 2013–2026 Simone Sacchi · <a href="./">Support</a> · <a href="researchers.html">Researchers</a> · <a href="privacy.html">Privacy</a></div>
+</footer>
+</body>
+</html>

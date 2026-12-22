@@ -14,6 +14,7 @@ and web clients.
 
 - **App Store:** "Implicit Association Test". Version 1.1 was submitted for review in December 2026.
 - **Support page:** <https://open-tests-project.github.io/iat-ios/>
+- **For researchers:** <https://open-tests-project.github.io/iat-ios/researchers.html>: what is recorded, how the score is computed, what has been verified and what has not, and how to cite the app.
 - **Privacy policy:** <https://open-tests-project.github.io/iat-ios/privacy.html>. The app sends no data anywhere and makes no network requests.
 
 > The result is meant for education and self-reflection. It is not a diagnosis,
@@ -189,8 +190,25 @@ Monday, and any mode on demand from the Actions tab.
 | `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
 | `iatTests/` | Unit tests of the app (the scoring is tested in `IATCore`) |
 | `iatUITests/` | Gherkin features and step definitions |
-| `docs/` | GitHub Pages: support and privacy pages |
+| `docs/` | GitHub Pages: support, researchers and privacy pages |
+| `validation/` | The check of the scoring against two R packages, with its script and output ([README](validation/scoring-check/README.md)) |
 | `appstore/` | App Store text and screenshots |
+
+## Using it in research and citing it
+
+The app may be used in research and teaching without asking. The
+[page for researchers](https://open-tests-project.github.io/iat-ios/researchers.html)
+says plainly what has been checked: the computation of the score agrees with
+two independent implementations ([`validation/scoring-check`](validation/scoring-check/README.md)),
+and **no validation study with participants and no norms exist**.
+
+To cite it, use "Cite this repository" on GitHub (from
+[`CITATION.cff`](CITATION.cff)), with the version you ran, and cite the paper
+of the method (Greenwald, Nosek & Banaji, 2003):
+
+> Sacchi, S., & Open-Tests-Project contributors. (2026). *Implicit Association
+> Test (IAT) for iOS* (Version 2.0) [Computer software].
+> https://github.com/Open-Tests-Project/iat-ios
 
 ## Contributing
 
