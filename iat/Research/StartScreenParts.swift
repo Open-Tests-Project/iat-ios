@@ -17,7 +17,7 @@ struct TestPicker: View {
         Menu {
             Picker(strings.chooseTest, selection: $model.selectedTestID) {
                 ForEach(model.tests, id: \.id) { test in
-                    Text(test.name[model.language] ?? test.id).tag(test.id)
+                    Text(test.displayName(in: model.language)).tag(test.id)
                 }
             }
         } label: {

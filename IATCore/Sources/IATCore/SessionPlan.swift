@@ -4,7 +4,11 @@ public enum Side: String, Codable, Sendable { case left, right }
 
 /// Which target and which attribute start on the left in a session.
 public struct SideAssignment: Codable, Sendable, Equatable {
-    /// Category ids for the slots T1 and T2.
+    /// The id that stands for the empty target slot of a single-target test.
+    public static let emptySlot = ""
+
+    /// Category ids for the slots T1 and T2. In a single-target test one of
+    /// them is `emptySlot`.
     public var targets: [String]
     /// Category ids for the slots A1 and A2.
     public var attributes: [String]
@@ -53,6 +57,10 @@ public struct SessionPlan: Codable, Sendable, Equatable {
         public var right: [Label]
         public var trials: [Trial]
         public var isScored: Bool
+
+        /// Whether the block shows targets and attributes together. In such
+        /// blocks the two kinds are told apart by colour.
+        public var combinesRoles: Bool { Set((left + right).map(\.role)).count > 1 }
     }
 
     public struct Label: Codable, Sendable, Equatable {
@@ -78,7 +86,8 @@ extension SessionPlan {
     /// category's stimuli are shuffled and, when the share is larger than the
     /// list, repeated from the start of that same shuffled list; the block is
     /// then shuffled as a whole. This reproduces the stimulus selection of the
-    /// original IAT app (1.x).
+    /// original IAT app (1.x). A single-target block with `proportions` is
+    /// built from mini-blocks instead, each shuffled on its own.
     ///
     /// `pairingOrder` fixes which pairing comes first. It is ignored when
     /// `sides` are given. Left and right stay random where the definition
@@ -94,41 +103,73 @@ extension SessionPlan {
         let texts = definition.texts[language]!
 
         var targets = definition.targets.map(\.id)
+        if targets.count == 1 { targets.append(SideAssignment.emptySlot) }
         var attributes = definition.attributes.map(\.id)
-        if definition.counterbalancing == .randomSides {
+        switch definition.counterbalancing {
+        case .randomSides:
             targets.shuffle(using: &rng)
             attributes.shuffle(using: &rng)
+        case .randomPairingOrder:
+            targets.shuffle(using: &rng)
+        case .fixed:
+            break
         }
         var sides = fixedSides ?? SideAssignment(targets: targets, attributes: attributes)
         if fixedSides == nil, pairingOrder != .random,
            Self.pairsReferenceFirst(definition: definition, sides: sides) != (pairingOrder == .referenceFirst) {
-            sides.attributes.reverse()
+            // Either swap reverses the pairing; this one keeps what the definition holds still.
+            if definition.counterbalancing == .randomPairingOrder {
+                sides.targets.reverse()
+            } else {
+                sides.attributes.reverse()
+            }
         }
         let scoredBlocks = Set(definition.scoring.pairs.flatMap { $0 })
 
-        func label(_ slot: TestDefinition.Slot) -> Label {
-            let category = definition.category(sides.categoryID(for: slot))!
+        func label(_ slot: TestDefinition.Slot) -> Label? {
+            guard let category = definition.category(sides.categoryID(for: slot)) else { return nil }   // the empty slot
             return Label(categoryID: category.id, text: category.label[language]!, role: category.role)
         }
 
         var blocks: [Block] = []
         for (index, block) in definition.blocks.enumerated() {
-            let slots = block.left.map { ($0, Side.left) } + block.right.map { ($0, Side.right) }
-            let share = block.trials / slots.count
+            let slots = (block.left.map { ($0, Side.left) } + block.right.map { ($0, Side.right) })
+                .compactMap { slot, side in definition.category(sides.categoryID(for: slot)).map { ($0, side) } }
             var trials: [Trial] = []
-            for (slot, side) in slots {
-                let category = definition.category(sides.categoryID(for: slot))!
-                let words = category.stimuli[language]!.shuffled(using: &rng)
-                for i in 0..<share {
-                    trials.append(Trial(stimulus: words[i % words.count], categoryID: category.id,
-                                        role: category.role, correctSide: side))
+            if let proportions = block.proportions, let targetSide = slots.first(where: { $0.0.role == .target })?.1 {
+                // Mini-blocks with fixed numbers of each kind, each shuffled on its own.
+                // A category's shuffled stimuli run on from one mini-block to the next.
+                let words = slots.map { $0.0.stimuli[language]!.shuffled(using: &rng) }
+                var used = Array(repeating: 0, count: slots.count)
+                for _ in 0..<(block.trials / proportions.total) {
+                    var mini: [Trial] = []
+                    for (position, (category, side)) in slots.enumerated() {
+                        let count = category.role == .target ? proportions.target
+                            : side == targetSide ? proportions.pairedAttribute : proportions.otherAttribute
+                        for _ in 0..<count {
+                            mini.append(Trial(stimulus: words[position][used[position] % words[position].count],
+                                              categoryID: category.id, role: category.role, correctSide: side))
+                            used[position] += 1
+                        }
+                    }
+                    mini.shuffle(using: &rng)
+                    trials += mini
                 }
+            } else {
+                let share = block.trials / slots.count
+                for (category, side) in slots {
+                    let words = category.stimuli[language]!.shuffled(using: &rng)
+                    for i in 0..<share {
+                        trials.append(Trial(stimulus: words[i % words.count], categoryID: category.id,
+                                            role: category.role, correctSide: side))
+                    }
+                }
+                trials.shuffle(using: &rng)
             }
-            trials.shuffle(using: &rng)
             blocks.append(Block(number: index + 1,
                                 instructions: texts.instructions[index],
-                                left: block.left.map(label),
-                                right: block.right.map(label),
+                                left: block.left.compactMap(label),
+                                right: block.right.compactMap(label),
                                 trials: trials,
                                 isScored: scoredBlocks.contains(index + 1)))
         }

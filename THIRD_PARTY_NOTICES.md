@@ -17,6 +17,7 @@ that it can be reused and relicensed with confidence.
 | Flowers–Insects test definition | `IATCore/Sources/IATCore/Definitions/flowers-insects.json` | Good and bad words, instructions and feedback wording from Project Implicit's Minno task scripts (`IAT/iat9.js`). The flower and insect names were chosen for this project; the flowers–insects contrast is the first IAT in Greenwald, McGhee & Schwartz (1998). Italian translation written for this project | Apache-2.0, as stated in the file |
 | D-score conformance vectors | `IATCore/Tests/IATCoreTests/Resources/dscore-vectors.json` | Generated for this project by an independent Python implementation | MIT |
 | Research-mode screens and their text | `iat/Research/` | Written for this project | MIT |
+| Example custom tests and study file | `examples/` | Good and bad words, instructions and feedback wording from Project Implicit's Minno task scripts, as in the Flowers–Insects definition. The single-target example takes its procedure and feedback wording from the same project's `stiat/stiat6.js`; its instructions were written for this project. The coffee and tea names were chosen for this project. | Apache-2.0 |
 | Info page text | `iat/App/AppStrings.swift` | Written for this project, with literature citations | MIT |
 | Support and privacy pages | `docs/` | Written for this project | MIT |
 | App Store screenshots and store text | `appstore/` | Generated or written for this project | MIT |

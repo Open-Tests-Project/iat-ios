@@ -157,6 +157,12 @@ final class ScoreScaleTests: XCTestCase {
         let flowers = ScoreScale(d: 0, definition: try TestDefinition.bundled("flowers-insects"), language: "en")
         XCTAssertEqual(flowers.positiveEnd, "Flowers + Good")
         XCTAssertEqual(flowers.negativeEnd, "Insects + Good")
+
+        // A single target has no second target: the other end is its other attribute.
+        let single = ScoreScale(d: 0, definition: try TestImport.read(exampleFile("coffee-single-target.json")).definition,
+                                language: "en")
+        XCTAssertEqual(single.positiveEnd, "Coffee + Good")
+        XCTAssertEqual(single.negativeEnd, "Coffee + Bad")
     }
 
     func testPlaceholdersAreFilled() {
@@ -166,5 +172,192 @@ final class ScoreScaleTests: XCTestCase {
             let filled = AppStrings.fill(strings.scaleDescription, ["score": "0.412", "from": "A", "to": "B"])
             XCTAssertFalse(filled.contains("{"), filled)
         }
+    }
+}
+
+// MARK: - Imported tests
+
+/// The example files at the top of the repository.
+private func exampleFile(_ name: String) throws -> Data {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    return try Data(contentsOf: root.appending(path: "examples/\(name)"))
+}
+
+@MainActor
+final class ImportedTestsTests: XCTestCase {
+    private var directory: URL!
+    private var defaults: UserDefaults!
+    private var suite: String!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory.appending(path: "iat-app-tests-\(UUID().uuidString)")
+        suite = "iat-app-tests-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: directory)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    private func makeLibrary() -> TestLibrary { TestLibrary(directory: directory.appending(path: "Tests")) }
+    private func makeModel(_ library: TestLibrary) -> AppModel {
+        AppModel(imported: library.definitions, preferredLanguages: ["it-IT"], defaults: defaults)
+    }
+
+    func testAnImportedTestIsListedAfterTheBuiltInOnesAndSelected() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        let outcome = ImportOutcome.importing(.success(try exampleFile("coffee-tea.json")),
+                                              library: library, model: model, strings: .english)
+
+        guard case let .imported(test) = outcome else { return XCTFail("not imported: \(outcome)") }
+        XCTAssertEqual(test.id, "example-coffee-tea")
+        XCTAssertEqual(model.tests.map(\.id),
+                       ["gender-career", "flowers-insects", "gender-science", "example-coffee-tea"])
+        XCTAssertEqual(model.selectedTestID, "example-coffee-tea")
+        // The test has no Italian, so the app speaks the test's language.
+        XCTAssertEqual(model.language, "en")
+        XCTAssertEqual(model.texts.title, "Coffee - Tea IAT")
+    }
+
+    func testImportedTestsAndTheSelectionSurviveARestart() throws {
+        let first = makeLibrary()
+        _ = ImportOutcome.importing(.success(try exampleFile("coffee-tea.json")),
+                                    library: first, model: makeModel(first), strings: .english)
+
+        let library = makeLibrary()
+        let model = makeModel(library)
+        XCTAssertEqual(library.imported.map(\.id), ["example-coffee-tea"])
+        XCTAssertEqual(model.selectedTestID, "example-coffee-tea")
+    }
+
+    func testRemovingTheSelectedTestGoesBackToTheDefault() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        _ = ImportOutcome.importing(.success(try exampleFile("coffee-tea.json")),
+                                    library: library, model: model, strings: .english)
+
+        library.remove(id: "example-coffee-tea")
+        model.setImported(library.definitions)
+
+        XCTAssertEqual(model.selectedTestID, AppModel.defaultTestID)
+        XCTAssertEqual(model.language, "it")
+        XCTAssertEqual(defaults.string(forKey: AppModel.selectedTestKey), AppModel.defaultTestID)
+        XCTAssertFalse(model.tests.contains { $0.id == "example-coffee-tea" })
+    }
+
+    func testImportingAgainReplacesTheTestInUse() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        _ = ImportOutcome.importing(.success(try exampleFile("coffee-tea.json")),
+                                    library: library, model: model, strings: .english)
+        var json = try JSONSerialization.jsonObject(with: exampleFile("coffee-tea.json")) as! [String: Any]
+        json["version"] = "2.0.0"
+        _ = ImportOutcome.importing(.success(try JSONSerialization.data(withJSONObject: json)),
+                                    library: library, model: model, strings: .english)
+
+        XCTAssertEqual(library.imported.count, 1)
+        XCTAssertEqual(model.definition.version, "2.0.0")
+        XCTAssertEqual(model.tests.count, 4)
+    }
+
+    func testAStudyFileOffersItsSettingsAndApplyingThemTurnsResearchModeOn() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        research.showsScoreToParticipant = true
+        let outcome = ImportOutcome.importing(.success(try exampleFile("coffee-tea-study.json")),
+                                              library: library, model: model, strings: .english)
+
+        guard case let .study(test, study) = outcome else { return XCTFail("not a study: \(outcome)") }
+        XCTAssertFalse(research.isEnabled, "nothing changes before the researcher agrees")
+        XCTAssertEqual(ImportStrings.english.summary(of: study, for: test.definition, language: "en"),
+                       "Coffee and tea, pilot\nResearch mode: Yes\nShow the score to the participant: No\nFirst pairing: Coffee + Good first")
+
+        research.apply(study)
+        XCTAssertTrue(research.isEnabled)
+        XCTAssertFalse(research.showsScoreToParticipant)
+        XCTAssertEqual(research.chosenPairingOrder, .referenceFirst)
+    }
+
+    func testAStudyLeavesAloneTheSettingsItDoesNotMention() {
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        research.showsScoreToParticipant = true
+        research.chosenPairingOrder = .referenceLast
+        research.apply(StudySettings())
+        XCTAssertTrue(research.isEnabled)
+        XCTAssertTrue(research.showsScoreToParticipant)
+        XCTAssertEqual(research.chosenPairingOrder, .referenceLast)
+    }
+
+    func testASingleTargetTestCanBeImportedAndItsFirstPairingChosen() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        let outcome = ImportOutcome.importing(.success(try exampleFile("coffee-single-target.json")),
+                                              library: library, model: model, strings: .english)
+        guard case let .imported(test) = outcome else { return XCTFail("not imported: \(outcome)") }
+        XCTAssertTrue(test.definition.isSingleTarget)
+
+        let strings = ResearchStrings.english
+        XCTAssertEqual(strings.label(for: .referenceFirst, in: test.definition, language: "en"), "Coffee + Good first")
+        XCTAssertEqual(strings.label(for: .referenceLast, in: test.definition, language: "en"), "Coffee + Bad first")
+    }
+
+    func testARejectedFileChangesNothingAndSaysWhy() throws {
+        let library = makeLibrary()
+        let model = makeModel(library)
+        var json = try JSONSerialization.jsonObject(with: exampleFile("coffee-tea.json")) as! [String: Any]
+        json["id"] = "gender-career"
+        let outcome = ImportOutcome.importing(.success(try JSONSerialization.data(withJSONObject: json)),
+                                              library: library, model: model, strings: .english)
+
+        guard case let .rejected(reasons) = outcome else { return XCTFail("not rejected: \(outcome)") }
+        XCTAssertEqual(reasons, ["the id “gender-career” belongs to a test that comes with the app; choose another id"])
+        XCTAssertTrue(library.imported.isEmpty)
+        XCTAssertEqual(model.tests.count, 3)
+        XCTAssertEqual(model.selectedTestID, AppModel.defaultTestID)
+    }
+
+    func testAFileThatCannotBeReadIsRejectedInTheAppLanguage() {
+        let library = makeLibrary()
+        let outcome = ImportOutcome.importing(.failure(CocoaError(.fileReadNoPermission)),
+                                              library: library, model: makeModel(library), strings: .italian)
+        guard case let .rejected(reasons) = outcome else { return XCTFail("not rejected") }
+        XCTAssertEqual(reasons, ["Non è stato possibile leggere il file."])
+    }
+
+    func testLongListsOfProblemsAreShortened() {
+        let reasons = (1...8).map { "problem \($0)" }
+        XCTAssertEqual(ImportStrings.english.summary(of: reasons),
+                       "• problem 1\n• problem 2\n• problem 3\n• problem 4\n• problem 5\n…and 3 more.")
+        XCTAssertEqual(ImportStrings.english.summary(of: ["one"]), "• one")
+    }
+
+    func testEverySessionCarriesTheFingerprintOfItsTestFile() throws {
+        let library = makeLibrary()
+        let data = try exampleFile("coffee-tea.json")
+        try library.add(data)
+        XCTAssertEqual(library.fileSHA256(forTestID: "example-coffee-tea"), TestImport.sha256(data))
+        XCTAssertEqual(library.fileSHA256(forTestID: "gender-career"),
+                       TestImport.sha256(try TestDefinition.bundledData("gender-career")))
+        XCTAssertNil(library.fileSHA256(forTestID: "no-such-test"))
+
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        research.testFileSHA256 = { library.fileSHA256(forTestID: $0) }
+        research.isEnabled = true
+        let definition = library.definitions[0]
+        var session = Session(definition: definition, plan: SessionPlan(definition: definition))
+        var clock = 1.0
+        while !session.isFinished {
+            if case .instructions = session.phase { session.startBlock(); continue }
+            guard let trial = session.currentTrial else { break }
+            session.stimulusShown(at: clock)
+            clock += 0.5 + Double(session.records.count % 7) * 0.02
+            session.respond(trial.correctSide, at: clock)
+        }
+        XCTAssertTrue(research.save(session, participant: "P1", startedAt: Date(), finishedAt: Date()))
+        XCTAssertEqual(research.sessions.first?.test.fileSHA256, TestImport.sha256(data))
+        XCTAssertEqual(research.sessions.first?.test.id, "example-coffee-tea")
     }
 }

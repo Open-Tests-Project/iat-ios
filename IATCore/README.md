@@ -58,13 +58,140 @@ redistribution, and record them in `THIRD_PARTY_NOTICES.md`.
 |---|---|
 | `id`, `version`, `name`, `license`, `sources` | Identity, licence of the content and where it comes from |
 | `defaultLanguage` | Used when none of the participant's languages is available |
-| `categories` | Exactly two with `role: "target"` and two with `role: "attribute"`, each with a `label` and `stimuli` per language. A stimulus may appear in only one category |
+| `categories` | Two with `role: "target"` (or one, for a [single-target test](#single-target-tests)) and two with `role: "attribute"`, each with a `label` and `stimuli` per language. A stimulus may appear in only one category |
 | `reference` | The pairing a **positive D** refers to: `target` sharing a side with `attribute` (for Gender–Career, Male with Career) |
-| `counterbalancing` | `randomSides`: each session shuffles, independently, which target (`T1`) and which attribute (`A1`) start on the left. `fixed`: always the definition's order |
+| `counterbalancing` | `randomSides`: each session shuffles, independently, which target (`T1`) and which attribute (`A1`) start on the left. `randomPairingOrder`: the attributes keep the definition's sides and only the targets are shuffled, which draws the pairing that comes first. `fixed`: always the definition's order |
 | `interTrialIntervalMs` | Pause between a correct response and the next stimulus |
 | `blocks` | In order. `left`/`right` list slots (`T1`, `T2`, `A1`, `A2`); `trials` must divide evenly over the categories shown |
-| `scoring` | `greenwald2003` with `pairs` of 1-based block numbers (first pairing, reversed pairing), the drop and fast limits, the allowed proportion of fast responses, `population` or `sample` standard deviation, and the band `thresholds` |
+| `scoring` | `greenwald2003` with `pairs` of 1-based block numbers (first pairing, reversed pairing), the drop and fast limits, the allowed proportion of fast responses, `population` or `sample` standard deviation, and the band `thresholds`. Optional: `dropBelowMs` leaves the fastest trials out of the score, and `pooling: "pooled"` computes one ratio over all first blocks against all second blocks instead of the mean of one ratio per pair |
 | `texts` | Per language: interface texts, an optional `about` sentence for lists of tests, one `instructions` text per block, and `2 × thresholds + 1` `interpretation` texts from strongest in the reference direction to strongest in the opposite direction |
+
+### Single-target tests
+
+A definition with **one** target is a Single-Target IAT (also called
+Single-Category IAT): the target is sorted together with one attribute, then
+with the other. It measures the associations of one category on its own, for
+topics that have no natural opposite.
+
+The second target slot is empty. Blocks are written as for a standard IAT,
+with `T1` on one side and `T2` on the other; the side that gets the empty slot
+shows its attribute alone. The session decides which of the two slots is the
+empty one, and with it the side the target starts on.
+
+```json
+"counterbalancing": "randomPairingOrder",
+"blocks": [
+  { "left": ["A1"],       "right": ["A2"],       "trials": 20 },
+  { "left": ["T1", "A1"], "right": ["T2", "A2"], "trials": 48,
+    "proportions": { "target": 7, "pairedAttribute": 7, "otherAttribute": 10 } },
+  { "left": ["T1", "A1"], "right": ["T2", "A2"], "trials": 48, "proportions": { "…": 0 } },
+  { "left": ["T2", "A1"], "right": ["T1", "A2"], "trials": 48, "proportions": { "…": 0 } },
+  { "left": ["T2", "A1"], "right": ["T1", "A2"], "trials": 48, "proportions": { "…": 0 } }
+],
+"scoring": { "method": "greenwald2003", "pairs": [[2, 4], [3, 5]], "pooling": "pooled",
+             "dropAboveMs": 10000, "dropBelowMs": 400, "fastBelowMs": 150,
+             "maxFastProportion": 0.1, "standardDeviation": "sample",
+             "thresholds": [0.15, 0.35, 0.65] }
+```
+
+`proportions` builds the block from mini-blocks (here 24 trials: 7 of the
+target, 7 of the attribute on its side, 10 of the attribute alone on the other
+side), each shuffled on its own. The extra trials of the lone attribute keep
+the two responses at 58% and 42%; with equal shares they would be 67% and 33%.
+A block that shows the target must name both `T1` and `T2`, on different
+sides, and every side needs an attribute.
+
+`examples/coffee-single-target.json` is this procedure. It follows the
+Single-Target IAT of Project Implicit's Minno scripts (`stiat6.js`), the
+procedure of Bar-Anan & Nosek (2014): no response deadline, errors are
+corrected, an attribute-only practice block and two blocks of 48 trials for
+each pairing.
+
+The score is D as that paper defines it: the difference between the mean
+latencies of the two pairings, divided by "the standard deviation of the
+participant's response latencies across both critical performance
+conditions". With the example's rules that means trials between 400 and
+10,000 ms, error trials with the time to the corrected response, one ratio
+over all trials of each pairing, and the standard deviation with n − 1.
+
+Where this differs from the script and from the paper:
+
+- **The script's standard deviation.** `stiat6.js` uses the same limits and
+  one ratio, but its scorer takes the deviations around a mean that also
+  includes the trials of the practice block. Its divisor is therefore a
+  little larger than the standard deviation of the scored trials, and the
+  score it shows a little closer to zero than the one computed here. IATCore
+  does not reproduce this.
+- **Parcels.** The paper averaged two D scores, from trials 1 to 24 and 25 to
+  48 of each block; the script and the example use one. `pooling: "perPair"`
+  gives the mean of two ratios, but its parcels are whole blocks (2 with 4,
+  3 with 5), not half blocks.
+- **Too fast.** Here: trials under 150 ms as a share of all trials not dropped
+  as too slow. In the script: trials of 150 ms or less, practice block
+  included, as a share of the trials inside the limits. The paper excluded
+  participants with more than 10% of trials under 300 ms.
+- **Stimuli.** A category's words are drawn without repeats until all were
+  shown; the script draws them at random.
+
+This is **not** the original Single Category IAT of Karpinski & Steinman
+(2006), which has a 1,500 ms response deadline, no error correction and its
+own scoring. Bar-Anan & Nosek report that their modification made no
+difference to the psychometric qualities in two large samples. Say which
+procedure you used when you report results.
+
+### Checking a file someone wrote
+
+`TestImport.read(_:)` reads a definition or a study file a researcher supplied
+and reports everything wrong with it at once, in words meant for the person
+who wrote the file:
+
+```swift
+do {
+    let test = try TestImport.read(data, reservedIDs: Set(TestDefinition.bundledIDs))
+    test.definition        // checked and ready to run
+    test.study             // the study's settings, when the file was a study file
+    test.sha256            // SHA-256 of the file, as `shasum -a 256` prints it
+} catch let error as ImportError {
+    error.messages         // ["In “texts”, “en”: “title” is missing."]
+}                          // ["block 4: 42 trials can't be split evenly over 4 categories", …]
+```
+
+Beyond the table above, a definition must have:
+
+- an `id` of 1 to 64 lowercase letters, digits or hyphens (it becomes a file
+  name), and the same for category ids;
+- language codes of two or three lowercase letters, a name in the default
+  language, and no empty label or stimulus;
+- at most 400 trials in a block and an `interTrialIntervalMs` of 0 to 5000;
+- `proportions` only in single-target blocks that show the target, with a
+  number of trials that fills whole mini-blocks;
+- scoring pairs whose second block reverses the pairing of the first, all
+  starting from the same pairing, with no block in two pairs;
+- `dropAboveMs` above `fastBelowMs`, `maxFastProportion` between 0 and 1, and
+  positive, ascending thresholds.
+
+A file may be up to 1 MB. `TestDefinition.problems()` gives the same list for a
+definition already in memory. `ImportedTestStore` keeps imported files in a
+folder, one `<id>.json` each, exactly as they came.
+
+### Study file (`open-tests/iat-study`, version 1)
+
+A test definition together with the research settings of a study:
+
+```json
+{
+  "format": "open-tests/iat-study",
+  "formatVersion": 1,
+  "name": "Coffee and tea, pilot",
+  "showScoreToParticipant": false,
+  "pairingOrder": "referenceFirst",
+  "definition": { "format": "open-tests/iat-definition", "…": "…" }
+}
+```
+
+`name`, `showScoreToParticipant` and `pairingOrder` (`random`,
+`referenceFirst`, `referenceLast`) are optional; a missing one leaves the
+device's setting as it is. See `examples/` at the top of the repository.
 
 ### Pairing order
 
@@ -107,6 +234,12 @@ fast trials over all scored trials, as the paper's wording says; the `IAT`
 package and the SAS macro it follows average the four blocks' percentages.
 The two can disagree for a session with close to 10% fast trials.
 
+Two optional rules change this, and the bundled tests use neither. With
+`dropBelowMs`, trials faster than it are left out after step 2. With
+`pooling: "pooled"`, step 3 computes a single ratio: all the second blocks
+together against all the first blocks together, over the standard deviation of
+all those trials. The [single-target example](#single-target-tests) uses both.
+
 `Tests/IATCoreTests/Resources/dscore-vectors.json` holds conformance vectors
 for steps 1–4 and the interpretation bands, computed by an independent Python
 implementation with the sample standard deviation (format version 2; version 1
@@ -135,6 +268,10 @@ try SessionRecord.jsonData(for: all)     // everything, as a JSON array
 
 IATCore writes files only where the app tells it to. It never sends anything.
 
+Pass `testFileSHA256:` to record which file the test came from. It is stored
+as `test.fileSHA256` in the JSON and as the last column, `test_file_sha256`,
+of the sessions CSV. Records written before this value existed do not have it.
+
 ### What is recorded for each trial
 
 | Field (CSV column) | Meaning |
@@ -154,7 +291,11 @@ time and `reference_pairing_first` on every row, and adds each block's layout
 The sessions file has one row per session: duration, which target and attribute
 were on the left, `valid`, `d_score` (oriented to the reference pairing),
 `raw_d`, `band`, the counts of scored, fast and wrong responses, and the device
-model, OS, display refresh rate and app version.
+model, OS, display refresh rate and app version. In a single-target test
+`left_target` is empty when the target started on the right, and
+`sides.targets` in the JSON file holds an empty string for the empty slot.
+The count of scored responses is the number the score was computed from, so
+it leaves out trials under `dropBelowMs` when the test has that rule.
 
 Both files are UTF-8 with a header row and a dot as decimal separator. Dates
 are ISO 8601 in UTC with milliseconds. Flags are `1` or `0`.

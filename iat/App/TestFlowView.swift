@@ -93,9 +93,9 @@ private struct BlockHeader: View {
                 .foregroundStyle(.readableSecondary)
                 .accessibilityIdentifier("blockProgress")
             HStack(alignment: .top) {
-                LabelColumn(labels: block.left, or: or, alignment: .leading)
+                LabelColumn(labels: block.left, or: or, combined: block.combinesRoles, alignment: .leading)
                 Spacer(minLength: 16)
-                LabelColumn(labels: block.right, or: or, alignment: .trailing)
+                LabelColumn(labels: block.right, or: or, combined: block.combinesRoles, alignment: .trailing)
             }
         }
     }
@@ -105,6 +105,8 @@ private struct LabelColumn: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let labels: [SessionPlan.Label]
     let or: String
+    /// Whether the block shows targets and attributes together.
+    let combined: Bool
     let alignment: HorizontalAlignment
 
     var body: some View {
@@ -117,7 +119,7 @@ private struct LabelColumn: View {
                     .font((sizeClass == .regular ? Font.largeTitle : Font.title).weight(.medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                    .foregroundStyle(TestColors.color(for: label.role, combined: labels.count > 1))
+                    .foregroundStyle(TestColors.color(for: label.role, combined: combined))
             }
         }
         .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
@@ -214,7 +216,7 @@ private struct TrialView: View {
                         .font(.system(size: stimulusSize, weight: .medium))
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
-                        .foregroundStyle(TestColors.color(for: trial.role, combined: block.left.count > 1))
+                        .foregroundStyle(TestColors.color(for: trial.role, combined: block.combinesRoles))
                         .accessibilityIdentifier("stimulus")
                 }
             }

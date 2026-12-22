@@ -34,6 +34,7 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 
     When("I turn on research mode") { _, _ in
         let toggle = app().switches["researchModeToggle"]
+        XCTAssertTrue(reveal(toggle, in: app()), "no research mode switch in the settings")
         XCTAssertEqual(toggle.value as? String, "0", "research mode should start off")
         // In a form the row is the switch element; the control itself is inside it.
         let control = toggle.switches.firstMatch
@@ -105,6 +106,87 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         XCTAssertTrue(sheet.waitForExistence(timeout: 15), "the share sheet did not open")
     }
 
+    // MARK: Imported tests
+
+    When("I import the test file") { _, _ in
+        let button = app().buttons["importTest"].firstMatch
+        XCTAssertTrue(reveal(button, in: app()), "no import button in the settings")
+        button.tap()
+    }
+
+    When("I dismiss the alert") { _, _ in
+        let button = app().alerts.firstMatch.buttons["OK"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+    }
+
+    // An alert's buttons are found by their title; they carry no identifier.
+    When("I apply the study's settings") { _, _ in
+        let button = app().alerts.firstMatch.buttons["Apply"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+    }
+
+    When("I open the imported test {string}") { match, _ in
+        let row = importedTest(try match.first(\.string), in: app())
+        XCTAssertTrue(reveal(row, in: app()), "the settings do not list the imported test")
+        row.tap()
+    }
+
+    When("I remove the imported test") { _, _ in
+        let remove = app().buttons["removeImportedTest"].firstMatch
+        XCTAssertTrue(reveal(remove, in: app()))
+        remove.tap()
+        let confirm = app().buttons["confirmRemoveImportedTest"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+    }
+
+    Then("the alert says {string}") { match, _ in
+        let text = try match.first(\.string)
+        let found = app().alerts.firstMatch.staticTexts
+            .containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 5), "the alert does not say: \(text)")
+    }
+
+    // A row with a label and a value reads as one text, such as "Identifier, my-test".
+    Then("the page says {string}") { match, _ in
+        let text = try match.first(\.string)
+        let found = app().staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 10), "the page does not say: \(text)")
+    }
+
+    Then("the settings list the imported test {string}") { match, _ in
+        XCTAssertTrue(reveal(importedTest(try match.first(\.string), in: app()), in: app()))
+    }
+
+    Then("the settings list no imported test") { _, _ in
+        XCTAssertTrue(reveal(app().buttons["importTest"].firstMatch, in: app()))
+        XCTAssertFalse(app().buttons.matching(identifier: "importedTest").firstMatch.exists)
+    }
+
+    Then("the page shows the file's fingerprint") { _, _ in
+        let fingerprint = app().staticTexts["testFileFingerprint"]
+        XCTAssertTrue(reveal(fingerprint, in: app()))
+        XCTAssertNotNil(fingerprint.label.wholeMatch(of: /[0-9a-f]{64}/), "not a SHA-256: \(fingerprint.label)")
+    }
+
+    Then("research mode is on") { _, _ in
+        let toggle = app().switches["researchModeToggle"]
+        XCTAssertTrue(reveal(toggle, in: app()))
+        XCTAssertEqual(toggle.value as? String, "1")
+    }
+
+    // The row can be below the fold (it is, in the iPad's sheet), so scroll to it first.
+    Then("the first pairing is set to {string}") { match, _ in
+        let text = try match.first(\.string)
+        let picker = app().descendants(matching: .any).matching(identifier: "pairingOrderPicker").firstMatch
+        XCTAssertTrue(reveal(picker, in: app()), "the first pairing row is not shown")
+        XCTAssertTrue(picker.label.contains(text) || (picker.value as? String)?.contains(text) == true
+                      || app().staticTexts[text].exists,
+                      "first pairing is not \(text): \(picker.label) \(String(describing: picker.value))")
+    }
+
     Then("I do not see the text {string}") { match, _ in
         XCTAssertFalse(app().staticTexts[try match.first(\.string)].exists)
     }
@@ -132,4 +214,22 @@ private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         if element.waitForExistence(timeout: 1), element.isHittable { return true }
     }
     return false
+}
+
+/// The row of an imported test in the settings.
+private func importedTest(_ name: String, in app: XCUIApplication) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "identifier == 'importedTest' AND label BEGINSWITH %@", name)).firstMatch
+}
+
+/// A test file from the repository: the examples researchers start from, or a
+/// fixture of the UI tests. The tests run on the machine that built them, so
+/// the source folders are there.
+func testFile(_ name: String) throws -> Data {
+    let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    let candidates = [tests.deletingLastPathComponent().appending(path: "examples/\(name)"),
+                      tests.appending(path: "Fixtures/\(name)")]
+    guard let file = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) else {
+        throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: name])
+    }
+    return try Data(contentsOf: file)
 }

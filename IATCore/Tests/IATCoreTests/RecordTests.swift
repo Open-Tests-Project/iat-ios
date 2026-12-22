@@ -151,6 +151,27 @@ struct SessionRecordTests {
         #expect(r.scoreError?.contains("missingBlock") == true)
     }
 
+    @Test func carriesTheDigestOfTheTestFileWhenGiven() throws {
+        let session = try finishedSession()
+        let digest = String(repeating: "ab", count: 32)
+        let withDigest = SessionRecord(session: session, participant: "P01", startedAt: start,
+                                       finishedAt: start.addingTimeInterval(300), environment: environment,
+                                       testFileSHA256: digest)
+        #expect(withDigest.test.fileSHA256 == digest)
+        #expect(try SessionRecord.load(from: withDigest.jsonData()) == withDigest)
+        #expect(SessionRecord.sessionsCSV([withDigest]).contains(digest))
+
+        // Records written before the digest existed have no such value.
+        var json = try JSONSerialization.jsonObject(with: record(session).jsonData()) as! [String: Any]
+        var test = json["test"] as! [String: Any]
+        #expect(test["fileSHA256"] == nil)
+        test["fileSHA256"] = nil
+        json["test"] = test
+        let old = try SessionRecord.load(from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.test.fileSHA256 == nil)
+        #expect(SessionRecord.sessionColumns.last == "test_file_sha256")
+    }
+
     @Test func survivesJSON() throws {
         let r = record(try finishedSession())
         let data = try r.jsonData()

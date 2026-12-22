@@ -53,7 +53,7 @@ extension Cucumber: @retroactive StepImplementation {
 
         // MARK: Given
 
-        func launch(in name: String, extraArguments: [String] = []) {
+        func launch(in name: String, extraArguments: [String] = [], environment: [String: String] = [:]) {
             guard let code = languages[name] else {
                 return XCTFail("Unknown language \(name); add it to `languages` in StepDefinitions.swift")
             }
@@ -64,6 +64,7 @@ extension Cucumber: @retroactive StepImplementation {
             // Every scenario starts from a clean app: default test, research mode off, no saved sessions.
             app.launchArguments += ["-UITestReset", "YES"]
             app.launchArguments += extraArguments
+            app.launchEnvironment.merge(environment) { $1 }
             app.launch()
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
         }
@@ -75,6 +76,12 @@ extension Cucumber: @retroactive StepImplementation {
         // A session of 22 trials instead of 180: every block shows each category once.
         Given("the app runs short sessions in {word}") { match, _ in
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
+        }
+
+        // "Import a test" in the settings then takes this file, without the system's file picker.
+        Given("the app runs short sessions in {word} with the file {string} to import") { match, _ in
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"],
+                   environment: ["UITEST_IMPORT_FILE": try testFile(try match.first(\.string)).base64EncodedString()])
         }
 
         // MARK: When

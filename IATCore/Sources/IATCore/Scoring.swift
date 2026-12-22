@@ -7,18 +7,21 @@ import Foundation
 /// 1. Drop trials slower than `dropAboveMs` (10,000 ms).
 /// 2. Over all scored trials, the test is not valid when more than
 ///    `maxFastProportion` (10%) are faster than `fastBelowMs` (300 ms).
-/// 3. For each pair of blocks (3 with 6, 4 with 7):
+/// 3. When the rules give `dropBelowMs`, leave out the trials faster than it.
+/// 4. For each pair of blocks (3 with 6, 4 with 7):
 ///    (mean of the second − mean of the first) / SD of both blocks together.
 ///    The rules say which SD: `sample` divides by n − 1, as the reference
 ///    implementations of the algorithm do, and is what the bundled tests use
 ///    since their version 1.1.0; `population` divides by n, as the original
 ///    app did, and gives a D about 1% larger.
-/// 4. D is the mean of those ratios. A positive raw D means the first block's
-///    pairing was answered faster.
+/// 5. D is the mean of those ratios. A positive raw D means the first block's
+///    pairing was answered faster. With `pooling: pooled` there is one ratio:
+///    all first blocks together against all second blocks together.
 public enum DScore {
     public struct Result: Codable, Sendable, Equatable {
         public var isValid: Bool
-        /// Reaction times kept after dropping slow trials.
+        /// Reaction times the score is computed from: those left after dropping
+        /// the slow trials and, when the rules say so, the fastest ones.
         public var trialCount: Int
         /// Kept trials faster than the fast limit.
         public var fastCount: Int
@@ -58,18 +61,31 @@ public enum DScore {
             return Result(isValid: false, trialCount: all.count, fastCount: fast, rawD: nil, d: nil, band: nil)
         }
 
-        var ratios: [Double] = []
-        for pair in rules.pairs {
-            let first = kept[pair[0]]!, second = kept[pair[1]]!
-            let sd = standardDeviation(first + second, kind: rules.standardDeviation)
-            guard sd > 0, !first.isEmpty, !second.isEmpty else {
-                throw ScoringError.noVariance(blocks: pair)
-            }
-            ratios.append((mean(second) - mean(first)) / sd)
+        if let low = rules.dropBelowMs {
+            kept = kept.mapValues { $0.filter { $0 >= low } }
         }
-        let rawD = mean(ratios)
+        let scored = kept.values.reduce(0) { $0 + $1.count }
+
+        func ratio(first: [Double], second: [Double], blocks: [Int]) throws -> Double {
+            guard first.count > 0, second.count > 0, first.count + second.count > 1 else {
+                throw ScoringError.noVariance(blocks: blocks)
+            }
+            let sd = standardDeviation(first + second, kind: rules.standardDeviation)
+            guard sd > 0 else { throw ScoringError.noVariance(blocks: blocks) }
+            return (mean(second) - mean(first)) / sd
+        }
+
+        let rawD: Double
+        switch rules.pooling ?? .perPair {
+        case .perPair:
+            rawD = mean(try rules.pairs.map { try ratio(first: kept[$0[0]]!, second: kept[$0[1]]!, blocks: $0) })
+        case .pooled:
+            rawD = try ratio(first: rules.pairs.flatMap { kept[$0[0]]! },
+                             second: rules.pairs.flatMap { kept[$0[1]]! },
+                             blocks: rules.pairs.flatMap { $0 })
+        }
         let d = rawD * orientation
-        return Result(isValid: true, trialCount: all.count, fastCount: fast,
+        return Result(isValid: true, trialCount: scored, fastCount: fast,
                       rawD: rawD, d: d, band: band(for: d, thresholds: rules.thresholds))
     }
 

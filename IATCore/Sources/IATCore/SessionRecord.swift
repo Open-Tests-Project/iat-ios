@@ -40,6 +40,10 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         public var language: String
         /// The reference pairing a positive D refers to.
         public var reference: TestDefinition.Reference
+        /// SHA-256 of the definition or study file the test was loaded from, in
+        /// lowercase hexadecimal, when known. It tells exactly which file
+        /// produced the data, also for two files with the same id and version.
+        public var fileSHA256: String?
     }
 
     public struct Block: Codable, Sendable, Equatable {
@@ -87,7 +91,7 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
     /// Builds the record of a session. The session should be finished; an
     /// unfinished one is stored with the trials it has and a `scoreError`.
     public init(session: Session, participant: String, startedAt: Date, finishedAt: Date,
-                environment: Environment, id: UUID = UUID()) {
+                environment: Environment, testFileSHA256: String? = nil, id: UUID = UUID()) {
         let definition = session.definition
         let plan = session.plan
         self.format = Self.format
@@ -97,8 +101,9 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         self.startedAt = Timestamp.rounded(startedAt)
         self.finishedAt = Timestamp.rounded(finishedAt)
         self.test = Test(id: definition.id, version: definition.version,
-                         name: definition.name[plan.language] ?? definition.name[definition.defaultLanguage] ?? definition.id,
-                         language: plan.language, reference: definition.reference)
+                         name: definition.displayName(in: plan.language),
+                         language: plan.language, reference: definition.reference,
+                         fileSHA256: testFileSHA256)
         self.sides = plan.sides
         self.referencePairingFirst = plan.pairsReferenceFirst(in: definition)
         self.blocks = plan.blocks.map {
@@ -201,6 +206,7 @@ extension SessionRecord {
         "duration_s", "reference_pairing_first", "left_target", "left_attribute",
         "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
         "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+        "test_file_sha256",
     ]
 
     /// One row per trial, in long format, for R, Python, SPSS or a spreadsheet.
@@ -247,6 +253,7 @@ extension SessionRecord {
                 environment.deviceModel, environment.system, environment.systemVersion,
                 environment.displayHz.map { number($0, decimals: 0) } ?? "",
                 environment.appVersion, environment.appBuild,
+                record.test.fileSHA256 ?? "",
             ])
         }
         return csv(rows)

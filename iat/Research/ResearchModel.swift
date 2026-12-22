@@ -37,6 +37,10 @@ final class ResearchModel {
     /// Newest first.
     private(set) var sessions: [SessionRecord] = []
 
+    /// Gives the SHA-256 of the file a test came from, by test id, so that
+    /// each saved session says exactly which file produced it.
+    @ObservationIgnored var testFileSHA256: (String) -> String? = { _ in nil }
+
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let archive: SessionArchive
 
@@ -62,6 +66,14 @@ final class ResearchModel {
     /// Whether the result screen shows the score. Always, outside research mode.
     var showsScore: Bool { !isEnabled || showsScoreToParticipant }
 
+    /// Sets the device up for a study: research mode on, and the settings the
+    /// study file gives. A setting the file leaves out stays as it is.
+    func apply(_ study: StudySettings) {
+        isEnabled = true
+        if let shows = study.showScoreToParticipant { showsScoreToParticipant = shows }
+        if let order = study.pairingOrder { chosenPairingOrder = order }
+    }
+
     // MARK: Saved sessions
 
     /// Saves a finished session. Does nothing outside research mode.
@@ -72,7 +84,8 @@ final class ResearchModel {
         let record = SessionRecord(
             session: session,
             participant: participant.trimmingCharacters(in: .whitespacesAndNewlines),
-            startedAt: startedAt, finishedAt: finishedAt, environment: .current)
+            startedAt: startedAt, finishedAt: finishedAt, environment: .current,
+            testFileSHA256: testFileSHA256(session.definition.id))
         do {
             try archive.save(record)
             sessions = archive.loadAll()

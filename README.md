@@ -56,7 +56,45 @@ Outside research mode the app saves nothing. Nothing is ever sent by the app
 itself: the files leave the device only through the share sheet. The columns
 and the JSON format are described in the [IATCore README](IATCore/README.md#research-data-open-testsiat-session-version-1).
 
-To add a test, add a definition JSON file to
+## Your own tests
+
+A researcher can give the app their own IAT without changing the app: other
+categories, other words, another language.
+
+1. Copy [`examples/coffee-tea.json`](examples/coffee-tea.json) and edit it:
+   the `id` and `name`, the two target and two attribute categories with their
+   words, and the texts the participant reads. The fields are described in the
+   [IATCore README](IATCore/README.md#test-definition-format-open-testsiat-definition-version-1).
+2. Put the file where the device can reach it (AirDrop, iCloud Drive, email).
+3. In the app, open the settings and choose **Import a test…**.
+
+The app checks the file and lists what is wrong with it, in words: a missing
+text, a word in two categories, a block whose trials cannot be split evenly.
+A file with mistakes changes nothing. An imported test appears in the test
+picker with the built-in ones; its page in the settings shows what it contains
+and lets you remove it.
+
+A test with a single target category is a **Single-Target IAT**: one category
+sorted with good words, then with bad words, for topics without a natural
+opposite. [`examples/coffee-single-target.json`](examples/coffee-single-target.json)
+is one to start from; it follows the procedure of Bar-Anan & Nosek (2014), as
+[the IATCore README](IATCore/README.md#single-target-tests) explains.
+
+A **study file** ([`examples/coffee-tea-study.json`](examples/coffee-tea-study.json))
+wraps a test with the study's research settings: whether the participant sees
+the score, and which pairing comes first. Importing it offers to apply them
+and turn research mode on, so every device of a lab is set up the same way
+from one file.
+
+Every saved session records the SHA-256 of the file its test came from (what
+`shasum -a 256 your-test.json` prints), so the data can be traced to the exact
+file, also when two files share an id and version.
+
+You are responsible for what your test says and shows: the feedback texts are
+yours, and a single IAT score is not a diagnosis of anyone. Use only words and
+texts you have the right to use. Tests with pictures are not supported yet.
+
+To add a test to the app itself, add a definition JSON file to
 `IATCore/Sources/IATCore/Definitions/`; the app lists every bundled definition.
 
 ## Building
@@ -117,7 +155,8 @@ Monday, and any mode on demand from the Actions tab.
 | Path | Contents |
 |---|---|
 | `iat/App/` | The SwiftUI app: start and info screens, the test (`TestRunner`, `TestFlowView`), the result |
-| `iat/Research/` | Research mode: settings, saved sessions, CSV/JSON export |
+| `iat/Research/` | Research mode: settings, saved sessions, CSV/JSON export, imported tests |
+| `examples/` | A custom test, a single-target test and a study file to start from |
 | `iat/` | Info.plist, privacy manifest, assets |
 | `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
 | `iatTests/` | Unit tests of the app (the scoring is tested in `IATCore`) |
@@ -141,4 +180,5 @@ Harvard University.
 ## References
 
 - Greenwald, A. G., McGhee, D. E., & Schwartz, J. L. K. (1998). Measuring individual differences in implicit cognition: The Implicit Association Test. *JPSP, 74*(6), 1464–1480.
+- Bar-Anan, Y., & Nosek, B. A. (2014). A comparative investigation of seven indirect attitude measures. *Behavior Research Methods, 46*(3), 668–688.
 - Greenwald, A. G., Nosek, B. A., & Banaji, M. R. (2003). Understanding and using the Implicit Association Test: I. An improved scoring algorithm. *JPSP, 85*(2), 197–216.

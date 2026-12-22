@@ -28,9 +28,14 @@ struct ScoreScale: Equatable {
             guard let id, let category = definition.category(id) else { return "" }
             return category.label[language] ?? category.label[definition.defaultLanguage] ?? id
         }
-        let otherTarget = definition.targets.first { $0.id != reference.target }?.id
         positiveEnd = "\(label(reference.target)) + \(label(reference.attribute))"
-        negativeEnd = "\(label(otherTarget)) + \(label(reference.attribute))"
+        if let otherTarget = definition.targets.first(where: { $0.id != reference.target }) {
+            negativeEnd = "\(label(otherTarget.id)) + \(label(reference.attribute))"
+        } else {
+            // A single target: the other end is the target with the other attribute.
+            let otherAttribute = definition.attributes.first { $0.id != reference.attribute }?.id
+            negativeEnd = "\(label(reference.target)) + \(label(otherAttribute))"
+        }
     }
 
     /// Where a score sits on the scale, from 0 (left end) to 1 (right end).
