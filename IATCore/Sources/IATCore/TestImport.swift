@@ -74,7 +74,8 @@ public enum ImportError: Error, Equatable {
     case unsupportedVersion(format: String, version: Int)
     /// A value is missing or of the wrong kind.
     case malformed(String)
-    case invalid([String])
+    /// Read, but not a test that can be used: everything wrong with it.
+    case invalid([DefinitionProblem])
 
     public var messages: [String] {
         switch self {
@@ -90,7 +91,7 @@ public enum ImportError: Error, Equatable {
         case let .malformed(detail):
             [detail]
         case let .invalid(problems):
-            problems
+            problems.map(\.message)
         }
     }
 }
@@ -135,13 +136,13 @@ public enum TestImport {
             throw ImportError.notATest(format: format)
         }
 
-        var problems: [String] = []
+        var problems: [DefinitionProblem] = []
         if definition.format != TestDefinition.format || definition.formatVersion != TestDefinition.supportedFormatVersion {
-            problems.append("the definition inside the study must be “\(TestDefinition.format)” version \(TestDefinition.supportedFormatVersion)")
+            problems.append(DefinitionProblem(.studyDefinitionFormat, message: "the definition inside the study must be “\(TestDefinition.format)” version \(TestDefinition.supportedFormatVersion)"))
         }
         problems += definition.problems()
         if reservedIDs.contains(definition.id) {
-            problems.append("the id “\(definition.id)” belongs to a test that comes with the app; choose another id")
+            problems.append(DefinitionProblem(.reservedID, id: definition.id, message: "the id “\(definition.id)” belongs to a test that comes with the app; choose another id"))
         }
         guard problems.isEmpty else { throw ImportError.invalid(problems) }
         return ImportedTest(definition: definition, study: study, sha256: sha256(data))

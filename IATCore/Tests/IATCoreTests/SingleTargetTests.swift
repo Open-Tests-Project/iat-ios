@@ -294,7 +294,9 @@ struct SingleTargetTests {
     @Test func proportionsAreNotForTestsWithTwoTargets() throws {
         var definition = try TestDefinition.bundled("gender-career")
         definition.blocks[2].proportions = .init(target: 7, pairedAttribute: 7, otherAttribute: 10)
-        #expect(definition.problems() == ["block 3: proportions are for blocks that show a single target with both attributes"])
+        #expect(definition.problems() == [DefinitionProblem(
+            .proportionsNotAllowed, block: 3,
+            message: "block 3: proportions are for blocks that show a single target with both attributes")])
     }
 
     @Test func aTestNeedsAtLeastOneTarget() throws {

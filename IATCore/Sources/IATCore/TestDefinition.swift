@@ -217,86 +217,97 @@ extension TestDefinition {
             throw DefinitionError.unsupportedFormat(format, formatVersion)
         }
         if let first = problems().first {
-            throw DefinitionError.invalid(first)
+            throw DefinitionError.invalid(first.message)
         }
     }
 
-    /// Everything that keeps the definition from being used, in plain words.
-    /// Empty when the definition is valid. The format and its version are
+    /// Everything that keeps the definition from being used, each with its
+    /// code, its place and a sentence in plain words. Empty when the
+    /// definition is valid. The format and its version are
     /// checked by `validate()`.
-    public func problems() -> [String] {
-        var problems: [String] = []
+    public func problems() -> [DefinitionProblem] {
+        var problems: [DefinitionProblem] = []
+        func add(_ code: DefinitionProblem.Code, block: Int? = nil, category: String? = nil,
+                 categories: [String]? = nil, language: String? = nil, stimulus: String? = nil,
+                 pair: [Int]? = nil, _ message: String) {
+            problems.append(DefinitionProblem(code, block: block, category: category, categories: categories,
+                                              language: language, stimulus: stimulus, pair: pair, message: message))
+        }
         func blank(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
         if id.wholeMatch(of: /[a-z0-9][a-z0-9-]{0,63}/) == nil {
-            problems.append("the id “\(id)” must be 1 to 64 lowercase letters, digits or hyphens, starting with a letter or digit")
+            add(.invalidID, "the id “\(id)” must be 1 to 64 lowercase letters, digits or hyphens, starting with a letter or digit")
         }
-        if blank(version) { problems.append("the version is empty") }
+        if blank(version) { add(.missingVersion, "the version is empty") }
 
         if !(1...2).contains(targets.count) || attributes.count != 2 {
-            problems.append("a test needs one or two target categories and exactly two attribute categories")
+            add(.wrongCategories, "a test needs one or two target categories and exactly two attribute categories")
         }
         if Set(categories.map(\.id)).count != categories.count {
-            problems.append("category ids must be unique")
+            add(.repeatedCategory, "category ids must be unique")
         }
         for category in categories where category.id.wholeMatch(of: /[a-z0-9][a-z0-9-]{0,63}/) == nil {
-            problems.append("the category id “\(category.id)” must be 1 to 64 lowercase letters, digits or hyphens")
+            add(.invalidCategoryID, category: category.id, "the category id “\(category.id)” must be 1 to 64 lowercase letters, digits or hyphens")
         }
 
-        if texts.isEmpty { problems.append("there are no texts in any language") }
+        if texts.isEmpty { add(.noTexts, "there are no texts in any language") }
         if texts[defaultLanguage] == nil {
-            problems.append("no texts for the default language \(defaultLanguage)")
+            add(.defaultLanguageWithoutTexts, language: defaultLanguage, "no texts for the default language \(defaultLanguage)")
         }
         if blank(name[defaultLanguage] ?? "") {
-            problems.append("the test has no name in the default language \(defaultLanguage)")
+            add(.missingName, language: defaultLanguage, "the test has no name in the default language \(defaultLanguage)")
         }
         for language in languages {
             guard let text = texts[language] else { continue }
             if language.wholeMatch(of: /[a-z]{2,3}/) == nil {
-                problems.append("the language code “\(language)” must be two or three lowercase letters, such as en or it")
+                add(.invalidLanguage, language: language, "the language code “\(language)” must be two or three lowercase letters, such as en or it")
             }
             for category in categories {
                 if blank(category.label[language] ?? "") {
-                    problems.append("category \(category.id) has no label in \(language)")
+                    add(.missingLabel, category: category.id, language: language, "category \(category.id) has no label in \(language)")
                 }
                 let words = category.stimuli[language] ?? []
                 if words.isEmpty {
-                    problems.append("category \(category.id) has no stimuli in \(language)")
+                    add(.noStimuli, category: category.id, language: language, "category \(category.id) has no stimuli in \(language)")
                 } else if words.contains(where: blank) {
-                    problems.append("category \(category.id) has an empty stimulus in \(language)")
+                    add(.emptyStimulus, category: category.id, language: language, "category \(category.id) has an empty stimulus in \(language)")
                 }
             }
             var seen: [String: String] = [:]
             for category in categories {
                 for word in category.stimuli[language] ?? [] {
                     if let other = seen[word] {
-                        problems.append(other == category.id
-                            ? "category \(category.id) lists “\(word)” twice in \(language)"
-                            : "a stimulus appears in more than one category in \(language): “\(word)” (\(other) and \(category.id))")
+                        if other == category.id {
+                            add(.repeatedStimulus, category: category.id, language: language, stimulus: word,
+                                "category \(category.id) lists “\(word)” twice in \(language)")
+                        } else {
+                            add(.sharedStimulus, categories: [other, category.id], language: language, stimulus: word,
+                                "a stimulus appears in more than one category in \(language): “\(word)” (\(other) and \(category.id))")
+                        }
                     }
                     seen[word] = category.id
                 }
             }
             if text.instructions.count != blocks.count {
-                problems.append("\(language) needs one instruction text per block (\(blocks.count))")
+                add(.wrongInstructionCount, language: language, "\(language) needs one instruction text per block (\(blocks.count))")
             }
             if text.interpretation.count != 2 * scoring.thresholds.count + 1 {
-                problems.append("\(language) needs \(2 * scoring.thresholds.count + 1) interpretation texts")
+                add(.wrongInterpretationCount, language: language, "\(language) needs \(2 * scoring.thresholds.count + 1) interpretation texts")
             }
             if blank(text.title) || blank(text.start) || blank(text.continue) {
-                problems.append("\(language) needs a title and the texts of the start and continue buttons")
+                add(.missingTitleOrButtons, language: language, "\(language) needs a title and the texts of the start and continue buttons")
             }
         }
 
         if category(reference.target)?.role != .target || category(reference.attribute)?.role != .attribute {
-            problems.append("the reference must name a target and an attribute")
+            add(.invalidReference, "the reference must name a target and an attribute")
         }
 
-        if blocks.isEmpty { problems.append("there are no blocks") }
+        if blocks.isEmpty { add(.noBlocks, "there are no blocks") }
         for (number, block) in blocks.enumerated().map({ ($0.offset + 1, $0.element) }) {
             let slots = block.left + block.right
             guard !block.left.isEmpty, !block.right.isEmpty, Set(slots).count == slots.count else {
-                problems.append("block \(number) must show different slots on both sides")
+                add(.invalidSides, block: number, "block \(number) must show different slots on both sides")
                 continue
             }
             var shown = slots.count
@@ -306,57 +317,57 @@ extension TestDefinition {
                 if slots.contains(.T1) != slots.contains(.T2) || (slots.contains(.T1) && leftTarget != rightTarget) {
                     // One of the two slots is empty and the session decides which,
                     // so a block that shows the target must offer both sides.
-                    problems.append("block \(number): with a single target, a block that shows it needs T1 on one side and T2 on the other")
+                    add(.singleTargetSlots, block: number, "block \(number): with a single target, a block that shows it needs T1 on one side and T2 on the other")
                     continue
                 }
                 guard block.left.contains(where: { $0 == .A1 || $0 == .A2 }),
                       block.right.contains(where: { $0 == .A1 || $0 == .A2 }) else {
-                    problems.append("block \(number): with a single target, each side needs an attribute")
+                    add(.singleTargetNeedsAttributes, block: number, "block \(number): with a single target, each side needs an attribute")
                     continue
                 }
                 shown = categoriesShown(in: block)
             }
             if let proportions = block.proportions {
                 guard isSingleTarget, shown == 3 else {
-                    problems.append("block \(number): proportions are for blocks that show a single target with both attributes")
+                    add(.proportionsNotAllowed, block: number, "block \(number): proportions are for blocks that show a single target with both attributes")
                     continue
                 }
                 if proportions.target <= 0 || proportions.pairedAttribute <= 0 || proportions.otherAttribute <= 0 {
-                    problems.append("block \(number): the proportions must be positive whole numbers")
+                    add(.invalidProportions, block: number, "block \(number): the proportions must be positive whole numbers")
                 } else if block.trials <= 0 || block.trials % proportions.total != 0 {
-                    problems.append("block \(number): \(block.trials) trials can't be split into mini-blocks of \(proportions.total)")
+                    add(.unevenMiniBlocks, block: number, "block \(number): \(block.trials) trials can't be split into mini-blocks of \(proportions.total)")
                 } else if block.trials > Self.maxTrialsPerBlock {
-                    problems.append("block \(number): \(block.trials) trials is more than the limit of \(Self.maxTrialsPerBlock)")
+                    add(.tooManyTrials, block: number, "block \(number): \(block.trials) trials is more than the limit of \(Self.maxTrialsPerBlock)")
                 }
             } else if block.trials <= 0 || block.trials % shown != 0 {
-                problems.append("block \(number): \(block.trials) trials can't be split evenly over \(shown) categories")
+                add(.unevenTrials, block: number, "block \(number): \(block.trials) trials can't be split evenly over \(shown) categories")
             } else if block.trials > Self.maxTrialsPerBlock {
-                problems.append("block \(number): \(block.trials) trials is more than the limit of \(Self.maxTrialsPerBlock)")
+                add(.tooManyTrials, block: number, "block \(number): \(block.trials) trials is more than the limit of \(Self.maxTrialsPerBlock)")
             }
         }
 
         if scoring.method != "greenwald2003" {
-            problems.append("unknown scoring method \(scoring.method)")
+            add(.unknownScoringMethod, "unknown scoring method \(scoring.method)")
         }
         let thresholds = scoring.thresholds
         if thresholds.isEmpty || thresholds.contains(where: { $0 <= 0 })
             || zip(thresholds, thresholds.dropFirst()).contains(where: { $0 >= $1 }) {
-            problems.append("scoring thresholds must be positive and ascending")
+            add(.invalidThresholds, "scoring thresholds must be positive and ascending")
         }
         if !(scoring.fastBelowMs >= 0 && scoring.dropAboveMs > scoring.fastBelowMs) {
-            problems.append("scoring: dropAboveMs must be larger than fastBelowMs, and neither may be negative")
+            add(.invalidLatencyLimits, "scoring: dropAboveMs must be larger than fastBelowMs, and neither may be negative")
         }
         if let low = scoring.dropBelowMs, !(low >= 0 && low < scoring.dropAboveMs) {
-            problems.append("scoring: dropBelowMs must be between 0 and dropAboveMs")
+            add(.invalidDropBelow, "scoring: dropBelowMs must be between 0 and dropAboveMs")
         }
         if !(0...1).contains(scoring.maxFastProportion) {
-            problems.append("scoring: maxFastProportion must be between 0 and 1")
+            add(.invalidFastProportion, "scoring: maxFastProportion must be between 0 and 1")
         }
         if !(0...Self.maxInterTrialIntervalMs).contains(interTrialIntervalMs) {
-            problems.append("interTrialIntervalMs must be between 0 and \(Self.maxInterTrialIntervalMs)")
+            add(.invalidInterTrialInterval, "interTrialIntervalMs must be between 0 and \(Self.maxInterTrialIntervalMs)")
         }
 
-        if scoring.pairs.isEmpty { problems.append("scoring needs at least one pair of blocks") }
+        if scoring.pairs.isEmpty { add(.noScoringPairs, "scoring needs at least one pair of blocks") }
         /// Whether a combined block puts the first target on the side of the first attribute.
         func pairsFirstSlots(_ block: BlockDefinition) -> Bool? {
             let sides = [block.left, block.right]
@@ -370,24 +381,24 @@ extension TestDefinition {
         var scored: [Int] = []
         for pair in scoring.pairs {
             guard pair.count == 2, pair.allSatisfy({ $0 >= 1 && $0 <= blocks.count }) else {
-                problems.append("each scoring pair must name two existing blocks")
+                add(.invalidScoringPair, "each scoring pair must name two existing blocks")
                 continue
             }
             scored += pair
             guard let first = pairsFirstSlots(blocks[pair[0] - 1]), let second = pairsFirstSlots(blocks[pair[1] - 1]) else {
-                problems.append("scored blocks must combine a target and an attribute on each side")
+                add(.scoredBlockNotCombined, "scored blocks must combine a target and an attribute on each side")
                 continue
             }
             if first == second {
-                problems.append("scoring pair \(pair[0]) and \(pair[1]): the second block must reverse the pairing of the first")
+                add(.pairingNotReversed, pair: pair, "scoring pair \(pair[0]) and \(pair[1]): the second block must reverse the pairing of the first")
             }
             firstPairings.append(first)
         }
         if Set(firstPairings).count > 1 {
-            problems.append("the first blocks of all scoring pairs must show the same pairing")
+            add(.mixedFirstPairings, "the first blocks of all scoring pairs must show the same pairing")
         }
         if Set(scored).count != scored.count {
-            problems.append("a block can be in one scoring pair only")
+            add(.blockScoredTwice, "a block can be in one scoring pair only")
         }
         return problems
     }

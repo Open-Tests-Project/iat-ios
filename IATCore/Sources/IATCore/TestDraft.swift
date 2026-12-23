@@ -310,7 +310,7 @@ public struct TestDraft: Sendable, Equatable {
     /// Problems of the definition that `issues` does not describe. An editor
     /// cannot cause them; they would come from the test the draft started from.
     public var otherProblems: [String] {
-        issues.isEmpty ? definition.problems() : []
+        issues.isEmpty ? definition.problems().map(\.message) : []
     }
 
     public var isReady: Bool { issues.isEmpty && otherProblems.isEmpty }

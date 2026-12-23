@@ -197,7 +197,11 @@ Beyond the table above, a definition must have:
   positive, ascending thresholds.
 
 A file may be up to 1 MB. `TestDefinition.problems()` gives the same list for a
-definition already in memory. `ImportedTestStore` keeps imported files in a
+definition already in memory. Each problem is a `DefinitionProblem`: a `code`
+(`unevenTrials`, `sharedStimulus`, …), where it is (`block` counted from 1,
+`category`, `language`, `stimulus`, …) and a `message` in English for the
+researcher. `ImportError.invalid` carries the problems, and `messages` their
+sentences. `ImportedTestStore` keeps imported files in a
 folder, one `<id>.json` each, exactly as they came.
 
 Which files are refused, and for what, is fixed by 91 cases shared with the
@@ -205,9 +209,11 @@ project's other apps: `Tests/IATCoreTests/Resources/definition-cases.json`, a
 copy of `iat/cases/definition-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
 which describes its format. Each case is a bundled test or an example with a
-few changes, and the problems to find in it, named by a code.
+few changes, and the problems to find in it, named by a code and a place.
 `DefinitionCasesTests` builds every file, reads it with `TestImport.read` and
-compares; a table in that test gives each sentence of the list above its code.
+compares the codes and places found with those of the case. The codes of
+`DefinitionProblem.Code` are the codes of the shared file; the sentences are
+this package's own.
 Change a case in the shared repository first, then copy the file here.
 
 ### Study file (`open-tests/iat-study`, version 1)
