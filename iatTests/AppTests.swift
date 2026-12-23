@@ -81,6 +81,36 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertEqual(runner.session.phase, .trial(block: 0, trial: 1))
     }
 
+    func testASessionAnsweredWithTheKeyboardIgnoresTheScreenAndTheOtherWayRound() async throws {
+        let definition = try TestDefinition.bundled("gender-career")
+        let typed = TestRunner(definition: definition, language: "en", pairingOrder: .random,
+                               participant: "Unit", input: .keyboard)
+        typed.startBlock()
+        let shown = await wait { typed.session.isStimulusShown }
+        XCTAssertTrue(shown)
+        let correct = try XCTUnwrap(typed.session.currentTrial?.correctSide)
+        let time = CACurrentMediaTime() + 0.4
+
+        typed.respond(correct == .left ? .right : .left, at: time, from: .touch)
+        XCTAssertFalse(typed.showsError, "a touch is not an answer in a keyboard session")
+        typed.respond(correct, at: time, from: .touch)
+        XCTAssertTrue(typed.session.records.isEmpty)
+        typed.respond(correct, at: time, from: .keyboard)
+        XCTAssertEqual(typed.session.records.count, 1)
+        XCTAssertEqual(typed.session.records.first?.errors, 0)
+
+        let touched = try makeRunner()
+        XCTAssertEqual(touched.input, .touch)
+        touched.startBlock()
+        let shownToo = await wait { touched.session.isStimulusShown }
+        XCTAssertTrue(shownToo)
+        let side = try XCTUnwrap(touched.session.currentTrial?.correctSide)
+        touched.respond(side, at: CACurrentMediaTime() + 0.4, from: .keyboard)
+        XCTAssertTrue(touched.session.records.isEmpty, "a key is not an answer in a touch session")
+        touched.respond(side, at: CACurrentMediaTime() + 0.5)
+        XCTAssertEqual(touched.session.records.count, 1)
+    }
+
     func testTheScreenRunsAtFullFrameRateOnlyDuringABlock() throws {
         let runner = try makeRunner()
         XCTAssertFalse(runner.keepsFullFrameRate, "not during the instructions")
@@ -418,6 +448,28 @@ final class ResearchDataTests: XCTestCase {
         XCTAssertNil(research.currentTimePoint)
         XCTAssertTrue(research.save(session, participant: "P2", startedAt: Date().addingTimeInterval(1), finishedAt: Date().addingTimeInterval(2)))
         XCTAssertEqual(research.sessions.map(\.timePoint), [nil, "before"])
+    }
+
+    func testTheWayOfAnsweringIsTheResearchersChoiceAndIsSavedWithTheSession() throws {
+        let research = makeResearch()
+        let session = try finishedSession()
+        XCTAssertEqual(research.chosenResponseInput, .touch)
+        research.chosenResponseInput = .keyboard
+        XCTAssertEqual(research.responseInput, .touch, "outside research mode the screen answers")
+
+        research.isEnabled = true
+        XCTAssertEqual(research.responseInput, .keyboard)
+        XCTAssertEqual(makeResearch().responseInput, .keyboard, "the choice is kept after a restart")
+
+        XCTAssertTrue(research.save(session, participant: "P1", startedAt: Date(), finishedAt: Date(),
+                                    answeredWith: .keyboard))
+        XCTAssertTrue(research.save(session, participant: "P2", startedAt: Date().addingTimeInterval(1),
+                                    finishedAt: Date().addingTimeInterval(2)))
+        XCTAssertEqual(research.sessions.map(\.environment.responseInput), [.touch, .keyboard])
+        let typed = try XCTUnwrap(research.sessions.last)
+        XCTAssertTrue(typed.environment.responseClock.contains("UIPress"))
+        XCTAssertTrue(research.sessions[0].environment.responseClock.contains("UITouch"))
+        XCTAssertEqual(SessionRecord.Environment.onsetClock, typed.environment.onsetClock)
     }
 
     func testTheExportComesWithACodebook() throws {

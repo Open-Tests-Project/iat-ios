@@ -313,6 +313,13 @@ Pass `timePoint:` to label when in a study the session took place ("before",
 "after", "2"). It is stored trimmed as `timePoint` in the JSON, left out when
 empty, and written to the column `time_point` of both CSV files.
 
+Set `responseInput` of the environment to say what the participant answered
+with: `touch`, the two buttons on the screen, or `keyboard`, two keys of a
+hardware keyboard. It is stored as `environment.responseInput` in the JSON and
+written to the column `response_input` of both CSV files. Records written
+before there was a choice do not have it; they were answered on the screen,
+and the CSV files say `touch` for them.
+
 ### What is recorded for each trial
 
 | Field (CSV column) | Meaning |

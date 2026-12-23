@@ -75,10 +75,17 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         public var onsetClock: String
         /// How responses were timestamped, in words.
         public var responseClock: String
+        /// What the participant answered with. Missing in records written
+        /// before there was a choice, which were all answered on the touch
+        /// screen: read `input` for the value with that default.
+        public var responseInput: ResponseInput?
+
+        /// What the participant answered with; the touch screen when the record does not say.
+        public var input: ResponseInput { responseInput ?? .touch }
 
         public init(app: String, appVersion: String, appBuild: String, deviceModel: String,
                     system: String, systemVersion: String, displayHz: Double?,
-                    onsetClock: String, responseClock: String) {
+                    onsetClock: String, responseClock: String, responseInput: ResponseInput? = nil) {
             self.app = app
             self.appVersion = appVersion
             self.appBuild = appBuild
@@ -88,7 +95,16 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
             self.displayHz = displayHz
             self.onsetClock = onsetClock
             self.responseClock = responseClock
+            self.responseInput = responseInput
         }
+    }
+
+    /// What a participant answers with.
+    public enum ResponseInput: String, Codable, Sendable, CaseIterable {
+        /// The two buttons on the touch screen.
+        case touch
+        /// Two keys of a hardware keyboard.
+        case keyboard
     }
 
     /// Builds the record of a session. The session should be finished; an
@@ -210,7 +226,7 @@ extension SessionRecord {
         "session_id", "participant", "test_id", "test_version", "language", "started_at",
         "reference_pairing_first", "block", "block_scored", "block_left", "block_right",
         "trial", "stimulus", "category", "role", "correct_side",
-        "onset_ms", "first_latency_ms", "latency_ms", "errors", "time_point",
+        "onset_ms", "first_latency_ms", "latency_ms", "errors", "time_point", "response_input",
     ]
 
     /// The columns of the sessions file. `pairs` is the largest number of
@@ -222,7 +238,7 @@ extension SessionRecord {
             "duration_s", "reference_pairing_first", "left_target", "left_attribute",
             "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
             "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
-            "test_file_sha256", "time_point",
+            "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
         ] + (1...max(2, pairs)).map { "d_pair_\($0)" }
     }
@@ -249,7 +265,7 @@ extension SessionRecord {
                     trial.correctSide.rawValue,
                     number(trial.onsetMs, decimals: 1), number(trial.firstLatencyMs, decimals: 1),
                     number(trial.latencyMs, decimals: 1), String(trial.errors),
-                    record.timePoint ?? "",
+                    record.timePoint ?? "", record.environment.input.rawValue,
                 ])
             }
         }
@@ -279,7 +295,7 @@ extension SessionRecord {
                 environment.deviceModel, environment.system, environment.systemVersion,
                 environment.displayHz.map { number($0, decimals: 0) } ?? "",
                 environment.appVersion, environment.appBuild,
-                record.test.fileSHA256 ?? "", record.timePoint ?? "",
+                record.test.fileSHA256 ?? "", record.timePoint ?? "", environment.input.rawValue,
                 decimals6(quality.errorRate), String(quality.slowTrials),
                 quality.meanLatencyMs.map { number($0, decimals: 1) } ?? "",
                 decimals6(quality.dOdd), decimals6(quality.dEven),

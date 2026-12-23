@@ -13,10 +13,15 @@ extension SessionRecord.Environment {
     /// How the test screens timestamp a stimulus.
     static let onsetClock = "CADisplayLink.targetTimestamp of the first frame after the stimulus was set (resolution: one display frame)"
     /// How the test screens timestamp a response.
-    static let responseClock = "UITouch.timestamp at touch-down on the response button (same time base as the onset)"
+    static func responseClock(for input: SessionRecord.ResponseInput) -> String {
+        switch input {
+        case .touch: "UITouch.timestamp at touch-down on the response button (same time base as the onset)"
+        case .keyboard: "UIPress.timestamp at key-down of the E or I key of a hardware keyboard (same time base as the onset; the keyboard's own delay is not measured)"
+        }
+    }
 
     @MainActor
-    static var current: SessionRecord.Environment {
+    static func current(answeredWith input: SessionRecord.ResponseInput) -> SessionRecord.Environment {
         let info = Bundle.main.infoDictionary ?? [:]
         return SessionRecord.Environment(
             app: Bundle.main.bundleIdentifier ?? "iat",
@@ -27,7 +32,8 @@ extension SessionRecord.Environment {
             systemVersion: UIDevice.current.systemVersion,
             displayHz: Double(UIScreen.main.maximumFramesPerSecond),
             onsetClock: onsetClock,
-            responseClock: responseClock)
+            responseClock: responseClock(for: input),
+            responseInput: input)
     }
 
     /// The hardware identifier, such as `iPhone17,3`. In the simulator, the

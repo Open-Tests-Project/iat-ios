@@ -121,6 +121,16 @@ struct ResearchSettingsView: View {
                     } footer: {
                         Text(strings.timePointFooter)
                     }
+
+                    Section {
+                        Picker(strings.answers, selection: $research.chosenResponseInput) {
+                            Text(strings.answersTouch).tag(SessionRecord.ResponseInput.touch)
+                            Text(strings.answersKeyboard).tag(SessionRecord.ResponseInput.keyboard)
+                        }
+                        .accessibilityIdentifier("answersPicker")
+                    } footer: {
+                        Text(strings.answersFooter)
+                    }
                 }
 
                 // Sessions stay reachable after research mode is switched off,

@@ -35,8 +35,8 @@ struct TestPicker: View {
     }
 }
 
-/// Tells whoever holds the device that sessions are being saved, and with
-/// which time point when the researcher set one.
+/// Tells whoever holds the device that sessions are being saved, with which
+/// time point when the researcher set one, and when the keyboard answers.
 struct ResearchBadge: View {
     @Environment(AppModel.self) private var model
     @Environment(ResearchModel.self) private var research
@@ -56,6 +56,12 @@ struct ResearchBadge: View {
                     .font(.footnote)
                     .foregroundStyle(.readableSecondary)
                     .accessibilityIdentifier("timePointNote")
+            }
+            if research.responseInput == .keyboard {
+                Text(strings.answersNote)
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
+                    .accessibilityIdentifier("answersNote")
             }
         }
     }

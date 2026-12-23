@@ -78,6 +78,11 @@ extension Cucumber: @retroactive StepImplementation {
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
         }
 
+        // The app takes a keyboard to be connected; the scenario types the keys.
+        Given("the app runs short sessions in {word} with a keyboard") { match, _ in
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES", "-UITestKeyboard", "YES"])
+        }
+
         // "Import a test" in the settings then takes this file, without the system's file picker.
         Given("the app runs short sessions in {word} with the file {string} to import") { match, _ in
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"],
@@ -154,6 +159,42 @@ extension Cucumber: @retroactive StepImplementation {
             play { result.exists }
         }
 
+        // The same with the keys: E for the left, I for the right, the space bar to go on.
+        When("I complete every block with the keyboard, correcting my mistakes") { _, _ in
+            let result = app.descendants(matching: .any)["resultPage"]
+            let stimulus = app.staticTexts["stimulus"]
+            let errorX = app.images["errorX"]
+            let instructions = app.buttons["continueButton"]
+            let deadline = Date().addingTimeInterval(10 * 60)
+            while !result.exists {
+                guard Date() < deadline else {
+                    return XCTFail("session did not get there in time (after \(trials) trials)")
+                }
+                if instructions.exists {
+                    app.typeKey(.space, modifierFlags: [])
+                    continue
+                }
+                guard stimulus.waitForExistence(timeout: 1) else { continue }
+                Thread.sleep(forTimeInterval: 0.35)
+                app.typeKey("e", modifierFlags: [])
+                if errorX.waitForExistence(timeout: 0.4) {
+                    app.typeKey("i", modifierFlags: [])
+                }
+                trials += 1
+            }
+        }
+
+        When("I tap where the left button would be") { _, _ in
+            let hint = app.descendants(matching: .any)["leftKey"].firstMatch
+            XCTAssertTrue(hint.waitForExistence(timeout: 5), "no key hint on the left")
+            hint.tap()
+        }
+
+        Then("the word is still there and no mistake is shown") { _, _ in
+            XCTAssertTrue(app.staticTexts["stimulus"].exists)
+            XCTAssertFalse(app.images["errorX"].waitForExistence(timeout: 0.6))
+        }
+
         When("I play until the instructions of block {int}") { match, _ in
             let block = try match.first(\.int)
             let progress = app.staticTexts["blockProgress"]
@@ -189,6 +230,19 @@ extension Cucumber: @retroactive StepImplementation {
                    issue.element?.identifier == "dScore" { return true }
                 issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
                 return true // collect them all, then fail once with the list
+            }
+            XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+        }
+
+        // During the trials the text grows with the text size only up to a
+        // point, so that the labels, the word and the buttons always fit
+        // without scrolling. The audit reports that for every text; the rest
+        // of what it checks is asked here.
+        Then("the trial screen passes the accessibility audit") { _, _ in
+            var issues: [String] = []
+            try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
+                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
+                return true
             }
             XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
         }

@@ -149,6 +149,8 @@ struct SessionDetailView: View {
                 if let timePoint = record.timePoint {
                     LabeledContent(strings.timePoint, value: timePoint)
                 }
+                LabeledContent(strings.answers,
+                               value: record.environment.input == .keyboard ? strings.answersKeyboard : strings.answersTouch)
             }
             Section {
                 LabeledContent(strings.score,

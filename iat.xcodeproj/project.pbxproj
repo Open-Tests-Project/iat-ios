@@ -12,6 +12,7 @@
 		DD00332026122100000001 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00132026122100000001 /* ResultView.swift */; };
 		DD00322026122100000001 /* TestFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00122026122100000001 /* TestFlowView.swift */; };
 		DD00312026122100000001 /* ResponseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00112026122100000001 /* ResponseButton.swift */; };
+		DD00312026122300000091 /* KeyCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00112026122300000091 /* KeyCatcher.swift */; };
 		DD00302026122100000001 /* TestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00102026122100000001 /* TestRunner.swift */; };
 		CC00302026122100000001 /* IATApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00102026122100000001 /* IATApp.swift */; };
 		CC00312026122100000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00112026122100000001 /* AppModel.swift */; };
@@ -69,6 +70,7 @@
 		DD00132026122100000001 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
 		DD00122026122100000001 /* TestFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestFlowView.swift; sourceTree = "<group>"; };
 		DD00112026122100000001 /* ResponseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseButton.swift; sourceTree = "<group>"; };
+		DD00112026122300000091 /* KeyCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCatcher.swift; sourceTree = "<group>"; };
 		DD00102026122100000001 /* TestRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestRunner.swift; sourceTree = "<group>"; };
 		CC00102026122100000001 /* IATApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IATApp.swift; sourceTree = "<group>"; };
 		CC00112026122100000001 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -248,6 +250,7 @@
 				DD00602026122100000001 /* ScoreScale.swift */,
 				DD00122026122100000001 /* TestFlowView.swift */,
 				DD00112026122100000001 /* ResponseButton.swift */,
+				DD00112026122300000091 /* KeyCatcher.swift */,
 				DD00102026122100000001 /* TestRunner.swift */,
 			);
 			path = App;
@@ -411,6 +414,7 @@
 				DD00612026122100000001 /* ScoreScale.swift in Sources */,
 				DD00322026122100000001 /* TestFlowView.swift in Sources */,
 				DD00312026122100000001 /* ResponseButton.swift in Sources */,
+				DD00312026122300000091 /* KeyCatcher.swift in Sources */,
 				DD00302026122100000001 /* TestRunner.swift in Sources */,
 				DD0030002026122100000001 /* ResearchModel.swift in Sources */,
 				DD0030012026122100000001 /* ResearchEnvironment.swift in Sources */,

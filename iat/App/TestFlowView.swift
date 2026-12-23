@@ -19,11 +19,12 @@ struct TestFlowView: View {
     private let onClose: () -> Void
 
     init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
-         participant: String, isTrialRun: Bool = false, onClose: @escaping () -> Void) {
+         participant: String, responseInput: SessionRecord.ResponseInput = .touch,
+         isTrialRun: Bool = false, onClose: @escaping () -> Void) {
         self.isTrialRun = isTrialRun
         _runner = State(initialValue: TestRunner(
             definition: definition, language: language,
-            pairingOrder: pairingOrder, participant: participant))
+            pairingOrder: pairingOrder, participant: participant, input: responseInput))
         self.onClose = onClose
     }
 
@@ -38,7 +39,7 @@ struct TestFlowView: View {
                     BlockHeader(number: index + 1, of: runner.session.plan.blocks.count,
                                 block: block, or: runner.texts.or)
                     if runner.isShowingInstructions {
-                        InstructionsView(text: block.instructions,
+                        InstructionsView(text: instructions(of: block),
                                          continueTitle: runner.texts.continue,
                                          onContinue: runner.startBlock,
                                          onStop: { confirmsStop = true },
@@ -50,6 +51,12 @@ struct TestFlowView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .frame(maxWidth: 900)
+                .background {
+                    if runner.input == .keyboard {
+                        KeyCatcher(keys: [.keyboardE, .keyboardI, .keyboardSpacebar], onKey: pressed)
+                            .accessibilityHidden(true)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -77,7 +84,27 @@ struct TestFlowView: View {
             guard let finishedAt, !isTrialRun else { return }
             // Kept only in research mode; does nothing otherwise.
             research.save(runner.session, participant: runner.participant,
-                          startedAt: runner.startedAt, finishedAt: finishedAt)
+                          startedAt: runner.startedAt, finishedAt: finishedAt,
+                          answeredWith: runner.input)
+        }
+    }
+
+    /// In a session answered with the keyboard, the instructions of every block
+    /// start by saying which keys stand for the buttons they speak of.
+    private func instructions(of block: SessionPlan.Block) -> String {
+        guard runner.input == .keyboard else { return block.instructions }
+        return ResearchStrings.for(model.language).keyboardInstructions + "\n" + block.instructions
+    }
+
+    /// A key of the keyboard went down at `time`: E answers left and I right;
+    /// the space bar leaves the instructions.
+    private func pressed(_ key: UIKeyboardHIDUsage, at time: TimeInterval) {
+        guard !confirmsStop else { return }
+        switch key {
+        case .keyboardE: runner.respond(.left, at: time, from: .keyboard)
+        case .keyboardI: runner.respond(.right, at: time, from: .keyboard)
+        case .keyboardSpacebar: runner.startBlock()
+        default: break
         }
     }
 }
@@ -127,6 +154,31 @@ private struct LabelColumn: View {
         }
         .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// In a session answered with the keyboard, the place of a response button:
+/// the key to press and the side it stands for. It does not answer a touch.
+private struct KeyHint: View {
+    let key: String
+    let title: String
+    let identifier: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(key)
+                .font(.title.weight(.semibold).monospaced())
+                .frame(minWidth: 48, minHeight: 48)
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.6), lineWidth: 1.5))
+            Text(title)
+                .font(.title3.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier)
     }
 }
 
@@ -236,11 +288,17 @@ private struct TrialView: View {
             .frame(height: errorSize * 1.4)
             Spacer()
             HStack(spacing: 16) {
-                ResponseButton(title: runner.texts.left, identifier: "leftButton") { time in
-                    runner.respond(.left, at: time)
-                }
-                ResponseButton(title: runner.texts.right, identifier: "rightButton") { time in
-                    runner.respond(.right, at: time)
+                if runner.input == .keyboard {
+                    // The keys answer; these only say which key is which side.
+                    KeyHint(key: "E", title: runner.texts.left, identifier: "leftKey")
+                    KeyHint(key: "I", title: runner.texts.right, identifier: "rightKey")
+                } else {
+                    ResponseButton(title: runner.texts.left, identifier: "leftButton") { time in
+                        runner.respond(.left, at: time)
+                    }
+                    ResponseButton(title: runner.texts.right, identifier: "rightButton") { time in
+                        runner.respond(.right, at: time)
+                    }
                 }
             }
             .frame(height: min(buttonHeight, 200))

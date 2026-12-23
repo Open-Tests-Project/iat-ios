@@ -488,6 +488,32 @@ struct CodebookTests {
         #expect(trials.dropFirst().allSatisfy { $0[column] == "before" })
     }
 
+    @Test func theWayOfAnsweringIsSavedAndExported() throws {
+        let session = try finishedSession()
+        var keyboard = environment
+        keyboard.responseInput = .keyboard
+        let typed = SessionRecord(session: session, participant: "P01", startedAt: start,
+                                  finishedAt: start.addingTimeInterval(300), environment: keyboard)
+        #expect(typed.environment.input == .keyboard)
+        #expect(try SessionRecord.load(from: typed.jsonData()) == typed)
+
+        // Records written before there was a choice do not say: they were answered on the screen.
+        let touched = record(session)
+        #expect(touched.environment.responseInput == nil)
+        #expect(touched.environment.input == .touch)
+        #expect(try SessionRecord.load(from: touched.jsonData()) == touched)
+        // Such a record is written back as it was, without the field.
+        #expect(!String(decoding: try touched.jsonData(), as: UTF8.self).contains("responseInput"))
+        #expect(String(decoding: try typed.jsonData(), as: UTF8.self).contains("\"responseInput\" : \"keyboard\""))
+
+        let sessions = parseCSV(SessionRecord.sessionsCSV([typed, touched]))
+        let column = try #require(sessions[0].firstIndex(of: "response_input"))
+        #expect(Set(sessions.dropFirst().map { $0[column] }) == ["keyboard", "touch"])
+        let trials = parseCSV(SessionRecord.trialsCSV([typed]))
+        let trialColumn = try #require(trials[0].firstIndex(of: "response_input"))
+        #expect(trials.dropFirst().allSatisfy { $0[trialColumn] == "keyboard" })
+    }
+
     @Test func theSessionsFileCarriesTheQualityFigures() throws {
         let r = record(try finishedSession())
         let rows = parseCSV(SessionRecord.sessionsCSV([r]))

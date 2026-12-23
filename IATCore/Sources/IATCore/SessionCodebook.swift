@@ -34,6 +34,7 @@ extension SessionRecord {
         "reference_pairing_first": (.flag, "1 when the first scored block paired the reference target with the reference attribute, 0 when it showed the reversed pairing first."),
         "errors": (.integer, "Wrong responses. In the trials file: before the correct response of this trial. In the sessions file: in the whole session, all blocks."),
         "time_point": (.text, "The researcher's label for when in the study the session took place (for example before, after, 2). Empty when none was set."),
+        "response_input": (.text, "What the participant answered with: touch (the two buttons on the screen) or keyboard (two keys of a hardware keyboard)."),
     ]
 
     private static let trialsOnly: [String: (CodebookEntry.Kind, String)] = [

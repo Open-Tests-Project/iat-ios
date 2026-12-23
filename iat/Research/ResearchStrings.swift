@@ -39,6 +39,16 @@ struct ResearchStrings {
     var timePoint: String
     var timePointNone: String
     var timePointFooter: String
+    var answers: String
+    var answersTouch: String
+    var answersKeyboard: String
+    var answersFooter: String
+    /// On the first screen, while the keyboard is chosen.
+    var answersNote: String
+    /// Added to the instructions of every block of a session answered with the keyboard.
+    var keyboardInstructions: String
+    var noKeyboard: String
+    var noKeyboardMessage: String
     var reliability: String
     /// "%@ (%d sessions)", with the test's name and the number of sessions.
     var reliabilityRow: String
@@ -96,6 +106,14 @@ struct ResearchStrings {
         timePoint: "Time point",
         timePointNone: "None",
         timePointFooter: "A label saved with every session from now on, for example “before”, “after” or “2”. Leave it empty for none.",
+        answers: "Answers",
+        answersTouch: "Touch screen",
+        answersKeyboard: "Keyboard",
+        answersFooter: "With a keyboard connected to the device, the participant answers with the E key for the left and the I key for the right, and the buttons on the screen do not answer. Every session says which of the two it was answered with.",
+        answersNote: "Answers: keyboard (E and I)",
+        keyboardInstructions: "In this session you answer with the keyboard. The E key is the button on the left and the I key is the button on the right. Press the space bar to go on.",
+        noKeyboard: "No keyboard connected",
+        noKeyboardMessage: "This device is set to take the answers from a keyboard. Connect one, or choose the touch screen in the settings.",
         reliability: "Split-half reliability",
         reliabilityRow: "%@ (%d sessions)",
         reliabilityFooter: "For each session the odd-numbered and the even-numbered trials are scored separately. The correlation between the two scores over the sessions, stepped up with the Spearman–Brown formula, is shown for a test with 10 or more scored sessions. With few sessions it is uncertain.",
@@ -146,6 +164,14 @@ struct ResearchStrings {
         timePoint: "Momento della rilevazione",
         timePointNone: "Nessuno",
         timePointFooter: "Un'etichetta salvata con ogni sessione da ora in poi, per esempio “prima”, “dopo” o “2”. Lasciatela vuota per non usarla.",
+        answers: "Risposte",
+        answersTouch: "Touchscreen",
+        answersKeyboard: "Tastiera",
+        answersFooter: "Con una tastiera collegata al dispositivo, il partecipante risponde con il tasto E per la sinistra e il tasto I per la destra, e i pulsanti sullo schermo non rispondono. Ogni sessione dice con quale dei due si è risposto.",
+        answersNote: "Risposte: tastiera (E e I)",
+        keyboardInstructions: "In questa sessione si risponde con la tastiera. Il tasto E è il pulsante di sinistra e il tasto I è il pulsante di destra. Premete la barra spaziatrice per continuare.",
+        noKeyboard: "Nessuna tastiera collegata",
+        noKeyboardMessage: "Questo dispositivo è impostato per ricevere le risposte da una tastiera. Collegatene una, oppure scegliete il touchscreen nelle impostazioni.",
         reliability: "Affidabilità split-half",
         reliabilityRow: "%@ (%d sessioni)",
         reliabilityFooter: "Per ogni sessione le prove dispari e le prove pari ricevono un punteggio ciascuna. La correlazione fra i due punteggi nelle sessioni, corretta con la formula di Spearman-Brown, è mostrata per un test con almeno 10 sessioni con punteggio. Con poche sessioni è incerta.",

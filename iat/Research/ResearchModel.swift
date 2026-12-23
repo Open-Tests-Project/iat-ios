@@ -18,6 +18,7 @@ final class ResearchModel {
         static let showsScore = "researchShowsScore"
         static let pairingOrder = "researchPairingOrder"
         static let timePoint = "researchTimePoint"
+        static let responseInput = "researchResponseInput"
     }
 
     /// Saves every finished session on the device.
@@ -41,6 +42,11 @@ final class ResearchModel {
         didSet { defaults.set(timePoint, forKey: Key.timePoint) }
     }
 
+    /// What the participants of the next sessions answer with, as the researcher chose.
+    var chosenResponseInput: SessionRecord.ResponseInput {
+        didSet { defaults.set(chosenResponseInput.rawValue, forKey: Key.responseInput) }
+    }
+
     /// Newest first.
     private(set) var sessions: [SessionRecord] = []
 
@@ -58,6 +64,8 @@ final class ResearchModel {
         self.showsScoreToParticipant = defaults.bool(forKey: Key.showsScore)
         self.chosenPairingOrder = defaults.string(forKey: Key.pairingOrder).flatMap(PairingOrder.init) ?? .random
         self.timePoint = defaults.string(forKey: Key.timePoint) ?? ""
+        self.chosenResponseInput = defaults.string(forKey: Key.responseInput)
+            .flatMap(SessionRecord.ResponseInput.init) ?? .touch
         self.sessions = archive.loadAll()
     }
 
@@ -80,6 +88,10 @@ final class ResearchModel {
         return isEnabled && !label.isEmpty ? label : nil
     }
 
+    /// What the next session is answered with: the researcher's choice in
+    /// research mode, the touch screen otherwise.
+    var responseInput: SessionRecord.ResponseInput { isEnabled ? chosenResponseInput : .touch }
+
     /// Sets the device up for a study: research mode on, and the settings the
     /// study file gives. A setting the file leaves out stays as it is.
     func apply(_ study: StudySettings) {
@@ -93,12 +105,13 @@ final class ResearchModel {
     /// Saves a finished session. Does nothing outside research mode.
     /// Returns whether the session was written.
     @discardableResult
-    func save(_ session: Session, participant: String, startedAt: Date, finishedAt: Date) -> Bool {
+    func save(_ session: Session, participant: String, startedAt: Date, finishedAt: Date,
+              answeredWith input: SessionRecord.ResponseInput = .touch) -> Bool {
         guard isEnabled else { return false }
         let record = SessionRecord(
             session: session,
             participant: participant.trimmingCharacters(in: .whitespacesAndNewlines),
-            startedAt: startedAt, finishedAt: finishedAt, environment: .current,
+            startedAt: startedAt, finishedAt: finishedAt, environment: .current(answeredWith: input),
             testFileSHA256: testFileSHA256(session.definition.id), timePoint: currentTimePoint)
         do {
             try archive.save(record)

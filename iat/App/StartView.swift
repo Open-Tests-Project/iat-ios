@@ -14,6 +14,7 @@ struct StartView: View {
     @State private var showsInfo = false
     @State private var showsSettings = false
     @State private var launch: TestLaunch?
+    @State private var missesKeyboard = false
     @FocusState private var nameFieldFocused: Bool
 
     var body: some View {
@@ -109,16 +110,28 @@ struct StartView: View {
                          language: launch.language,
                          pairingOrder: launch.pairingOrder,
                          participant: launch.participant,
+                         responseInput: launch.responseInput,
                          onClose: { self.launch = nil })
+        }
+        .alert(ResearchStrings.for(model.language).noKeyboard, isPresented: $missesKeyboard) {
+            Button("OK") {}
+        } message: {
+            Text(ResearchStrings.for(model.language).noKeyboardMessage)
         }
     }
 
     private func start() {
         nameFieldFocused = false
+        // Without a keyboard nobody could answer, and a session cannot be left half-way through a block.
+        guard research.responseInput == .touch || HardwareKeyboard.isConnected else {
+            missesKeyboard = true
+            return
+        }
         launch = TestLaunch(definition: UITestSupport.definitionForSession(model.definition),
                             language: model.language,
                             pairingOrder: research.pairingOrder,
-                            participant: participantName)
+                            participant: participantName,
+                            responseInput: research.responseInput)
     }
 }
 
@@ -129,6 +142,7 @@ private struct TestLaunch: Identifiable {
     let language: String
     let pairingOrder: PairingOrder
     let participant: String
+    let responseInput: SessionRecord.ResponseInput
 }
 
 #Preview("English") {

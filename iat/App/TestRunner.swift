@@ -11,7 +11,8 @@
 //    During a block a display link keeps the screen at its highest refresh
 //    rate (120 Hz on ProMotion iPhones, with CADisableMinimumFrameDurationOnPhone
 //    in Info.plist; otherwise iOS caps display links there at 60 Hz);
-//  - response: the UITouch timestamp at touch-down on a response button.
+//  - response: the UITouch timestamp at touch-down on a response button, or,
+//    in a session answered with a keyboard, the UIPress timestamp at key-down.
 //  See ResearchEnvironment.swift, which records the same in exported sessions.
 //
 
@@ -30,6 +31,8 @@ final class TestRunner {
     /// The last response was on the wrong side: show the red X.
     private(set) var showsError = false
     let participant: String
+    /// What this session is answered with; answers from anything else are ignored.
+    let input: SessionRecord.ResponseInput
     let startedAt: Date
     private(set) var finishedAt: Date?
 
@@ -38,10 +41,11 @@ final class TestRunner {
     @ObservationIgnored private var pendingStimulus: Task<Void, Never>?
 
     init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
-         participant: String, now: Date = Date()) {
+         participant: String, input: SessionRecord.ResponseInput = .touch, now: Date = Date()) {
         let plan = SessionPlan(definition: definition, language: language, pairingOrder: pairingOrder)
         self.session = Session(definition: definition, plan: plan)
         self.participant = participant
+        self.input = input
         self.startedAt = now
         self.interTrialInterval = .milliseconds(definition.interTrialIntervalMs)
     }
@@ -68,9 +72,10 @@ final class TestRunner {
         scheduleStimulus()
     }
 
-    /// A response button was touched down at `time` (seconds, CACurrentMediaTime clock).
-    func respond(_ side: Side, at time: TimeInterval) {
-        guard isStimulusVisible else { return }
+    /// A response button was touched down, or a response key pressed, at
+    /// `time` (seconds, CACurrentMediaTime clock).
+    func respond(_ side: Side, at time: TimeInterval, from source: SessionRecord.ResponseInput = .touch) {
+        guard source == input, isStimulusVisible else { return }
         switch session.respond(side, at: time) {
         case .incorrect:
             showsError = true

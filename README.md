@@ -51,6 +51,14 @@ the settings (the gear on the start screen). While it is on:
 - the researcher can label the **time point** of the next sessions
   ("before", "after", "2"); the label is saved with each session until it is
   changed;
+- the researcher can take the answers from a **hardware keyboard** in place of
+  the touch screen: the E key for the left and the I key for the right, the
+  space bar to leave the instructions. The buttons on the screen then do not
+  answer, a session does not start without a keyboard connected, and each
+  session says which of the two it was answered with. A key is known by its
+  place on the keyboard, whatever layout is chosen. The time of an answer is
+  the system's time stamp of the key going down; the delay the keyboard adds
+  before that is not measured;
 - **Saved sessions** lists the sessions and exports them through the share
   sheet as four files: `iat-trials-….csv` (one row per trial),
   `iat-sessions-….csv` (one row per session), `iat-sessions-….json`

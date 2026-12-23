@@ -34,6 +34,16 @@ enum UITestSupport {
         #endif
     }
 
+    /// With the launch argument `-UITestKeyboard YES` the app takes a keyboard
+    /// to be connected: a UI test types its keys without one.
+    static var pretendsAKeyboardIsConnected: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "UITestKeyboard")
+        #else
+        false
+        #endif
+    }
+
     /// The definition a session should run. With the launch argument
     /// `-UITestShortSession YES` every block shows each category once (22
     /// trials instead of 180 for a standard test, 14 for a single-target

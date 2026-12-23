@@ -49,10 +49,43 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         replaceText(in: field, with: try match.first(\.string))
     }
 
+    When("I choose to take the answers from the {word}") { match, _ in
+        // The choice has the app's language; the scenario names it in English.
+        let names = try match.first(\.word) == "keyboard" ? ["Keyboard", "Tastiera"] : ["Touch screen", "Touchscreen"]
+        let picker = app().descendants(matching: .any).matching(identifier: "answersPicker").firstMatch
+        XCTAssertTrue(reveal(picker, in: app()), "no choice of how to answer in the settings")
+        picker.tap()
+        let choice = app().buttons.matching(NSPredicate(format: "label IN %@", names)).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "the choice \(names[0]) is not offered")
+        choice.tap()
+    }
+
+    Then("the start screen says that the keyboard answers") { _, _ in
+        XCTAssertTrue(app().staticTexts["answersNote"].waitForExistence(timeout: 5))
+    }
+
+    Then("the instructions say which keys to press") { _, _ in
+        let text = app().staticTexts.matching(NSPredicate(format: "label CONTAINS 'E key' AND label CONTAINS 'I key'")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5), "the instructions do not name the keys")
+    }
+
+    Then("an alert says {string}") { match, _ in
+        XCTAssertTrue(app().alerts[try match.first(\.string)].waitForExistence(timeout: 5))
+    }
+
     Then("the start screen shows the time point {string}") { match, _ in
         let note = app().staticTexts["timePointNote"]
         XCTAssertTrue(note.waitForExistence(timeout: 5), "no time point on the start screen")
         XCTAssertTrue(note.label.hasSuffix(": " + (try match.first(\.string))), "the start screen says: \(note.label)")
+    }
+
+    // A list makes its rows as they come into view: one below the fold is not there until then.
+    Then("further down I see the text {string}") { match, _ in
+        let text = try match.first(\.string)
+        let row = app().staticTexts[text].firstMatch
+        // The title of a row cannot be tapped on its own, so only its being there is asked.
+        for _ in 0..<6 where !row.waitForExistence(timeout: 1) { app().swipeUp(velocity: .slow) }
+        XCTAssertTrue(row.exists, "text not shown: \(text)")
     }
 
     // A row of the session's details reads as its title followed by its value.
