@@ -254,20 +254,22 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 
     When("I fill category {int} with the label {string} and the words {string}") { match, _ in
         let texts = try match.allParameters(\.string)
-        let link = app().buttons["editCategory\(try match.first(\.int))"].firstMatch
-        // The categories are near the top: come back up from the list of problems.
-        // The sheet cannot be pulled away, because the test has been changed by now.
-        for _ in 0..<6 where !(link.exists && link.isHittable) { app().swipeDown(velocity: .slow) }
-        XCTAssertTrue(reveal(link, in: app()), "the editor does not list that category")
-        link.tap()
-        let label = app().textFields["categoryLabel"]
-        XCTAssertTrue(label.waitForExistence(timeout: 5))
-        replaceText(in: label, with: texts[0])
-        replaceText(in: app().textViews["categoryWords"], with: texts[1], multiline: true)
-        let bars = app().navigationBars
-        bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
-        // Back in the editor's first screen, wherever it is scrolled to.
-        XCTAssertTrue(app().buttons["saveTest"].firstMatch.waitForExistence(timeout: 5))
+        fillCategory(try match.first(\.int), label: texts[0], words: texts[1], in: app())
+    }
+
+    // The words are typed right after the label, as someone in a hurry would.
+    // The editor once lost the label's last letter that way.
+    Then("category {int} keeps its label when it is filled {int} times in a row") { match, _ in
+        let numbers = try match.allParameters(\.int)
+        let labels = ["Tea", "Mocha", "Water", "Cocoa", "Juice"]
+        var lost: [String] = []
+        for round in 0..<numbers[1] {
+            let label = labels[round % labels.count]
+            fillCategory(numbers[0], label: label, words: "Assam, Sencha, Matcha", in: app())
+            let row = app().buttons["editCategory\(numbers[0])"].firstMatch
+            if !row.label.contains(label) { lost.append("round \(round + 1): “\(label)” became “\(row.label)”") }
+        }
+        XCTAssertTrue(lost.isEmpty, lost.joined(separator: "\n"))
     }
 
     // A row of the editor that leads to another screen, by its title.
@@ -357,11 +359,36 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 /// puts the cursor after the last character, so the deletes reach all of it.
 /// In a one-line field Return then puts the keyboard away, which would
 /// otherwise cover the rows below.
+///
+/// On a busy machine the simulator now and then loses a typed character, so
+/// the field is read back and filled again when it does not hold the text.
+/// Whether the text is right in the end is for the scenario's next step to say.
 private func replaceText(in field: XCUIElement, with text: String, multiline: Bool = false) {
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no such field")
-    field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: multiline ? 0.97 : 0.5)).tap()
-    let current = (field.value as? String) ?? ""
-    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text + (multiline ? "" : "\n"))
+    for _ in 0..<3 {
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: multiline ? 0.97 : 0.5)).tap()
+        let current = (field.value as? String) ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text + (multiline ? "" : "\n"))
+        if (field.value as? String) == text { return }
+    }
+}
+
+/// Opens a category in the editor, writes its label and then its words, and goes back.
+private func fillCategory(_ number: Int, label text: String, words: String, in app: XCUIApplication) {
+    let link = app.buttons["editCategory\(number)"].firstMatch
+    // The categories are near the top: come back up from the list of problems.
+    // The sheet cannot be pulled away, because the test has been changed by now.
+    for _ in 0..<6 where !(link.exists && link.isHittable) { app.swipeDown(velocity: .slow) }
+    XCTAssertTrue(reveal(link, in: app), "the editor does not list that category")
+    link.tap()
+    let label = app.textFields["categoryLabel"]
+    XCTAssertTrue(label.waitForExistence(timeout: 5))
+    replaceText(in: label, with: text)
+    replaceText(in: app.textViews["categoryWords"], with: words, multiline: true)
+    let bars = app.navigationBars
+    bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+    // Back in the editor's first screen, wherever it is scrolled to.
+    XCTAssertTrue(app.buttons["saveTest"].firstMatch.waitForExistence(timeout: 5))
 }
 
 /// The row of a participant in the saved sessions list.

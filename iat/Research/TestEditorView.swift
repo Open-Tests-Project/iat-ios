@@ -23,11 +23,40 @@ struct EditorSession: Identifiable {
     }
 }
 
-struct TestEditorView: View {
+/// The test being written, held by reference.
+///
+/// Every screen of the editor changes the draft as it is at that moment. With
+/// a binding to a value, a screen that had not been drawn again yet could
+/// change an older copy and write it back: typing the words of a category
+/// right after its label could take the label's last letter away.
+@MainActor
+@Observable
+final class DraftStore {
+    var draft: TestDraft
+
+    init(_ draft: TestDraft) {
+        self.draft = draft
+    }
+}
+
+/// A screen of the editor: it reads and changes the draft through the store.
+@MainActor
+private protocol EditsDraft {
+    var store: DraftStore { get }
+}
+
+extension EditsDraft {
+    var draft: TestDraft {
+        get { store.draft }
+        nonmutating set { store.draft = newValue }
+    }
+}
+
+struct TestEditorView: View, EditsDraft {
     @Environment(AppModel.self) private var model
     @Environment(TestLibrary.self) private var library
     @Environment(\.dismiss) private var dismiss
-    @State private var draft: TestDraft
+    @State fileprivate var store: DraftStore
     @State private var language: String
     @State private var trial: TrialRun?
     @State private var confirmsDiscard = false
@@ -42,7 +71,7 @@ struct TestEditorView: View {
     }
 
     init(session: EditorSession) {
-        _draft = State(initialValue: session.draft)
+        _store = State(initialValue: DraftStore(session.draft))
         _language = State(initialValue: session.language)
         original = session.draft
     }
@@ -87,7 +116,7 @@ struct TestEditorView: View {
                         .accessibilityIdentifier("editedLanguage")
                     }
                     NavigationLink {
-                        LanguagesEditor(draft: $draft, language: $language, strings: strings, appLanguage: model.language)
+                        LanguagesEditor(store: store, language: $language, strings: strings, appLanguage: model.language)
                     } label: {
                         LabeledContent(strings.languages) {
                             Text(definition.languages.joined(separator: ", ")).foregroundStyle(.readableSecondary)
@@ -99,7 +128,7 @@ struct TestEditorView: View {
                 Section {
                     ForEach(definition.categories.indices, id: \.self) { index in
                         NavigationLink {
-                            CategoryEditor(draft: $draft, index: index, language: language, strings: strings)
+                            CategoryEditor(store: store, index: index, language: language, strings: strings)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(strings.name(ofCategory: index, in: definition, language: language))
@@ -148,7 +177,7 @@ struct TestEditorView: View {
 
                 Section {
                     NavigationLink(strings.startScreen) {
-                        TextsEditor(draft: $draft, language: language, title: strings.startScreen, fields: [
+                        TextsEditor(store: store, language: language, title: strings.startScreen, fields: [
                             .init(strings.description, id: "textAbout", lines: true, about: true),
                             .init(strings.testType, \.testType, id: "textTestType"),
                             .init(strings.askName, \.enterParticipantName, id: "textAskName"),
@@ -157,15 +186,15 @@ struct TestEditorView: View {
                     }
                     .accessibilityIdentifier("editStartScreen")
                     NavigationLink(strings.instructions) {
-                        InstructionsEditor(draft: $draft, language: language, strings: strings)
+                        InstructionsEditor(store: store, language: language, strings: strings)
                     }
                     .accessibilityIdentifier("editInstructions")
                     NavigationLink(strings.result) {
-                        ResultTextsEditor(draft: $draft, language: language, strings: strings)
+                        ResultTextsEditor(store: store, language: language, strings: strings)
                     }
                     .accessibilityIdentifier("editResult")
                     NavigationLink(strings.buttons) {
-                        TextsEditor(draft: $draft, language: language, title: strings.buttons, fields: [
+                        TextsEditor(store: store, language: language, title: strings.buttons, fields: [
                             .init(strings.continueButton, \.continue, id: "textContinue"),
                             .init(strings.leftButton, \.left, id: "textLeft"),
                             .init(strings.rightButton, \.right, id: "textRight"),
@@ -355,12 +384,15 @@ private struct EditorField: View {
             .accessibilityIdentifier(id)
         }
         .onChange(of: text) { _, new in
+            var typed = new
             if !lines, !box, new.contains(where: \.isNewline) {
-                text = new.filter { !$0.isNewline }
+                // Return ends the editing. The letters that came with it are
+                // handed over here and now, not left to a later change.
+                typed = new.filter { !$0.isNewline }
+                text = typed
                 isFocused = false
-            } else if new != value {
-                onEdit(new)
             }
+            if typed != value { onEdit(typed) }
         }
         .onChange(of: value) { old, new in
             // Take the draft's value only when the field was in step with it:
@@ -466,8 +498,8 @@ private struct IssueList: View {
 
 // MARK: - Screens
 
-private struct CategoryEditor: View {
-    @Binding var draft: TestDraft
+private struct CategoryEditor: View, EditsDraft {
+    let store: DraftStore
     let index: Int
     let language: String
     let strings: EditorStrings
@@ -502,7 +534,7 @@ private struct CategoryEditor: View {
 }
 
 /// A screen of plain text fields of one language.
-private struct TextsEditor: View {
+private struct TextsEditor: View, EditsDraft {
     struct Field: Identifiable {
         let title: String
         let path: WritableKeyPath<TestDefinition.Texts, String>?
@@ -518,7 +550,7 @@ private struct TextsEditor: View {
         }
     }
 
-    @Binding var draft: TestDraft
+    let store: DraftStore
     let language: String
     let title: String
     let fields: [Field]
@@ -552,8 +584,8 @@ private struct TextsEditor: View {
     }
 }
 
-private struct InstructionsEditor: View {
-    @Binding var draft: TestDraft
+private struct InstructionsEditor: View, EditsDraft {
+    let store: DraftStore
     let language: String
     let strings: EditorStrings
 
@@ -581,8 +613,8 @@ private struct InstructionsEditor: View {
     }
 }
 
-private struct ResultTextsEditor: View {
-    @Binding var draft: TestDraft
+private struct ResultTextsEditor: View, EditsDraft {
+    let store: DraftStore
     let language: String
     let strings: EditorStrings
 
@@ -635,8 +667,8 @@ private struct ResultTextsEditor: View {
     }
 }
 
-private struct LanguagesEditor: View {
-    @Binding var draft: TestDraft
+private struct LanguagesEditor: View, EditsDraft {
+    let store: DraftStore
     @Binding var language: String
     let strings: EditorStrings
     let appLanguage: String
