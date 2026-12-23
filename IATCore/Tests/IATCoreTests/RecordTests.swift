@@ -41,9 +41,10 @@ private func finishedSession(
 }
 
 private func record(_ session: Session, participant: String = "P01", id: UUID = UUID(),
-                    startedAt: Date = start, timePoint: String? = nil) -> SessionRecord {
+                    startedAt: Date = start, lasting duration: TimeInterval = 312.5,
+                    timePoint: String? = nil) -> SessionRecord {
     SessionRecord(session: session, participant: participant, startedAt: startedAt,
-                  finishedAt: startedAt.addingTimeInterval(312.5), environment: environment,
+                  finishedAt: startedAt.addingTimeInterval(duration), environment: environment,
                   timePoint: timePoint, id: id)
 }
 
@@ -407,6 +408,61 @@ struct QualityTests {
         #expect(reliability.correlation > 0.9)
         #expect(reliability.spearmanBrown > reliability.correlation)
         #expect(SplitHalfReliability(Array(records.suffix(2))) == nil)
+    }
+}
+
+@Suite("Duration of a session")
+struct DurationTests {
+    /// The duration in the sessions file of a session that starts `offset` ms
+    /// after the reference start and lasts `milliseconds`.
+    private func written(_ milliseconds: Int, startingAfter offset: Int = 0) throws -> String {
+        let session = try finishedSession()
+        let begin = start.addingTimeInterval(Double(offset) / 1000)
+        let finish = Date(timeIntervalSince1970: begin.timeIntervalSince1970 + Double(milliseconds) / 1000)
+        let saved = SessionRecord(session: session, participant: "P01", startedAt: begin, finishedAt: finish,
+                                  environment: environment)
+        #expect(saved.durationMilliseconds == Int64(milliseconds))
+        let rows = parseCSV(SessionRecord.sessionsCSV([saved]))
+        return try #require(Dictionary(uniqueKeysWithValues: zip(rows[0], rows[1]))["duration_s"])
+    }
+
+    @Test func isTheNearestTenthOfASecond() throws {
+        #expect(try written(312_500) == "312.5")
+        #expect(try written(312_449) == "312.4")
+        #expect(try written(312_451) == "312.5")
+        #expect(try written(0) == "0.0")
+        #expect(try written(49) == "0.0")
+        #expect(try written(59_960) == "60.0")
+    }
+
+    /// The difference of two dates is not an exact number of milliseconds, so
+    /// a duration that ends in 50 ms once went up or down by chance.
+    @Test func halfATenthAlwaysRoundsUp() throws {
+        #expect(try written(265_650) == "265.7")
+        #expect(try written(50) == "0.1")
+        let session = try finishedSession()
+        var down: [Int] = []
+        for step in 0..<2000 {
+            let milliseconds = 100_050 + step * 100          // 100.05 s, 100.15 s, …
+            let begin = start.addingTimeInterval(Double(step * 7919 % 1000) / 1000)
+            let finish = Date(timeIntervalSince1970: begin.timeIntervalSince1970 + Double(milliseconds) / 1000)
+            let saved = SessionRecord(session: session, participant: "P01", startedAt: begin, finishedAt: finish,
+                                      environment: environment)
+            let rows = parseCSV(SessionRecord.sessionsCSV([saved]))
+            let text = rows[1][rows[0].firstIndex(of: "duration_s") ?? 0]
+            let tenths = (milliseconds + 50) / 100
+            if text != "\(tenths / 10).\(tenths % 10)" { down.append(milliseconds) }
+        }
+        #expect(down.isEmpty, "\(down.count) of 2000 durations went down, the first \(down.first ?? 0) ms")
+    }
+
+    @Test func aClockSetBackGivesANegativeDuration() throws {
+        let session = try finishedSession()
+        let saved = SessionRecord(session: session, participant: "P01", startedAt: start,
+                                  finishedAt: start.addingTimeInterval(-0.25), environment: environment)
+        let rows = parseCSV(SessionRecord.sessionsCSV([saved]))
+        #expect(rows[1][rows[0].firstIndex(of: "duration_s") ?? 0] == "-0.2")
+        #expect(saved.durationSeconds == -0.25)
     }
 }
 

@@ -53,7 +53,7 @@ extension SessionRecord {
 
     private static let sessionsOnly: [String: (CodebookEntry.Kind, String)] = [
         "finished_at": (.timestamp, "When the session ended: ISO 8601, UTC, with milliseconds."),
-        "duration_s": (.number, "Seconds from the start of the session to its end."),
+        "duration_s": (.number, "Seconds from the start of the session to its end, to the nearest tenth; half a tenth rounds up."),
         "left_target": (.text, "Identifier of the target category that started on the left."),
         "left_attribute": (.text, "Identifier of the attribute category that started on the left."),
         "valid": (.flag, "1 when the session can be scored: not too many of its responses were faster than the fast limit of the scoring rules. Empty when no score could be computed (see score_error)."),

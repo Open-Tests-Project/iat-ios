@@ -128,7 +128,13 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         self.environment = environment
     }
 
-    public var durationSeconds: Double { finishedAt.timeIntervalSince(startedAt) }
+    /// From the start of the session to its end, in whole milliseconds, as the
+    /// two times are saved.
+    public var durationMilliseconds: Int64 {
+        Timestamp.milliseconds(finishedAt) - Timestamp.milliseconds(startedAt)
+    }
+
+    public var durationSeconds: Double { Double(durationMilliseconds) / 1000 }
     public var errorCount: Int { trials.reduce(0) { $0 + $1.errors } }
 }
 
@@ -262,7 +268,7 @@ extension SessionRecord {
             let row: [String] = [
                 record.id.uuidString, record.participant, record.test.id, record.test.version,
                 record.test.language, timestamp(record.startedAt), timestamp(record.finishedAt),
-                number(record.durationSeconds, decimals: 1), flag(record.referencePairingFirst),
+                tenthsOfASecond(record.durationMilliseconds), flag(record.referencePairingFirst),
                 record.sides.targets.first ?? "", record.sides.attributes.first ?? "",
                 score.map { flag($0.isValid) } ?? "",
                 score?.d.map { number($0, decimals: 6) } ?? "",
@@ -291,6 +297,15 @@ extension SessionRecord {
         String(format: "%.\(decimals)f", locale: Locale(identifier: "en_US_POSIX"), value)
     }
 
+    /// Milliseconds as seconds with one decimal. Half a tenth rounds up
+    /// (265 650 ms is `265.7`), worked out in whole numbers: the difference of
+    /// two dates as a `Double` falls just above or just below the half by chance.
+    static func tenthsOfASecond(_ milliseconds: Int64) -> String {
+        let shifted = milliseconds + 50
+        let tenths = shifted >= 0 ? shifted / 100 : -((99 - shifted) / 100)   // rounded down
+        return (tenths < 0 ? "-" : "") + "\(abs(tenths) / 10).\(abs(tenths) % 10)"
+    }
+
     private static func timestamp(_ date: Date) -> String {
         Timestamp.string(date)
     }
@@ -311,7 +326,7 @@ extension SessionRecord {
 
 /// ISO 8601 in UTC with milliseconds, for example `2027-01-15T08:00:00.000Z`.
 enum Timestamp {
-    private static func milliseconds(_ date: Date) -> Int64 {
+    static func milliseconds(_ date: Date) -> Int64 {
         Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 

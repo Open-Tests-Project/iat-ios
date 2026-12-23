@@ -329,8 +329,9 @@ The trials file repeats the session's id, participant, test, language, start
 time and `reference_pairing_first` on every row, and adds each block's layout
 (`block_left`, `block_right`, for example `male+career`) and `block_scored`.
 
-The sessions file has one row per session: duration, which target and attribute
-were on the left, `valid`, `d_score` (oriented to the reference pairing),
+The sessions file has one row per session: duration (`duration_s`, worked out
+in whole milliseconds, finished minus started, with half a tenth rounded up:
+265.650 s is `265.7`), which target and attribute were on the left, `valid`, `d_score` (oriented to the reference pairing),
 `raw_d`, `band`, the counts of scored, fast and wrong responses, and the device
 model, OS, display refresh rate and app version. In a single-target test
 `left_target` is empty when the target started on the right, and

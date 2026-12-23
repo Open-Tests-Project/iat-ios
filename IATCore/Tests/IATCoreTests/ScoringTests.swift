@@ -96,6 +96,15 @@ struct ScoringTests {
         }
     }
 
+    /// With several blocks missing, the error names the first of them, every time.
+    @Test func theFirstMissingBlockIsNamed() {
+        for _ in 0..<50 {
+            #expect(throws: DScore.ScoringError.missingBlock(4)) {
+                try DScore.compute(latencies: [3: [700]], rules: rules)
+            }
+        }
+    }
+
     @Test func noVarianceIsAnError() {
         let same = Array(repeating: 700.0, count: 20)
         #expect(throws: DScore.ScoringError.noVariance(blocks: [3, 6])) {

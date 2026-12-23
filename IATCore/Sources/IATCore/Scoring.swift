@@ -47,7 +47,8 @@ public enum DScore {
         orientation: Double = 1
     ) throws -> Result {
         var kept: [Int: [Double]] = [:]
-        for number in Set(rules.pairs.flatMap { $0 }) {
+        // In order, so that with several blocks missing the error always names the first.
+        for number in Set(rules.pairs.flatMap { $0 }).sorted() {
             guard let values = latencies[number] else { throw ScoringError.missingBlock(number) }
             kept[number] = values.filter { $0 <= rules.dropAboveMs }
         }
