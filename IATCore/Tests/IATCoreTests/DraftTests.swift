@@ -307,4 +307,22 @@ struct TemplateTests {
         #expect(standard.scoring == bundled.scoring)
         #expect(standard.counterbalancing == bundled.counterbalancing)
     }
+
+    /// A language that is removed takes with it the note that its result
+    /// texts are written from the labels: added again, it starts afresh.
+    @Test func aLanguageAddedAgainDoesNotRememberItsResultTexts() throws {
+        var draft = TestDraft(copyOf: try TestDefinition.bundled("gender-career"))
+        let written = draft.writeResultTexts(language: "it")
+        #expect(written)
+        let removed = draft.removeLanguage("it")
+        #expect(removed)
+        let added = draft.addLanguage("it")
+        #expect(added)
+        let english = try #require(draft.definition.texts["en"]).interpretation
+        #expect(draft.definition.texts["it"]?.interpretation == english, "a copy of the default language")
+
+        draft.setLabel("Uomo", category: 0, language: "it")
+        #expect(draft.definition.texts["it"]?.interpretation == english, "a label does not write them again")
+    }
+
 }

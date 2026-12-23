@@ -165,6 +165,19 @@ kind with its texts in English and Italian, and the patterns of the result
 texts. Their instructions were written for this project. To add a language to
 the blank tests, add it to both template files.
 
+What an editor makes of the same steps is fixed by 48 cases shared with the
+project's other apps: `Tests/IATCoreTests/Resources/draft-cases.json`, a copy
+of `iat/cases/draft-cases.json` of the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
+which describes its format. Each case is a test that starts blank, as a copy
+or as it is, the steps carried out on it, and what it has to be afterwards:
+its id, what is still to put right, whether it can be saved, and values of
+the file it would be saved as. With them come 17 names with the id each
+gives, and 6 typed lists with their words. `DraftCasesTests` carries out
+every case with `TestDraft` and compares. The cases count categories and
+blocks from 1, `TestDraft` from 0. Change a case in the shared repository
+first, then copy the file here.
+
 ### Checking a file someone wrote
 
 `TestImport.read(_:)` reads a definition or a study file a researcher supplied

@@ -77,14 +77,14 @@ struct DefinitionCasesTests {
     }
 
     /// The steps of a JSON Pointer (RFC 6901).
-    private static func steps(_ pointer: String) -> ArraySlice<String> {
+    static func steps(_ pointer: String) -> ArraySlice<String> {
         pointer.split(separator: "/", omittingEmptySubsequences: false).dropFirst()
             .map { $0.replacingOccurrences(of: "~1", with: "/").replacingOccurrences(of: "~0", with: "~") }[...]
     }
 
-    private struct BadPointer: Error { var step: String }
+    struct BadPointer: Error { var step: String }
 
-    private static func value(in document: Any, at path: ArraySlice<String>) throws -> Any {
+    static func value(in document: Any, at path: ArraySlice<String>) throws -> Any {
         guard let step = path.first else { return document }
         if let list = document as? [Any], let index = Int(step), list.indices.contains(index) {
             return try value(in: list[index], at: path.dropFirst())
@@ -122,7 +122,7 @@ struct DefinitionCasesTests {
     }
 
     /// The file a case starts from: a bundled test by its id, or an example of the repository.
-    private static func base(_ name: String) throws -> Data {
+    static func base(_ name: String) throws -> Data {
         guard name.hasPrefix("examples/") else { return try TestDefinition.bundledData(name) }
         let root = URL(fileURLWithPath: #filePath)   // …/IATCore/Tests/IATCoreTests/DefinitionCasesTests.swift
             .deletingLastPathComponent().deletingLastPathComponent()
