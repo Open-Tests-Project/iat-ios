@@ -36,6 +36,13 @@ struct ResearchStrings {
     var notScored: String
     var thankYou: String
     var handBack: String
+    var timePoint: String
+    var timePointNone: String
+    var timePointFooter: String
+    var reliability: String
+    /// "%@ (%d sessions)", with the test's name and the number of sessions.
+    var reliabilityRow: String
+    var reliabilityFooter: String
 
     // Session details
     var session: String
@@ -47,6 +54,9 @@ struct ResearchStrings {
     var scoredTrials: String
     var fastTrials: String
     var errors: String
+    var errorTrials: String
+    var meanLatency: String
+    var halves: String
     var device: String
     var appVersion: String
     var yes: String
@@ -83,6 +93,12 @@ struct ResearchStrings {
         notScored: "not scored",
         thankYou: "Thank you!",
         handBack: "The test is finished. Please hand the device back.",
+        timePoint: "Time point",
+        timePointNone: "None",
+        timePointFooter: "A label saved with every session from now on, for example “before”, “after” or “2”. Leave it empty for none.",
+        reliability: "Split-half reliability",
+        reliabilityRow: "%@ (%d sessions)",
+        reliabilityFooter: "For each session the odd-numbered and the even-numbered trials are scored separately. The correlation between the two scores over the sessions, stepped up with the Spearman–Brown formula, is shown for a test with 10 or more scored sessions. With few sessions it is uncertain.",
         session: "Session",
         participant: "Participant",
         started: "Started",
@@ -92,6 +108,9 @@ struct ResearchStrings {
         scoredTrials: "Scored trials",
         fastTrials: "Faster than 300 ms",
         errors: "Errors",
+        errorTrials: "Scored trials with an error",
+        meanLatency: "Mean latency",
+        halves: "D of odd and even trials",
         device: "Device",
         appVersion: "App version",
         yes: "Yes",
@@ -124,6 +143,12 @@ struct ResearchStrings {
         notScored: "senza punteggio",
         thankYou: "Grazie!",
         handBack: "Il test è terminato. Restituite il dispositivo, per favore.",
+        timePoint: "Momento della rilevazione",
+        timePointNone: "Nessuno",
+        timePointFooter: "Un'etichetta salvata con ogni sessione da ora in poi, per esempio “prima”, “dopo” o “2”. Lasciatela vuota per non usarla.",
+        reliability: "Affidabilità split-half",
+        reliabilityRow: "%@ (%d sessioni)",
+        reliabilityFooter: "Per ogni sessione le prove dispari e le prove pari ricevono un punteggio ciascuna. La correlazione fra i due punteggi nelle sessioni, corretta con la formula di Spearman-Brown, è mostrata per un test con almeno 10 sessioni con punteggio. Con poche sessioni è incerta.",
         session: "Sessione",
         participant: "Partecipante",
         started: "Inizio",
@@ -133,6 +158,9 @@ struct ResearchStrings {
         scoredTrials: "Prove valutate",
         fastTrials: "Più veloci di 300 ms",
         errors: "Errori",
+        errorTrials: "Prove valutate con un errore",
+        meanLatency: "Latenza media",
+        halves: "D delle prove dispari e pari",
         device: "Dispositivo",
         appVersion: "Versione dell'app",
         yes: "Sì",
@@ -156,6 +184,11 @@ extension SessionRecord {
     /// The D-score with three decimals and a dot, as the result screen shows it.
     var formattedScore: String? {
         guard let d = score?.d else { return nil }
-        return String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), d)
+        return Self.formatted(d, decimals: 3)
+    }
+
+    /// A number with a dot, whatever the device's region, as in the exported files.
+    static func formatted(_ value: Double, decimals: Int) -> String {
+        String(format: "%.\(decimals)f", locale: Locale(identifier: "en_US_POSIX"), value)
     }
 }

@@ -35,17 +35,28 @@ struct TestPicker: View {
     }
 }
 
-/// Tells whoever holds the device that sessions are being saved.
+/// Tells whoever holds the device that sessions are being saved, and with
+/// which time point when the researcher set one.
 struct ResearchBadge: View {
     @Environment(AppModel.self) private var model
+    @Environment(ResearchModel.self) private var research
 
     var body: some View {
-        Label(ResearchStrings.for(model.language).researchMode, systemImage: "tray.and.arrow.down")
-            .font(.footnote.weight(.semibold))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(.tint)
-            .accessibilityIdentifier("researchBadge")
+        let strings = ResearchStrings.for(model.language)
+        VStack(alignment: .leading, spacing: 6) {
+            Label(strings.researchMode, systemImage: "tray.and.arrow.down")
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(.tint.opacity(0.15), in: Capsule())
+                .foregroundStyle(.tint)
+                .accessibilityIdentifier("researchBadge")
+            if let timePoint = research.currentTimePoint {
+                Text("\(strings.timePoint): \(timePoint)")
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
+                    .accessibilityIdentifier("timePointNote")
+            }
+        }
     }
 }

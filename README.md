@@ -48,10 +48,19 @@ the settings (the gear on the start screen). While it is on:
 - the researcher can fix which pairing the first combined blocks show (for
   example *Male + Career first*), to balance it across participants, or leave
   it random;
+- the researcher can label the **time point** of the next sessions
+  ("before", "after", "2"); the label is saved with each session until it is
+  changed;
 - **Saved sessions** lists the sessions and exports them through the share
-  sheet as three files: `iat-trials-….csv` (one row per trial),
-  `iat-sessions-….csv` (one row per session) and `iat-sessions-….json`
-  (everything).
+  sheet as four files: `iat-trials-….csv` (one row per trial),
+  `iat-sessions-….csv` (one row per session), `iat-sessions-….json`
+  (everything) and `iat-codebook-….csv`, which describes every column of the
+  two CSV files;
+- for reporting **reliability**, each session's row carries the D of its
+  odd-numbered and of its even-numbered trials and the ratio of each pair of
+  blocks, with the share of trials with an error and the mean latency. From
+  ten scored sessions of a test on, the list of saved sessions shows their
+  split-half reliability.
 
 Outside research mode the app saves nothing. Nothing is ever sent by the app
 itself: the files leave the device only through the share sheet. The columns

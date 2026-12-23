@@ -66,27 +66,74 @@ public enum DScore {
         }
         let scored = kept.values.reduce(0) { $0 + $1.count }
 
-        func ratio(first: [Double], second: [Double], blocks: [Int]) throws -> Double {
-            guard first.count > 0, second.count > 0, first.count + second.count > 1 else {
-                throw ScoringError.noVariance(blocks: blocks)
-            }
-            let sd = standardDeviation(first + second, kind: rules.standardDeviation)
-            guard sd > 0 else { throw ScoringError.noVariance(blocks: blocks) }
-            return (mean(second) - mean(first)) / sd
-        }
-
-        let rawD: Double
-        switch rules.pooling ?? .perPair {
-        case .perPair:
-            rawD = mean(try rules.pairs.map { try ratio(first: kept[$0[0]]!, second: kept[$0[1]]!, blocks: $0) })
-        case .pooled:
-            rawD = try ratio(first: rules.pairs.flatMap { kept[$0[0]]! },
-                             second: rules.pairs.flatMap { kept[$0[1]]! },
-                             blocks: rules.pairs.flatMap { $0 })
-        }
+        let rawD = try rawD(kept: kept, rules: rules)
         let d = rawD * orientation
         return Result(isValid: true, trialCount: scored, fastCount: fast,
                       rawD: rawD, d: d, band: band(for: d, thresholds: rules.thresholds))
+    }
+
+    /// (mean of the second − mean of the first) / SD of both together.
+    private static func ratio(first: [Double], second: [Double], blocks: [Int],
+                              rules: TestDefinition.ScoringRules) throws -> Double {
+        guard first.count > 0, second.count > 0, first.count + second.count > 1 else {
+            throw ScoringError.noVariance(blocks: blocks)
+        }
+        let sd = standardDeviation(first + second, kind: rules.standardDeviation)
+        guard sd > 0 else { throw ScoringError.noVariance(blocks: blocks) }
+        return (mean(second) - mean(first)) / sd
+    }
+
+    /// Steps 4 and 5, from latencies that steps 1 and 3 have already been applied to.
+    private static func rawD(kept: [Int: [Double]], rules: TestDefinition.ScoringRules) throws -> Double {
+        switch rules.pooling ?? .perPair {
+        case .perPair:
+            return mean(try rules.pairs.map {
+                try ratio(first: kept[$0[0]] ?? [], second: kept[$0[1]] ?? [], blocks: $0, rules: rules)
+            })
+        case .pooled:
+            return try ratio(first: rules.pairs.flatMap { kept[$0[0]] ?? [] },
+                             second: rules.pairs.flatMap { kept[$0[1]] ?? [] },
+                             blocks: rules.pairs.flatMap { $0 }, rules: rules)
+        }
+    }
+
+    /// The latencies the score is computed from: steps 1 and 3 applied to the
+    /// blocks of the pairs.
+    static func kept(_ latencies: [Int: [Double]], rules: TestDefinition.ScoringRules) -> [Int: [Double]] {
+        var kept: [Int: [Double]] = [:]
+        for number in Set(rules.pairs.flatMap { $0 }) {
+            kept[number] = (latencies[number] ?? []).filter {
+                $0 <= rules.dropAboveMs && $0 >= (rules.dropBelowMs ?? -.infinity)
+            }
+        }
+        return kept
+    }
+
+    /// D of a part of a session's trials (every second trial, for example), in
+    /// the reference direction. The same steps as `compute`, without step 2:
+    /// whether a session is valid is decided on all its trials, not on a part.
+    /// Nil when the part has too few trials for a score.
+    public static func partial(
+        latencies: [Int: [Double]],
+        rules: TestDefinition.ScoringRules,
+        orientation: Double = 1
+    ) -> Double? {
+        (try? rawD(kept: kept(latencies, rules: rules), rules: rules)).map { $0 * orientation }
+    }
+
+    /// The ratio of each pair of blocks on its own, in the reference direction,
+    /// in the order of `rules.pairs`. Nil for a pair with too few trials. With
+    /// `pooling: perPair`, D is the mean of these.
+    public static func pairRatios(
+        latencies: [Int: [Double]],
+        rules: TestDefinition.ScoringRules,
+        orientation: Double = 1
+    ) -> [Double?] {
+        let kept = kept(latencies, rules: rules)
+        return rules.pairs.map { pair in
+            (try? ratio(first: kept[pair[0]] ?? [], second: kept[pair[1]] ?? [], blocks: pair, rules: rules))
+                .map { $0 * orientation }
+        }
     }
 
     /// The interpretation band for a reference-oriented D, with the same

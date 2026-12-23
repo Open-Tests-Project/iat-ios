@@ -362,6 +362,109 @@ final class ImportedTestsTests: XCTestCase {
     }
 }
 
+// MARK: - What research mode saves and exports
+
+@MainActor
+final class ResearchDataTests: XCTestCase {
+    private var directory: URL!
+    private var defaults: UserDefaults!
+    private var suite: String!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory.appending(path: "research-\(UUID().uuidString)")
+        suite = "research-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: directory)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    private func makeResearch() -> ResearchModel {
+        ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+    }
+
+    /// A whole session on a made-up clock; the reversed blocks take `slow` seconds a trial.
+    private func finishedSession(slow: Double = 0.9) throws -> Session {
+        let definition = try TestDefinition.bundled("gender-career")
+        var session = Session(definition: definition, plan: SessionPlan(definition: definition, pairingOrder: .referenceFirst))
+        var clock = 1.0
+        while !session.isFinished {
+            if case .instructions = session.phase { session.startBlock(); continue }
+            guard case let .trial(block, _) = session.phase, let trial = session.currentTrial else { break }
+            session.stimulusShown(at: clock)
+            clock += (block >= 5 ? slow : 0.6) + Double(session.records.count % 7) * 0.02
+            session.respond(trial.correctSide, at: clock)
+        }
+        return session
+    }
+
+    func testTheTimePointIsSavedWithEachSessionUntilItIsChanged() throws {
+        let research = makeResearch()
+        let session = try finishedSession()
+        research.timePoint = " before "
+        XCTAssertNil(research.currentTimePoint, "nothing is saved outside research mode")
+
+        research.isEnabled = true
+        XCTAssertEqual(research.currentTimePoint, "before")
+        XCTAssertTrue(research.save(session, participant: "P1", startedAt: Date(), finishedAt: Date()))
+        XCTAssertEqual(research.sessions.first?.timePoint, "before")
+
+        // It stays for the next session and after a restart.
+        XCTAssertEqual(makeResearch().currentTimePoint, "before")
+
+        research.timePoint = "  "
+        XCTAssertNil(research.currentTimePoint)
+        XCTAssertTrue(research.save(session, participant: "P2", startedAt: Date().addingTimeInterval(1), finishedAt: Date().addingTimeInterval(2)))
+        XCTAssertEqual(research.sessions.map(\.timePoint), [nil, "before"])
+    }
+
+    func testTheExportComesWithACodebook() throws {
+        let research = makeResearch()
+        research.isEnabled = true
+        research.timePoint = "after"
+        XCTAssertTrue(research.save(try finishedSession(), participant: "P1", startedAt: Date(), finishedAt: Date()))
+
+        let files = try research.exportFiles(now: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(files.count, 4)
+        let names = files.map(\.lastPathComponent)
+        XCTAssertTrue(names[0].hasPrefix("iat-trials-") && names[1].hasPrefix("iat-sessions-") && names[2].hasSuffix(".json"))
+        XCTAssertTrue(names[3].hasPrefix("iat-codebook-") && names[3].hasSuffix(".csv"), names[3])
+
+        let codebook = try String(contentsOf: files[3], encoding: .utf8)
+        XCTAssertTrue(codebook.hasPrefix("file,column,type,description\n"))
+        // Every column of the two data files is in it.
+        let sessions = try String(contentsOf: files[1], encoding: .utf8)
+        let header = try XCTUnwrap(sessions.split(separator: "\n").first).split(separator: ",")
+        for column in header {
+            XCTAssertTrue(codebook.contains("\nsessions,\(column),"), "no entry for \(column)")
+        }
+        XCTAssertTrue(sessions.contains(",after,"))
+    }
+
+    func testReliabilityIsShownFromTenScoredSessionsOfATest() throws {
+        let research = makeResearch()
+        research.isEnabled = true
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        for index in 0..<9 {
+            let session = try finishedSession(slow: 0.7 + Double(index) * 0.05)
+            XCTAssertTrue(research.save(session, participant: "P\(index)", startedAt: start.addingTimeInterval(Double(index)),
+                                        finishedAt: start.addingTimeInterval(Double(index) + 300)))
+        }
+        XCTAssertTrue(research.reliabilities.isEmpty, "nine sessions are too few")
+
+        XCTAssertTrue(research.save(try finishedSession(slow: 1.2), participant: "P9", startedAt: start.addingTimeInterval(9),
+                                    finishedAt: start.addingTimeInterval(309)))
+        let item = try XCTUnwrap(research.reliabilities.first)
+        XCTAssertEqual(research.reliabilities.count, 1)
+        XCTAssertEqual(item.testID, "gender-career")
+        XCTAssertEqual(item.reliability.sessions, 10)
+        XCTAssertGreaterThan(item.reliability.spearmanBrown, 0.9)
+        XCTAssertLessThanOrEqual(item.reliability.spearmanBrown, 1)
+    }
+}
+
 // MARK: - Tests written in the app
 
 @MainActor

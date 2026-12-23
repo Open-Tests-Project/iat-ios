@@ -40,6 +40,20 @@ struct SavedSessionsView: View {
                     .onDelete { offsets in
                         research.delete(offsets.map { research.sessions[$0] })
                     }
+                    let reliabilities = research.reliabilities
+                    if !reliabilities.isEmpty {
+                        Section {
+                            ForEach(reliabilities) { item in
+                                LabeledContent(String(format: strings.reliabilityRow, item.name, item.reliability.sessions),
+                                               value: SessionRecord.formatted(item.reliability.spearmanBrown, decimals: 2))
+                                    .accessibilityIdentifier("reliability")
+                            }
+                        } header: {
+                            Text(strings.reliability)
+                        } footer: {
+                            Text(strings.reliabilityFooter)
+                        }
+                    }
                 }
                 .accessibilityIdentifier("savedSessionsList")
             }
@@ -132,6 +146,9 @@ struct SessionDetailView: View {
                                value: Duration.seconds(record.durationSeconds.rounded())
                                    .formatted(.time(pattern: .minuteSecond)))
                 LabeledContent(strings.firstPairing, value: firstPairing)
+                if let timePoint = record.timePoint {
+                    LabeledContent(strings.timePoint, value: timePoint)
+                }
             }
             Section {
                 LabeledContent(strings.score,
@@ -141,6 +158,17 @@ struct SessionDetailView: View {
                     LabeledContent(strings.fastTrials, value: "\(score.fastCount)")
                 }
                 LabeledContent(strings.errors, value: "\(record.errorCount)")
+                let quality = record.quality
+                if let rate = quality.errorRate {
+                    LabeledContent(strings.errorTrials, value: rate.formatted(.percent.precision(.fractionLength(1))))
+                }
+                if let mean = quality.meanLatencyMs {
+                    LabeledContent(strings.meanLatency, value: "\(Int(mean.rounded())) ms")
+                }
+                if let odd = quality.dOdd, let even = quality.dEven {
+                    LabeledContent(strings.halves,
+                                   value: SessionRecord.formatted(odd, decimals: 3) + ", " + SessionRecord.formatted(even, decimals: 3))
+                }
             }
             Section {
                 LabeledContent(strings.device, value: environment.deviceModel)

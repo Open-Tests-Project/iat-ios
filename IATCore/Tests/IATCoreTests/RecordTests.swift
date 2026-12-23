@@ -41,9 +41,10 @@ private func finishedSession(
 }
 
 private func record(_ session: Session, participant: String = "P01", id: UUID = UUID(),
-                    startedAt: Date = start) -> SessionRecord {
+                    startedAt: Date = start, timePoint: String? = nil) -> SessionRecord {
     SessionRecord(session: session, participant: participant, startedAt: startedAt,
-                  finishedAt: startedAt.addingTimeInterval(312.5), environment: environment, id: id)
+                  finishedAt: startedAt.addingTimeInterval(312.5), environment: environment,
+                  timePoint: timePoint, id: id)
 }
 
 /// A minimal RFC 4180 reader, to check the writer against.
@@ -169,7 +170,7 @@ struct SessionRecordTests {
         json["test"] = test
         let old = try SessionRecord.load(from: JSONSerialization.data(withJSONObject: json))
         #expect(old.test.fileSHA256 == nil)
-        #expect(SessionRecord.sessionColumns.last == "test_file_sha256")
+        #expect(SessionRecord.sessionColumns().contains("test_file_sha256"))
     }
 
     @Test func survivesJSON() throws {
@@ -262,7 +263,7 @@ struct CSVTests {
         let early = record(session, participant: "early")
         let rows = parseCSV(SessionRecord.sessionsCSV([late, early]))
         #expect(rows.count == 3)
-        #expect(rows[0] == SessionRecord.sessionColumns)
+        #expect(rows[0] == SessionRecord.sessionColumns())
         let first = Dictionary(uniqueKeysWithValues: zip(rows[0], rows[1]))
         #expect(first["participant"] == "early")
         #expect(rows[2][1] == "late")
@@ -310,6 +311,167 @@ struct CSVTests {
 
     @Test func noRecordsGiveOnlyTheHeader() {
         #expect(SessionRecord.trialsCSV([]) == SessionRecord.trialColumns.joined(separator: ",") + "\n")
+    }
+}
+
+@Suite("Quality figures and reliability")
+struct QualityTests {
+    private let scoredBlocks: Set<Int> = [3, 4, 6, 7]
+
+    /// D from some of the scored trials, computed here from the record's trials.
+    private func d(of r: SessionRecord, where keep: (Session.TrialRecord) -> Bool) throws -> Double {
+        let latencies = Dictionary(grouping: r.trials.filter { scoredBlocks.contains($0.block) && keep($0) }, by: \.block)
+            .mapValues { $0.map(\.latencyMs) }
+        return try #require(try DScore.compute(latencies: latencies, rules: r.scoring,
+                                               orientation: r.referencePairingFirst ? 1 : -1).d)
+    }
+
+    @Test func countsErrorsAndSlowTrialsInTheScoredBlocks() throws {
+        var r = record(try finishedSession())
+        let scored = r.trials.filter { scoredBlocks.contains($0.block) }
+        #expect(r.quality.trials == 120)
+        #expect(r.quality.errorRate == Double(scored.filter { $0.errors > 0 }.count) / 120)
+        #expect(r.quality.errorRate! > 0.1 && r.quality.errorRate! < 0.12)   // every ninth trial
+        #expect(r.quality.slowTrials == 0)
+        let used = scored.map(\.latencyMs)
+        #expect(abs(r.quality.meanLatencyMs! - used.reduce(0, +) / 120) < 1e-9)
+
+        // A trial over the upper limit is counted, and left out of the mean.
+        let index = try #require(r.trials.firstIndex { $0.block == 4 })
+        r.trials[index].latencyMs = 12_000
+        #expect(r.quality.slowTrials == 1)
+        #expect(r.quality.meanLatencyMs! < 1_100)
+        // A slow trial in a practice block is not.
+        r.trials[0].latencyMs = 12_000
+        #expect(r.quality.slowTrials == 1 && r.quality.trials == 120)
+    }
+
+    @Test func givesTheScoreOfEachHalfAndOfEachPair() throws {
+        let r = record(try finishedSession())
+        let quality = r.quality
+        let whole = try #require(r.score?.d)
+        #expect(abs(quality.dOdd! - (try d(of: r) { $0.trial % 2 == 1 })) < 1e-12)
+        #expect(abs(quality.dEven! - (try d(of: r) { $0.trial % 2 == 0 })) < 1e-12)
+        #expect(quality.dOdd != quality.dEven)
+        #expect(abs(quality.dOdd! - whole) < 0.2 && abs(quality.dEven! - whole) < 0.2)
+
+        // With per-pair scoring, D is the mean of the pairs.
+        #expect(quality.dPairs.count == 2)
+        #expect(abs((quality.dPairs[0]! + quality.dPairs[1]!) / 2 - whole) < 1e-12)
+        // The first pair by hand: blocks 3 and 6, with the standard deviation the rules ask for.
+        let third = r.trials.filter { $0.block == 3 }.map(\.latencyMs)
+        let sixth = r.trials.filter { $0.block == 6 }.map(\.latencyMs)
+        let byHand = (DScore.mean(sixth) - DScore.mean(third))
+            / DScore.standardDeviation(third + sixth, kind: r.scoring.standardDeviation)
+        #expect(abs(quality.dPairs[0]! - byHand) < 1e-12)
+    }
+
+    @Test func halvesAndPairsFollowTheReferenceDirection() throws {
+        // The reversed pairing first: the raw score changes sign, D does not.
+        let reversed = record(try finishedSession(
+            sides: SideAssignment(targets: ["male", "female"], attributes: ["family", "career"])))
+        #expect(!reversed.referencePairingFirst)
+        let whole = try #require(reversed.score?.d)
+        let quality = reversed.quality
+        #expect(whole < 0 && quality.dOdd! < 0 && quality.dEven! < 0)
+        #expect(abs((quality.dPairs[0]! + quality.dPairs[1]!) / 2 - whole) < 1e-12)
+    }
+
+    @Test func aSessionThatIsNotValidHasNoHalves() throws {
+        let quality = record(try finishedSession(latency: { _ in 0.2 })).quality
+        #expect(quality.dOdd == nil && quality.dEven == nil)
+        #expect(quality.dPairs == [nil, nil])
+        #expect(quality.errorRate != nil && quality.meanLatencyMs != nil)
+    }
+
+    @Test func splitHalfReliabilityIsTheSteppedUpCorrelationOfTheHalves() throws {
+        // r = 0.8 by hand: deviations (−1.5, −0.5, 0.5, 1.5) and (−1.5, 0.5, −0.5, 1.5).
+        let reliability = try #require(SplitHalfReliability(halves: [(1, 1), (2, 3), (3, 2), (4, 4)]))
+        #expect(reliability.sessions == 4)
+        #expect(abs(reliability.correlation - 0.8) < 1e-12)
+        #expect(abs(reliability.spearmanBrown - 1.6 / 1.8) < 1e-12)
+        #expect(abs(SplitHalfReliability(halves: [(1, 2), (2, 4), (3, 6)])!.spearmanBrown - 1) < 1e-12)
+
+        // Too few sessions, or a half that does not vary.
+        #expect(SplitHalfReliability(halves: [(1, 2), (2, 4)]) == nil)
+        #expect(SplitHalfReliability(halves: [(1, 2), (1, 4), (1, 6)]) == nil)
+        #expect(SplitHalfReliability(halves: [(1, 3), (2, 2), (3, 1)]) == nil)   // r = −1
+    }
+
+    @Test func splitHalfReliabilityOfRecordsLeavesOutSessionsWithoutAScore() throws {
+        let records = try [1.0, 0.9, 0.8, 0.7].map { slow in
+            record(try finishedSession(latency: { $0 >= 6 ? slow : 0.6 }))
+        } + [record(try finishedSession(latency: { _ in 0.2 }))]
+        let reliability = try #require(SplitHalfReliability(records))
+        #expect(reliability.sessions == 4)
+        #expect(reliability.correlation > 0.9)
+        #expect(reliability.spearmanBrown > reliability.correlation)
+        #expect(SplitHalfReliability(Array(records.suffix(2))) == nil)
+    }
+}
+
+@Suite("Time point and codebook")
+struct CodebookTests {
+    @Test func theTimePointIsSavedAndExported() throws {
+        let session = try finishedSession()
+        let before = record(session, timePoint: "  before ")
+        #expect(before.timePoint == "before")
+        #expect(record(session, timePoint: "  ").timePoint == nil)
+        #expect(record(session).timePoint == nil)
+        #expect(try SessionRecord.load(from: before.jsonData()) == before)
+
+        // Records written before the label existed have none.
+        var json = try JSONSerialization.jsonObject(with: before.jsonData()) as! [String: Any]
+        json["timePoint"] = nil
+        #expect(try SessionRecord.load(from: JSONSerialization.data(withJSONObject: json)).timePoint == nil)
+
+        let sessions = parseCSV(SessionRecord.sessionsCSV([before]))
+        #expect(Dictionary(uniqueKeysWithValues: zip(sessions[0], sessions[1]))["time_point"] == "before")
+        let trials = parseCSV(SessionRecord.trialsCSV([before]))
+        let column = try #require(trials[0].firstIndex(of: "time_point"))
+        #expect(trials.dropFirst().allSatisfy { $0[column] == "before" })
+    }
+
+    @Test func theSessionsFileCarriesTheQualityFigures() throws {
+        let r = record(try finishedSession())
+        let rows = parseCSV(SessionRecord.sessionsCSV([r]))
+        #expect(rows.allSatisfy { $0.count == rows[0].count })
+        let row = Dictionary(uniqueKeysWithValues: zip(rows[0], rows[1]))
+        let quality = r.quality
+        #expect(row["error_rate"] == String(format: "%.6f", quality.errorRate!))
+        #expect(row["slow_trials"] == "0")
+        #expect(row["mean_latency_ms"] == String(format: "%.1f", quality.meanLatencyMs!))
+        #expect(row["d_odd"] == String(format: "%.6f", quality.dOdd!))
+        #expect(row["d_even"] == String(format: "%.6f", quality.dEven!))
+        #expect(row["d_pair_1"] == String(format: "%.6f", quality.dPairs[0]!))
+        #expect(row["d_pair_2"] == String(format: "%.6f", quality.dPairs[1]!))
+
+        let invalid = parseCSV(SessionRecord.sessionsCSV([record(try finishedSession(latency: { _ in 0.2 }))]))
+        let empty = Dictionary(uniqueKeysWithValues: zip(invalid[0], invalid[1]))
+        #expect(empty["d_odd"] == "" && empty["d_even"] == "" && empty["d_pair_1"] == "")
+        #expect(empty["error_rate"] != "")
+    }
+
+    @Test func thereIsOneColumnForEachPairAndNeverFewerThanTwo() {
+        #expect(SessionRecord.sessionColumns(pairs: 1).suffix(2) == ["d_pair_1", "d_pair_2"])
+        #expect(SessionRecord.sessionColumns().suffix(2) == ["d_pair_1", "d_pair_2"])
+        #expect(SessionRecord.sessionColumns(pairs: 3).suffix(3) == ["d_pair_1", "d_pair_2", "d_pair_3"])
+    }
+
+    @Test func theCodebookDescribesEveryColumnOfBothFiles() throws {
+        let entries = SessionRecord.codebook()
+        #expect(entries.filter { $0.file == .trials }.map(\.column) == SessionRecord.trialColumns)
+        #expect(entries.filter { $0.file == .sessions }.map(\.column) == SessionRecord.sessionColumns())
+        #expect(entries.allSatisfy { $0.description.count > 15 && $0.description.hasSuffix(".") })
+        #expect(SessionRecord.codebook(pairs: 3).last?.column == "d_pair_3")
+
+        let rows = parseCSV(SessionRecord.codebookCSV(for: [record(try finishedSession())]))
+        #expect(rows[0] == ["file", "column", "type", "description"])
+        #expect(rows.count == 1 + entries.count)
+        #expect(rows.allSatisfy { $0.count == 4 })
+        #expect(rows[1] == ["trials", "session_id", "text", entries[0].description])
+        #expect(rows.contains { $0[0] == "sessions" && $0[1] == "d_score" && $0[2] == "number" })
+        #expect(rows.contains { $0[0] == "sessions" && $0[1] == "valid" && $0[2] == "flag" })
     }
 }
 

@@ -43,6 +43,31 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         XCTAssertTrue(reveal(app().switches["showScoreToggle"], in: app()), "research mode did not turn on")
     }
 
+    When("I set the time point to {string}") { match, _ in
+        let field = app().textFields["timePointField"]
+        XCTAssertTrue(reveal(field, in: app()), "no time point field in the settings")
+        replaceText(in: field, with: try match.first(\.string))
+    }
+
+    Then("the start screen shows the time point {string}") { match, _ in
+        let note = app().staticTexts["timePointNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "no time point on the start screen")
+        XCTAssertTrue(note.label.hasSuffix(": " + (try match.first(\.string))), "the start screen says: \(note.label)")
+    }
+
+    // A row of the session's details reads as its title followed by its value.
+    Then("the session details show {string} as {string}") { match, _ in
+        let texts = try match.allParameters(\.string)
+        let row = app().staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", texts[0] + ",", texts[1])).firstMatch
+        XCTAssertTrue(reveal(row, in: app()), "the details do not show \(texts[0]): \(texts[1])")
+    }
+
+    Then("the start screen shows no time point") { _, _ in
+        XCTAssertTrue(app().staticTexts["researchBadge"].waitForExistence(timeout: 5), "research mode is off")
+        XCTAssertFalse(app().staticTexts["timePointNote"].exists, "a time point where none was set")
+    }
+
     When("I open the saved sessions") { _, _ in
         let link = app().buttons["savedSessionsLink"].firstMatch
         XCTAssertTrue(reveal(link, in: app()), "no link to the saved sessions")

@@ -16,6 +16,9 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
     public var id: UUID
     /// The participant code or name the researcher typed. May be empty.
     public var participant: String
+    /// The researcher's label for when in a study the session took place, for
+    /// example "before", "after" or "2". Missing when none was set.
+    public var timePoint: String?
     /// Wall-clock times, kept to the millisecond. They place the session in
     /// the day; the trial timings come from a monotonic clock instead.
     public var startedAt: Date
@@ -91,13 +94,16 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
     /// Builds the record of a session. The session should be finished; an
     /// unfinished one is stored with the trials it has and a `scoreError`.
     public init(session: Session, participant: String, startedAt: Date, finishedAt: Date,
-                environment: Environment, testFileSHA256: String? = nil, id: UUID = UUID()) {
+                environment: Environment, testFileSHA256: String? = nil, timePoint: String? = nil,
+                id: UUID = UUID()) {
         let definition = session.definition
         let plan = session.plan
         self.format = Self.format
         self.formatVersion = Self.currentFormatVersion
         self.id = id
         self.participant = participant
+        let label = timePoint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.timePoint = label.isEmpty ? nil : label
         self.startedAt = Timestamp.rounded(startedAt)
         self.finishedAt = Timestamp.rounded(finishedAt)
         self.test = Test(id: definition.id, version: definition.version,
@@ -198,16 +204,26 @@ extension SessionRecord {
         "session_id", "participant", "test_id", "test_version", "language", "started_at",
         "reference_pairing_first", "block", "block_scored", "block_left", "block_right",
         "trial", "stimulus", "category", "role", "correct_side",
-        "onset_ms", "first_latency_ms", "latency_ms", "errors",
+        "onset_ms", "first_latency_ms", "latency_ms", "errors", "time_point",
     ]
 
-    public static let sessionColumns = [
-        "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
-        "duration_s", "reference_pairing_first", "left_target", "left_attribute",
-        "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
-        "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
-        "test_file_sha256",
-    ]
+    /// The columns of the sessions file. `pairs` is the largest number of
+    /// scoring pairs among the sessions: there is one `d_pair_` column for
+    /// each, and never fewer than two.
+    public static func sessionColumns(pairs: Int = 2) -> [String] {
+        [
+            "session_id", "participant", "test_id", "test_version", "language", "started_at", "finished_at",
+            "duration_s", "reference_pairing_first", "left_target", "left_attribute",
+            "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
+            "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+            "test_file_sha256", "time_point",
+            "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
+        ] + (1...max(2, pairs)).map { "d_pair_\($0)" }
+    }
+
+    static func pairColumns(for records: [SessionRecord]) -> Int {
+        max(2, records.map(\.scoring.pairs.count).max() ?? 0)
+    }
 
     /// One row per trial, in long format, for R, Python, SPSS or a spreadsheet.
     /// UTF-8, comma-separated, with a header row. Sessions are ordered oldest first.
@@ -227,6 +243,7 @@ extension SessionRecord {
                     trial.correctSide.rawValue,
                     number(trial.onsetMs, decimals: 1), number(trial.firstLatencyMs, decimals: 1),
                     number(trial.latencyMs, decimals: 1), String(trial.errors),
+                    record.timePoint ?? "",
                 ])
             }
         }
@@ -235,11 +252,14 @@ extension SessionRecord {
 
     /// One row per session, with the score and the device.
     public static func sessionsCSV(_ records: [SessionRecord]) -> String {
-        var rows = [sessionColumns]
+        let pairs = pairColumns(for: records)
+        var rows = [sessionColumns(pairs: pairs)]
         for record in records.sorted(by: { $0.startedAt < $1.startedAt }) {
             let score = record.score
             let environment = record.environment
-            rows.append([
+            let quality = record.quality
+            func decimals6(_ value: Double?) -> String { value.map { number($0, decimals: 6) } ?? "" }
+            let row: [String] = [
                 record.id.uuidString, record.participant, record.test.id, record.test.version,
                 record.test.language, timestamp(record.startedAt), timestamp(record.finishedAt),
                 number(record.durationSeconds, decimals: 1), flag(record.referencePairingFirst),
@@ -253,8 +273,13 @@ extension SessionRecord {
                 environment.deviceModel, environment.system, environment.systemVersion,
                 environment.displayHz.map { number($0, decimals: 0) } ?? "",
                 environment.appVersion, environment.appBuild,
-                record.test.fileSHA256 ?? "",
-            ])
+                record.test.fileSHA256 ?? "", record.timePoint ?? "",
+                decimals6(quality.errorRate), String(quality.slowTrials),
+                quality.meanLatencyMs.map { number($0, decimals: 1) } ?? "",
+                decimals6(quality.dOdd), decimals6(quality.dEven),
+            ]
+            let ratios: [String] = (0..<pairs).map { decimals6($0 < quality.dPairs.count ? quality.dPairs[$0] : nil) }
+            rows.append(row + ratios)
         }
         return csv(rows)
     }
@@ -272,7 +297,7 @@ extension SessionRecord {
 
     /// RFC 4180: fields with a comma, a quote or a line break are quoted, and
     /// quotes inside them doubled.
-    private static func csv(_ rows: [[String]]) -> String {
+    static func csv(_ rows: [[String]]) -> String {
         rows.map { row in
             row.map { field in
                 guard field.contains(where: { $0 == "," || $0 == "\"" || $0.isNewline }) else { return field }
