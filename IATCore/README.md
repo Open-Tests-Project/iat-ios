@@ -200,6 +200,16 @@ A file may be up to 1 MB. `TestDefinition.problems()` gives the same list for a
 definition already in memory. `ImportedTestStore` keeps imported files in a
 folder, one `<id>.json` each, exactly as they came.
 
+Which files are refused, and for what, is fixed by 90 cases shared with the
+project's other apps: `Tests/IATCoreTests/Resources/definition-cases.json`, a
+copy of `iat/cases/definition-cases.json` of the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
+which describes its format. Each case is a bundled test or an example with a
+few changes, and the problems to find in it, named by a code.
+`DefinitionCasesTests` builds every file, reads it with `TestImport.read` and
+compares; a table in that test gives each sentence of the list above its code.
+Change a case in the shared repository first, then copy the file here.
+
 ### Study file (`open-tests/iat-study`, version 1)
 
 A test definition together with the research settings of a study:
