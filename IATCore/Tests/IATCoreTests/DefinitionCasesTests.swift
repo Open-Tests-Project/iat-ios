@@ -227,7 +227,7 @@ struct DefinitionCasesTests {
 
     @Test func theFileOfCasesIsRead() throws {
         let cases = try Self.load()
-        #expect(cases.count == 90)
+        #expect(cases.count == 91)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
@@ -243,12 +243,11 @@ struct DefinitionCasesTests {
     }
 
     /// The table holds no sentence that IATCore has stopped saying: each of its
-    /// codes is asked for by at least one case. The one exception is a code
-    /// the shared file describes but has no case for yet.
+    /// codes is asked for by at least one case.
     @Test func everyCodeOfTheTableIsMetByACase() throws {
         let met = Set(try Self.load().flatMap { $0.problems.map(\.code) })
         let table = Set(Self.sentences.map(\.code))
-        #expect(table.subtracting(met) == ["noTexts"], "codes of the table that no case asks for")
+        #expect(table.subtracting(met) == [], "codes of the table that no case asks for")
     }
 
     /// The table knows every code the shared file describes for a file that was read.

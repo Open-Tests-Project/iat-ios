@@ -200,7 +200,7 @@ A file may be up to 1 MB. `TestDefinition.problems()` gives the same list for a
 definition already in memory. `ImportedTestStore` keeps imported files in a
 folder, one `<id>.json` each, exactly as they came.
 
-Which files are refused, and for what, is fixed by 90 cases shared with the
+Which files are refused, and for what, is fixed by 91 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/definition-cases.json`, a
 copy of `iat/cases/definition-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
