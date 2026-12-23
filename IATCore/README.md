@@ -383,6 +383,21 @@ file and of the sessions file: `file` (`trials` or `sessions`), `column`,
 The app exports it next to the data. A test checks that no column is without
 an entry.
 
+### Shared examples
+
+The format and the three tables are fixed by five saved sessions shared with
+the project's other apps: `Tests/IATCoreTests/Resources/shared-sessions.json`
+with `shared-trials.csv`, `shared-sessions.csv` and `shared-codebook.csv`,
+copies of the files of `iat/export` of the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec).
+`SharedExportTests` reads the sessions and checks that `trialsCSV`,
+`sessionsCSV` and `codebookCSV(for:)` write the three tables character for
+character, that each saved score comes out of the trials again, and that the
+sessions are the same after writing and reading. Among them are a session
+answered with a keyboard, one that does not say what it was answered with,
+one whose length ends in 50 ms and one that cannot be scored. Change an
+example in the shared repository first, then copy the files here.
+
 ### Timing
 
 The app, not IATCore, measures time. It describes how in
