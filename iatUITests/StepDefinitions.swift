@@ -185,6 +185,20 @@ extension Cucumber: @retroactive StepImplementation {
             }
         }
 
+        // For a picture of the red X: the left answer until it is the wrong one.
+        When("I answer until a mistake is shown") { _, _ in
+            let stimulus = app.descendants(matching: .any).matching(identifier: "stimulus").firstMatch
+            let errorX = app.images["errorX"]
+            for _ in 0..<12 {
+                guard stimulus.waitForExistence(timeout: 2) else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+                app.buttons["leftButton"].tap()
+                if errorX.waitForExistence(timeout: 0.4) { return }
+                trials += 1
+            }
+            XCTFail("no mistake was shown")
+        }
+
         When("I tap where the left button would be") { _, _ in
             let hint = app.descendants(matching: .any)["leftKey"].firstMatch
             XCTAssertTrue(hint.waitForExistence(timeout: 5), "no key hint on the left")

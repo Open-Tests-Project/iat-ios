@@ -2,7 +2,9 @@
 #
 # Takes a screenshot of every screen (iatUITests/Features/Screenshots.feature)
 # on one simulator and saves them as PNGs without alpha, ready for App Store
-# Connect or for checking layouts.
+# Connect or for checking layouts. With GALLERY=1 it also takes the screens of
+# iatUITests/Features/Gallery.feature: the editor, a test with pictures, a
+# saved session and the rest, in English.
 #
 #   scripts/screenshots.sh <simulator-udid> <output-dir> [light|dark] [content-size]
 #
@@ -18,6 +20,8 @@ UDID=$1
 OUT=$2
 APPEARANCE=${3:-light}
 SIZE=${4:-large}
+TAGS=screenshots
+if [ -n "${GALLERY:-}" ]; then TAGS=screenshots,gallery; fi
 cd "$(dirname "$0")/.."
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -36,7 +40,7 @@ restore() {
 }
 trap restore EXIT
 
-TEST_RUNNER_CUCUMBER_TAGS=screenshots xcodebuild test \
+TEST_RUNNER_CUCUMBER_TAGS=$TAGS xcodebuild test \
     -project iat.xcodeproj -scheme iat \
     -destination "platform=iOS Simulator,id=$UDID" \
     -resultBundlePath "$WORK/screens.xcresult" \
@@ -56,7 +60,7 @@ src, out = sys.argv[1], sys.argv[2]
 for test in json.load(open(f"{src}/manifest.json")):
     for a in test["attachments"]:
         name = a.get("suggestedHumanReadableName", "")
-        m = re.match(r"([a-z]{2}-\d-[A-Za-z-]+)_", name)
+        m = re.match(r"([a-z]{2}-\d+-[A-Za-z-]+)_", name)
         if m:
             shutil.copy(f"{src}/{a['exportedFileName']}", f"{out}/{m.group(1)}.png")
             print(f"{out}/{m.group(1)}.png")
