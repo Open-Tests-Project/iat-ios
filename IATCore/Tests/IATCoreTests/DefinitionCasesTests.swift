@@ -37,6 +37,7 @@ struct DefinitionCasesTests {
         values["stimulus"] = found.stimulus
         values["pair"] = found.pair.map { "[" + $0.map(String.init).joined(separator: ",") + "]" }
         values["id"] = found.id
+        values["picture"] = found.picture
         return Problem(code: found.code.rawValue, values: values)
     }
 
@@ -172,7 +173,23 @@ struct DefinitionCasesTests {
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
-    @Test(arguments: cases)
+    // MARK: Until the shared file knows pictures
+    //
+    // Pictures brought version 2 of the format and codes of their own. The
+    // shared cases still take version 2 for a version no app reads, and do
+    // not list the new codes. Both lists below go when the copy of the shared
+    // file is one that has them.
+
+    /// Cases that expect a version 2 file to be refused.
+    static let casesOfVersion2: Set = ["A later version of the format", "A study whose test is of a later version"]
+
+    /// The codes that came with pictures.
+    static let pictureCodes: Set<String> = [
+        "picturesNeedVersion2", "invalidPictureName", "invalidPicture", "pictureTooLarge", "unknownPicture",
+        "unusedPicture", "repeatedPicture", "sharedPicture", "pictureNamedAsWord", "unreadablePicture",
+    ]
+
+    @Test(arguments: cases.filter { !casesOfVersion2.contains($0.name) })
     func findsWhatTheCaseLists(_ item: Case) {
         var found = Self.problems(in: item.file, reserved: item.reserved)
         var listed = item.problems
@@ -187,7 +204,7 @@ struct DefinitionCasesTests {
     /// by at least one case.
     @Test func everyCodeIsMetByACase() throws {
         let met = Set(try Self.load().flatMap { $0.problems.map(\.code) })
-        let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue))
+        let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue)).subtracting(Self.pictureCodes)
         #expect(own.subtracting(met) == [], "codes that no case asks for")
     }
 
@@ -198,6 +215,8 @@ struct DefinitionCasesTests {
         let described = Set(try #require(document["codes"] as? [String: String]).keys)
         // These three come from reading the file, before a definition is there to check.
         let fromReading: Set = ["unreadable", "notATest", "unsupportedVersion"]
-        #expect(described.subtracting(fromReading) == Set(DefinitionProblem.Code.allCases.map(\.rawValue)))
+        let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue))
+        #expect(described.subtracting(fromReading) == own.subtracting(Self.pictureCodes))
+        #expect(Self.pictureCodes.isSubset(of: own))
     }
 }

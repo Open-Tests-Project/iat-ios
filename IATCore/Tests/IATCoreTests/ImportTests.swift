@@ -103,8 +103,8 @@ struct ImportTests {
     }
 
     @Test func rejectsANewerFormatVersion() throws {
-        let data = try edited { $0["formatVersion"] = 2 }
-        #expect(throws: ImportError.unsupportedVersion(format: "open-tests/iat-definition", version: 2)) {
+        let data = try edited { $0["formatVersion"] = 3 }
+        #expect(throws: ImportError.unsupportedVersion(format: "open-tests/iat-definition", version: 3)) {
             try TestImport.read(data)
         }
     }

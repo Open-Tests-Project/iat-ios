@@ -38,7 +38,7 @@ let sentence = session.interpretation(for: result)
 The session never reads a clock itself, so timing can be tested exactly and the
 UI can use the most precise timestamps it has.
 
-## Test definition format (`open-tests/iat-definition`, version 1)
+## Test definition format (`open-tests/iat-definition`, versions 1 and 2)
 
 One JSON file describes a complete IAT. Three are bundled, in
 `Sources/IATCore/Definitions/`, each in English and Italian:
@@ -65,6 +65,59 @@ redistribution, and record them in `THIRD_PARTY_NOTICES.md`.
 | `blocks` | In order. `left`/`right` list slots (`T1`, `T2`, `A1`, `A2`); `trials` must divide evenly over the categories shown |
 | `scoring` | `greenwald2003` with `pairs` of 1-based block numbers (first pairing, reversed pairing), the drop and fast limits, the allowed proportion of fast responses, `population` or `sample` standard deviation, and the band `thresholds`. Optional: `dropBelowMs` leaves the fastest trials out of the score, and `pooling: "pooled"` computes one ratio over all first blocks against all second blocks instead of the mean of one ratio per pair |
 | `texts` | Per language: interface texts, an optional `about` sentence for lists of tests, one `instructions` text per block, and `2 × thresholds + 1` `interpretation` texts from strongest in the reference direction to strongest in the opposite direction |
+
+A file with [pictures](#pictures) is version 2 of the format; every other
+file is version 1.
+
+### Pictures
+
+A stimulus can be a picture. The pictures travel inside the test file, so one
+file is still one complete test:
+
+```json
+"formatVersion": 2,
+"categories": [
+  { "id": "round", "role": "target", "label": { "en": "Round" },
+    "stimuli": { "en": [] }, "pictures": ["circle", "ring"] }
+],
+"pictures": {
+  "circle": { "type": "image/png", "data": "iVBORw0KGgo…",
+              "description": { "en": "A circle" } }
+}
+```
+
+- `pictures` at the top holds each picture under its name: the `type`
+  (`image/png` or `image/jpeg`), the file as `data` in base64 (RFC 4648, with
+  its padding, without line breaks) and, optionally, a `description` by
+  language for screen readers and lists.
+- A category lists its pictures by name in `pictures`. They are the same in
+  every language. `stimuli` stays the words by language and may be empty: in a
+  language a category shows its words, then its pictures, as one list
+  (`stimuli(of:in:)`). It needs at least one of either.
+- A name is 1 to 64 lowercase letters, digits or hyphens. It is what a saved
+  session and the tables give as the stimulus of a picture trial, so it may not
+  also be one of the test's words.
+- A picture may be up to 1 MB (1,048,576 bytes) once decoded, and its first
+  bytes must be those of its type. Every picture is listed by exactly one
+  category, once.
+- A file of version 1 has no `pictures`. A file of version 2 need not have
+  any, but `TestDraft` writes version 1 for a test without pictures, so that
+  apps that only know version 1 can read it.
+
+The package checks the bytes; whether a picture can be drawn takes the
+platform. An app passes its decoder as `canShow` to `TestImport.read` or
+`ImportedTestStore.add`, and a picture it refuses is the problem
+`unreadablePicture`. An app decodes the pictures before a session's first
+block, never during a trial: the onset of a trial must not include decoding.
+The iOS app shows every picture whole, with its proportions, in a square of
+the same size.
+
+`examples/shapes-pictures.json` is a test with pictures: round and angular
+shapes sorted with good and bad words. Its ten shapes are drawn by
+`scripts/draw-shapes-example.py`, so nobody else has rights in them.
+
+`TestDraft` carries the pictures of a test through unchanged; it has no steps
+that add or remove one yet.
 
 ### Single-target tests
 
@@ -209,7 +262,7 @@ Beyond the table above, a definition must have:
 - `dropAboveMs` above `fastBelowMs`, `maxFastProportion` between 0 and 1, and
   positive, ascending thresholds.
 
-A file may be up to 1 MB. `TestDefinition.problems()` gives the same list for a
+A file may be up to 10 MB. `TestDefinition.problems()` gives the same list for a
 definition already in memory. Each problem is a `DefinitionProblem`: a `code`
 (`unevenTrials`, `sharedStimulus`, …), where it is (`block` counted from 1,
 `category`, `language`, `stimulus`, …) and a `message` in English for the

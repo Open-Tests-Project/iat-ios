@@ -80,14 +80,16 @@ public enum ImportError: Error, Equatable {
     public var messages: [String] {
         switch self {
         case let .tooLarge(bytes):
-            ["The file is too large (\(bytes / 1024) KB). A test file may be up to \(TestImport.maxFileBytes / 1024) KB."]
+            ["The file is too large (\(bytes / 1024) KB). A test file may be up to \(TestImport.maxFileBytes / 1_048_576) MB."]
         case let .notJSON(detail):
             ["The file is not valid JSON: \(detail)"]
         case let .notATest(format):
             [format.map { "The file's format is “\($0)”." } ?? "The file has no “format” value.",
              "Expected “\(TestDefinition.format)” or “\(StudyFile.format)”."]
         case let .unsupportedVersion(format, version):
-            ["This app reads version \(TestDefinition.supportedFormatVersion) of “\(format)”; the file is version \(version)."]
+            [format == TestDefinition.format
+                ? "This app reads versions \(TestDefinition.formatVersions.lowerBound) and \(TestDefinition.formatVersions.upperBound) of “\(format)”; the file is version \(version)."
+                : "This app reads version \(StudyFile.supportedFormatVersion) of “\(format)”; the file is version \(version)."]
         case let .malformed(detail):
             [detail]
         case let .invalid(problems):
@@ -97,11 +99,15 @@ public enum ImportError: Error, Equatable {
 }
 
 public enum TestImport {
-    public static let maxFileBytes = 1_048_576
+    /// 10 MB: room for a test with pictures.
+    public static let maxFileBytes = 10_485_760
 
     /// Reads a test definition or a study file and checks it completely.
-    /// - Parameter reservedIDs: ids the file may not use, such as those of the bundled tests.
-    public static func read(_ data: Data, reservedIDs: Set<String> = []) throws -> ImportedTest {
+    /// - Parameters:
+    ///   - reservedIDs: ids the file may not use, such as those of the bundled tests.
+    ///   - canShow: whether the device can draw a picture, given its file; see `TestDefinition.problems(canShow:)`.
+    public static func read(_ data: Data, reservedIDs: Set<String> = [],
+                            canShow: ((Data) -> Bool)? = nil) throws -> ImportedTest {
         guard data.count <= maxFileBytes else { throw ImportError.tooLarge(bytes: data.count) }
 
         let object: Any
@@ -121,7 +127,7 @@ public enum TestImport {
         var study: StudySettings?
         switch format {
         case TestDefinition.format:
-            guard version == TestDefinition.supportedFormatVersion else {
+            guard let version, TestDefinition.formatVersions.contains(version) else {
                 throw ImportError.unsupportedVersion(format: TestDefinition.format, version: version ?? 0)
             }
             definition = try decode(TestDefinition.self, from: data)
@@ -137,10 +143,10 @@ public enum TestImport {
         }
 
         var problems: [DefinitionProblem] = []
-        if definition.format != TestDefinition.format || definition.formatVersion != TestDefinition.supportedFormatVersion {
-            problems.append(DefinitionProblem(.studyDefinitionFormat, message: "the definition inside the study must be “\(TestDefinition.format)” version \(TestDefinition.supportedFormatVersion)"))
+        if definition.format != TestDefinition.format || !TestDefinition.formatVersions.contains(definition.formatVersion) {
+            problems.append(DefinitionProblem(.studyDefinitionFormat, message: "the definition inside the study must be “\(TestDefinition.format)” version \(TestDefinition.formatVersions.lowerBound) or \(TestDefinition.formatVersions.upperBound)"))
         }
-        problems += definition.problems()
+        problems += definition.problems(canShow: canShow)
         if reservedIDs.contains(definition.id) {
             problems.append(DefinitionProblem(.reservedID, id: definition.id, message: "the id “\(definition.id)” belongs to a test that comes with the app; choose another id"))
         }
@@ -211,8 +217,8 @@ public struct ImportedTestStore: Sendable {
 
     /// Checks the file and keeps it, replacing an earlier import with the same id.
     @discardableResult
-    public func add(_ data: Data) throws -> ImportedTest {
-        let test = try TestImport.read(data, reservedIDs: reservedIDs)
+    public func add(_ data: Data, canShow: ((Data) -> Bool)? = nil) throws -> ImportedTest {
+        let test = try TestImport.read(data, reservedIDs: reservedIDs, canShow: canShow)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try data.write(to: url(for: test.id), options: .atomic)
         return test

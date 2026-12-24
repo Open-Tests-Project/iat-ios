@@ -139,7 +139,7 @@ extension SessionPlan {
             if let proportions = block.proportions, let targetSide = slots.first(where: { $0.0.role == .target })?.1 {
                 // Mini-blocks with fixed numbers of each kind, each shuffled on its own.
                 // A category's shuffled stimuli run on from one mini-block to the next.
-                let words = slots.map { $0.0.stimuli[language]!.shuffled(using: &rng) }
+                let words = slots.map { definition.stimuli(of: $0.0, in: language).shuffled(using: &rng) }
                 var used = Array(repeating: 0, count: slots.count)
                 for _ in 0..<(block.trials / proportions.total) {
                     var mini: [Trial] = []
@@ -158,7 +158,7 @@ extension SessionPlan {
             } else {
                 let share = block.trials / slots.count
                 for (category, side) in slots {
-                    let words = category.stimuli[language]!.shuffled(using: &rng)
+                    let words = definition.stimuli(of: category, in: language).shuffled(using: &rng)
                     for i in 0..<share {
                         trials.append(Trial(stimulus: words[i % words.count], categoryID: category.id,
                                             role: category.role, correctSide: side))

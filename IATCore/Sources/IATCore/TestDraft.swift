@@ -288,7 +288,7 @@ public struct TestDraft: Sendable, Equatable {
                     issues.append(.noLabel(category: index, language: language))
                 }
                 let words = category.stimuli[language] ?? []
-                if words.isEmpty || words.contains(where: Self.isBlank) {
+                if (words.isEmpty && (category.pictures ?? []).isEmpty) || words.contains(where: Self.isBlank) {
                     issues.append(.noWords(category: index, language: language))
                 }
                 for word in words {
@@ -320,6 +320,7 @@ public struct TestDraft: Sendable, Equatable {
     public var cleanDefinition: TestDefinition {
         func trim(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
         var clean = definition
+        clean.formatVersion = clean.hasPictures ? TestDefinition.pictureFormatVersion : TestDefinition.supportedFormatVersion
         clean.version = trim(clean.version)
         clean.license = trim(clean.license)
         clean.name = clean.name.mapValues(trim)
