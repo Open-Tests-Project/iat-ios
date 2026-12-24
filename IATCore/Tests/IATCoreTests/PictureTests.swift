@@ -231,6 +231,25 @@ struct PictureTests {
         #expect(try TestImport.read(try edited.fileData()).definition.pictures == test.pictures)
     }
 
+    /// A test of version 2 may have its lists of pictures and nothing in them.
+    @Test func emptyListsOfPicturesAreNotSaved() throws {
+        var test = try TestDefinition.bundled("gender-career")
+        test.formatVersion = 2
+        test.pictures = [:]
+        for index in test.categories.indices { test.categories[index].pictures = [] }
+        #expect(test.problems().isEmpty)
+
+        let draft = TestDraft(editing: test)
+        #expect(draft.isReady)
+        let saved = draft.cleanDefinition
+        #expect(saved.formatVersion == 1)
+        #expect(saved.pictures == nil)
+        #expect(saved.categories.allSatisfy { $0.pictures == nil })
+        #expect(saved.problems().isEmpty)
+        let file = try JSONEncoder().encode(saved)
+        #expect(throws: Never.self) { try TestImport.read(file, reservedIDs: []) }
+    }
+
     @Test func aTestWithoutPicturesIsSavedAsVersion1() throws {
         var bundled = try TestDefinition.bundled("gender-career")
         bundled.formatVersion = 2

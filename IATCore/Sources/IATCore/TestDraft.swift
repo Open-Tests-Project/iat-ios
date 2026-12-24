@@ -320,7 +320,14 @@ public struct TestDraft: Sendable, Equatable {
     public var cleanDefinition: TestDefinition {
         func trim(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
         var clean = definition
-        clean.formatVersion = clean.hasPictures ? TestDefinition.pictureFormatVersion : TestDefinition.supportedFormatVersion
+        if clean.hasPictures {
+            clean.formatVersion = TestDefinition.pictureFormatVersion
+        } else {
+            // A file of version 1 has no lists of pictures, not even empty ones.
+            clean.formatVersion = TestDefinition.supportedFormatVersion
+            clean.pictures = nil
+            for index in clean.categories.indices { clean.categories[index].pictures = nil }
+        }
         clean.version = trim(clean.version)
         clean.license = trim(clean.license)
         clean.name = clean.name.mapValues(trim)
