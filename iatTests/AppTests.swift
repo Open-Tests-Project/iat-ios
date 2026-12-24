@@ -662,12 +662,14 @@ final class PictureTests: XCTestCase {
         for (name, picture) in try XCTUnwrap(test.pictures) {
             XCTAssertTrue(PictureDecoder.canShow(try XCTUnwrap(picture.bytes)), name)
         }
-        // Decoded no larger than they are shown: the example's are 240 pixels a side.
+        // Decoded no larger than they are shown: the example's are 720 pixels a side.
         let small = PictureDecoder.images(of: test, side: 44, displayScale: 2)
         XCTAssertEqual(small.count, 10)
         XCTAssertTrue(small.values.allSatisfy { max($0.size.width, $0.size.height) <= 88 })
+        let shown = PictureDecoder.images(of: test, side: 220, displayScale: 3)
+        XCTAssertTrue(shown.values.allSatisfy { $0.size.width == 660 && $0.size.height == 660 }, "reduced to the screen")
         let large = PictureDecoder.images(of: test, side: 400, displayScale: 3)
-        XCTAssertTrue(large.values.allSatisfy { $0.size.width == 240 && $0.size.height == 240 }, "never enlarged")
+        XCTAssertTrue(large.values.allSatisfy { $0.size.width == 720 && $0.size.height == 720 }, "never enlarged")
     }
 
     func testAFileThatOnlyStartsAsAPictureCannotBeDrawn() {

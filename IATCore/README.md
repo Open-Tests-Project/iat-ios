@@ -100,6 +100,10 @@ file is still one complete test:
 - A picture may be up to 1 MB (1,048,576 bytes) once decoded, and its first
   bytes must be those of its type. Every picture is listed by exactly one
   category, once.
+- A picture is best at least 720 pixels on its longer side: a smaller one is
+  enlarged on the screen and looks soft. This is advice and not a rule; no
+  file is refused for the size of its pictures in pixels. The example's
+  shapes are each 720 pixels square.
 - A file of version 1 has no `pictures`. A file of version 2 need not have
   any, but `TestDraft` writes version 1 for a test without pictures, so that
   apps that only know version 1 can read it.

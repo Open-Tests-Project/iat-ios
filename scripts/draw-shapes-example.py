@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-SIZE, SCALE = 240, 4          # drawn four times as large, then reduced, for smooth edges
+SIZE, SCALE = 720, 4          # drawn four times as large, then reduced, for smooth edges
 INK, PAPER = (38, 70, 83), (255, 255, 255)
 
 
