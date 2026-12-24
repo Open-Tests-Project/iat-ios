@@ -147,6 +147,14 @@ struct DefinitionCasesTests {
                     if let from = change["copy"] as? String {
                         json = try changed(json, at: steps(try #require(change["to"] as? String)),
                                            to: value(in: json, at: steps(from)))
+                    } else if let pointer = change["set"] as? String, let made = change["toBase64"] as? [String: Any] {
+                        // The base64 of some bytes and then so many zeros: a picture of a megabyte.
+                        let hex = Array(try #require(made["hex"] as? String))
+                        var bytes = Data(try stride(from: 0, to: hex.count, by: 2).map {
+                            try #require(UInt8(String(hex[$0..<min($0 + 2, hex.count)]), radix: 16))
+                        })
+                        bytes.append(Data(count: try #require(made["zeros"] as? Int)))
+                        json = try changed(json, at: steps(pointer), to: bytes.base64EncodedString())
                     } else if let pointer = change["set"] as? String {
                         json = try changed(json, at: steps(pointer), to: try #require(change["to"]))
                     } else {
@@ -169,27 +177,11 @@ struct DefinitionCasesTests {
 
     @Test func theFileOfCasesIsRead() throws {
         let cases = try Self.load()
-        #expect(cases.count == 91)
+        #expect(cases.count == 148)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
-    // MARK: Until the shared file knows pictures
-    //
-    // Pictures brought version 2 of the format and codes of their own. The
-    // shared cases still take version 2 for a version no app reads, and do
-    // not list the new codes. Both lists below go when the copy of the shared
-    // file is one that has them.
-
-    /// Cases that expect a version 2 file to be refused.
-    static let casesOfVersion2: Set = ["A later version of the format", "A study whose test is of a later version"]
-
-    /// The codes that came with pictures.
-    static let pictureCodes: Set<String> = [
-        "picturesNeedVersion2", "invalidPictureName", "invalidPicture", "pictureTooLarge", "unknownPicture",
-        "unusedPicture", "repeatedPicture", "sharedPicture", "pictureNamedAsWord", "unreadablePicture",
-    ]
-
-    @Test(arguments: cases.filter { !casesOfVersion2.contains($0.name) })
+    @Test(arguments: cases)
     func findsWhatTheCaseLists(_ item: Case) {
         var found = Self.problems(in: item.file, reserved: item.reserved)
         var listed = item.problems
@@ -201,11 +193,12 @@ struct DefinitionCasesTests {
     }
 
     /// IATCore has no code that it has stopped giving: each one is asked for
-    /// by at least one case.
+    /// by at least one case. The exception is the code an app gives for a
+    /// picture its device cannot draw, which no file alone can call for.
     @Test func everyCodeIsMetByACase() throws {
         let met = Set(try Self.load().flatMap { $0.problems.map(\.code) })
-        let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue)).subtracting(Self.pictureCodes)
-        #expect(own.subtracting(met) == [], "codes that no case asks for")
+        let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue))
+        #expect(own.subtracting(met) == ["unreadablePicture"], "codes that no case asks for")
     }
 
     /// IATCore's codes are the ones the shared file describes for a file that was read.
@@ -216,7 +209,6 @@ struct DefinitionCasesTests {
         // These three come from reading the file, before a definition is there to check.
         let fromReading: Set = ["unreadable", "notATest", "unsupportedVersion"]
         let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue))
-        #expect(described.subtracting(fromReading) == own.subtracting(Self.pictureCodes))
-        #expect(Self.pictureCodes.isSubset(of: own))
+        #expect(described.subtracting(fromReading) == own)
     }
 }

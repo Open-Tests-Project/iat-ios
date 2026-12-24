@@ -166,7 +166,7 @@ struct DraftCasesTests {
         #expect(document["format"] as? String == "open-tests/iat-draft-cases")
         #expect(document["formatVersion"] as? Int == 1)
         let cases = try Self.load()
-        #expect(cases.count == 48)
+        #expect(cases.count == 53)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 

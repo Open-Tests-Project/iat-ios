@@ -218,7 +218,7 @@ kind with its texts in English and Italian, and the patterns of the result
 texts. Their instructions were written for this project. To add a language to
 the blank tests, add it to both template files.
 
-What an editor makes of the same steps is fixed by 48 cases shared with the
+What an editor makes of the same steps is fixed by 53 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/draft-cases.json`, a copy
 of `iat/cases/draft-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
@@ -270,12 +270,13 @@ researcher. `ImportError.invalid` carries the problems, and `messages` their
 sentences. `ImportedTestStore` keeps imported files in a
 folder, one `<id>.json` each, exactly as they came.
 
-Which files are refused, and for what, is fixed by 91 cases shared with the
+Which files are refused, and for what, is fixed by 148 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/definition-cases.json`, a
 copy of `iat/cases/definition-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
 which describes its format. Each case is a bundled test or an example with a
-few changes, and the problems to find in it, named by a code and a place.
+few changes, and the problems to find in it, named by a code and a place; 57
+of them are about pictures.
 `DefinitionCasesTests` builds every file, reads it with `TestImport.read` and
 compares the codes and places found with those of the case. The codes of
 `DefinitionProblem.Code` are the codes of the shared file; the sentences are
