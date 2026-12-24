@@ -120,8 +120,31 @@ the same size.
 shapes sorted with good and bad words. Its ten shapes are drawn by
 `scripts/draw-shapes-example.py`, so nobody else has rights in them.
 
-`TestDraft` carries the pictures of a test through unchanged; it has no steps
-that add or remove one yet.
+`TestDraft` adds, names, describes and removes pictures:
+
+- `addPicture(file:named:category:)` takes the bytes of a PNG or JPEG file of
+  at most 1 MB and puts the picture at the end of a category's list, under a
+  name made from the one asked for as an id is made from a name ("Red
+  apple" gives `red-apple`, nothing gives `picture`), with `-2`, `-3`… when a
+  picture or a word of the test is called that. `pictureRefusal(for:)` says
+  beforehand why a file would not be taken: `notAPicture`, `pictureTooLarge`,
+  or `tooManyPictures` when the files of the test's pictures would weigh more
+  than 6 MB together (`TestDraft.maxPictureBytes`), which keeps a test the
+  editor makes under the 10 MB a file may be.
+- `renamePicture(_:to:)` gives a picture the name made from a text, wherever
+  it is listed, and answers with the name; it changes nothing when the text
+  gives no name or another picture or a word has it.
+- `setPictureDescription(_:picture:language:)` says what a picture shows in a
+  language of the test; an empty description is left out of the file, and a
+  language that is removed takes its descriptions with it.
+- `removePicture(_:)` takes a picture out of the file and out of its category.
+- A word typed afterwards that is a picture's name is the issue
+  `pictureNamedAsWord`.
+
+Making a picked photo fit (its size in pixels, its type, what a camera wrote
+into it) takes the platform: the iOS app does it in `PictureMaker`, before it
+hands the file to `addPicture`. The steps themselves are among the shared
+cases of the editor, 21 of the 74.
 
 ### Single-target tests
 
@@ -222,7 +245,7 @@ kind with its texts in English and Italian, and the patterns of the result
 texts. Their instructions were written for this project. To add a language to
 the blank tests, add it to both template files.
 
-What an editor makes of the same steps is fixed by 53 cases shared with the
+What an editor makes of the same steps is fixed by 74 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/draft-cases.json`, a copy
 of `iat/cases/draft-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),

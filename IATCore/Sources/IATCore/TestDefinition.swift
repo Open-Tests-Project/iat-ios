@@ -78,7 +78,25 @@ public struct TestDefinition: Codable, Sendable, Equatable {
         /// the last one padded with `=`. The rule is on the text, so that
         /// every platform refuses the same files.
         public var bytes: Data? {
-            guard data.wholeMatch(of: /(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?/) != nil else { return nil }
+            // Read byte by byte: a pattern over megabytes of text is slow,
+            // and an editor asks at every letter typed.
+            let text = data.utf8
+            guard text.count % 4 == 0 else { return nil }
+            var left = text.count
+            var padding = 0
+            for byte in text {
+                left -= 1
+                switch byte {
+                case UInt8(ascii: "A")...UInt8(ascii: "Z"), UInt8(ascii: "a")...UInt8(ascii: "z"),
+                     UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "+"), UInt8(ascii: "/"):
+                    if padding > 0 { return nil }
+                case UInt8(ascii: "="):
+                    if left > 1 { return nil }
+                    padding += 1
+                default:
+                    return nil
+                }
+            }
             return Data(base64Encoded: data)
         }
 

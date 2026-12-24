@@ -83,11 +83,13 @@ struct DraftCasesTests {
             ["code": "sharedWord", "word": word, "categories": categories.map { $0 + 1 }, "language": language]
         case let .noButtonText(language): ["code": "noButtonText", "language": language]
         case let .invalidLanguage(language): ["code": "invalidLanguage", "language": language]
+        case let .pictureNamedAsWord(picture): ["code": "pictureNamedAsWord", "picture": picture]
         }
     }
 
     static let issueCodes: Set = ["noName", "invalidID", "idTaken", "noVersion", "noLabel", "noWords",
-                                  "repeatedWord", "sharedWord", "noButtonText", "invalidLanguage"]
+                                  "repeatedWord", "sharedWord", "noButtonText", "invalidLanguage",
+                                  "pictureNamedAsWord"]
 
     /// The texts a `setText` step may name, as the test file names them.
     static var fields: [String: WritableKeyPath<TestDefinition.Texts, String>] { [
@@ -100,7 +102,8 @@ struct DraftCasesTests {
     /// The steps this test can carry out. `step(_:on:)` has a branch for each.
     static let stepNames: Set = ["setName", "setID", "setVersion", "setLicense", "setSources", "setLabel", "setWords",
                                  "setReference", "setText", "setAbout", "setInstructions", "setResultText",
-                                 "writeResultTexts", "addLanguage", "removeLanguage", "setTakenIDs"]
+                                 "writeResultTexts", "addLanguage", "removeLanguage", "setTakenIDs",
+                                 "addPicture", "removePicture", "renamePicture", "setPictureDescription"]
 
     private struct BadStep: Error, CustomStringConvertible { var description: String }
 
@@ -120,8 +123,24 @@ struct DraftCasesTests {
         return draft
     }
 
-    /// Carries out one step. The answer of a step that gives one, nil for the others.
-    static func step(_ step: [String: Any], on draft: inout TestDraft) throws -> Bool? {
+    /// The file of an `addPicture` step: whole in base64, or its first bytes
+    /// in hexadecimal followed by zeros up to a number of bytes.
+    static func file(_ file: [String: Any]) throws -> Data {
+        if let text = file["base64"] as? String { return try #require(Data(base64Encoded: text)) }
+        let hex = try #require(file["hex"] as? String)
+        var bytes = Data()
+        var rest = Substring(hex)
+        while !rest.isEmpty {
+            bytes.append(try #require(UInt8(rest.prefix(2), radix: 16)))
+            rest = rest.dropFirst(2)
+        }
+        if let count = file["bytes"] as? Int { bytes.append(Data(repeating: 0, count: max(0, count - bytes.count))) }
+        return bytes
+    }
+
+    /// Carries out one step. The answer of a step that gives one (yes, no or
+    /// a name), nil for the others.
+    static func step(_ step: [String: Any], on draft: inout TestDraft) throws -> Any? {
         func text(_ key: String) throws -> String {
             guard let value = step[key] as? String else { throw BadStep(description: "no text “\(key)” in \(step)") }
             return value
@@ -154,6 +173,14 @@ struct DraftCasesTests {
         case "addLanguage": return draft.addLanguage(try text(name))
         case "removeLanguage": return draft.removeLanguage(try text(name))
         case "setTakenIDs": draft.takenIDs = Set(try #require(step[name] as? [String]))
+        case "addPicture":
+            let file = try Self.file(try #require(step["file"] as? [String: Any]))
+            #expect(draft.pictureRefusal(for: file)?.rawValue == step["why"] as? String, "why: \(Self.text(step))")
+            return draft.addPicture(file: file, named: try text(name), category: try place("category") - 1) ?? false
+        case "removePicture": return draft.removePicture(try text(name))
+        case "renamePicture": return draft.renamePicture(try text(name), to: try text("to")) ?? false
+        case "setPictureDescription":
+            draft.setPictureDescription(try text(name), picture: try text("picture"), language: try text("language"))
         default: throw BadStep(description: "unknown step \(name)")
         }
         return nil
@@ -166,7 +193,7 @@ struct DraftCasesTests {
         #expect(document["format"] as? String == "open-tests/iat-draft-cases")
         #expect(document["formatVersion"] as? Int == 1)
         let cases = try Self.load()
-        #expect(cases.count == 53)
+        #expect(cases.count == 74)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
@@ -183,7 +210,9 @@ struct DraftCasesTests {
         var draft = try Self.start(try #require(item["start"] as? [String: Any]))
         for (number, step) in (item["steps"] as? [[String: Any]] ?? []).enumerated() {
             let answer = try Self.step(step, on: &draft)
-            #expect(answer == step["gives"] as? Bool, "step \(number + 1): \(Self.text(step))")
+            let expected = step["gives"]
+            #expect(answer == nil && expected == nil || Self.same(answer ?? NSNull(), expected ?? NSNull()),
+                    "step \(number + 1) gave \(answer.map(Self.text) ?? "nothing"): \(Self.text(step))")
         }
 
         #expect(draft.definition.id == item["id"] as? String)

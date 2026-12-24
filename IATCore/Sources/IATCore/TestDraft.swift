@@ -31,7 +31,24 @@ public struct TestDraft: Sendable, Equatable {
         /// The text of the start or of the continue button is empty.
         case noButtonText(language: String)
         case invalidLanguage(String)
+        /// A picture's name is also one of the words of the test.
+        case pictureNamedAsWord(String)
     }
+
+    /// Why a file cannot be added as a picture.
+    public enum PictureRefusal: String, Sendable, Hashable {
+        /// The file is neither a PNG nor a JPEG.
+        case notAPicture
+        /// The file is larger than a picture of a test may be.
+        case pictureTooLarge
+        /// With it the pictures of the test would weigh more than `maxPictureBytes`.
+        case tooManyPictures
+    }
+
+    /// The most the files of a test's pictures may weigh together, in bytes,
+    /// for an editor to add one more: 6 MB. In base64 that is 8 MB of the
+    /// 10 MB a test file may be, which leaves room for everything else.
+    public static let maxPictureBytes = 6 * 1_048_576
 
     public private(set) var definition: TestDefinition
     /// Ids the test may not take: those of the tests that come with the app
@@ -152,6 +169,92 @@ public struct TestDraft: Sendable, Equatable {
         for language in writtenResultTexts { writeResultTexts(language: language) }
     }
 
+    // MARK: Pictures
+
+    /// The name a picture gets from a text, such as the name of its file:
+    /// made like an id, and "picture" when the text gives none.
+    public static func pictureName(from text: String) -> String {
+        let name = slug(text)
+        return name.isEmpty ? "picture" : name
+    }
+
+    /// Why a file cannot be added as a picture; nil when it can. An editor
+    /// first makes the file fit: see the README.
+    public func pictureRefusal(for file: Data) -> PictureRefusal? {
+        guard !file.isEmpty, TestDefinition.Picture.type(of: file) != nil else { return .notAPicture }
+        guard file.count <= TestDefinition.Picture.maxBytes else { return .pictureTooLarge }
+        let stored = (definition.pictures ?? [:]).values.reduce(0) { $0 + ($1.bytes?.count ?? 0) }
+        return stored + file.count > Self.maxPictureBytes ? .tooManyPictures : nil
+    }
+
+    /// Adds a picture at the end of a category's pictures, under a name made
+    /// from `wanted`: "apple", or "apple-2", "apple-3"… when a picture or a
+    /// word of the test is called that already.
+    /// - Returns: the name, or nil when the file is refused or the category is not there.
+    @discardableResult
+    public mutating func addPicture(file: Data, named wanted: String, category index: Int) -> String? {
+        guard definition.categories.indices.contains(index), pictureRefusal(for: file) == nil,
+              let picture = TestDefinition.Picture(file: file) else { return nil }
+        let base = Self.pictureName(from: wanted)
+        let words = allWords
+        var name = base
+        var number = 2
+        while definition.pictures?[name] != nil || words.contains(name) {
+            name = "\(base)-\(number)"
+            number += 1
+        }
+        definition.pictures = (definition.pictures ?? [:]).merging([name: picture]) { $1 }
+        definition.categories[index].pictures = (definition.categories[index].pictures ?? []) + [name]
+        return name
+    }
+
+    /// Takes a picture out of the test and out of the category that lists it.
+    @discardableResult
+    public mutating func removePicture(_ name: String) -> Bool {
+        let listed = definition.categories.contains { ($0.pictures ?? []).contains(name) }
+        guard definition.pictures?[name] != nil || listed else { return false }
+        definition.pictures?[name] = nil
+        for index in definition.categories.indices {
+            definition.categories[index].pictures?.removeAll { $0 == name }
+        }
+        return true
+    }
+
+    /// Gives a picture the name made from a text, which is what the data
+    /// files show for it.
+    /// - Returns: the name the picture has now; nil, and nothing changes,
+    ///   when there is no such picture, the text gives no name, or another
+    ///   picture or a word of the test is called that.
+    @discardableResult
+    public mutating func renamePicture(_ name: String, to text: String) -> String? {
+        guard let picture = definition.pictures?[name] else { return nil }
+        let new = Self.slug(text)
+        if new == name { return name }
+        guard !new.isEmpty, definition.pictures?[new] == nil, !allWords.contains(new) else { return nil }
+        definition.pictures?[name] = nil
+        definition.pictures?[new] = picture
+        for index in definition.categories.indices {
+            definition.categories[index].pictures = definition.categories[index].pictures?.map { $0 == name ? new : $0 }
+        }
+        return new
+    }
+
+    /// Says what a picture shows, in a language of the test, for screen
+    /// readers and lists. An empty description is left out of the file.
+    public mutating func setPictureDescription(_ text: String, picture name: String, language: String) {
+        guard definition.pictures?[name] != nil, definition.texts[language] != nil else { return }
+        var description = definition.pictures?[name]?.description ?? [:]
+        description[language] = Self.isBlank(text) ? nil : text
+        definition.pictures?[name]?.description = description.isEmpty ? nil : description
+    }
+
+    /// Every word of the test, in every language.
+    private var allWords: Set<String> {
+        var words: Set<String> = []
+        for category in definition.categories { for list in category.stimuli.values { words.formUnion(list) } }
+        return words
+    }
+
     // MARK: Texts
 
     public mutating func setText(_ text: String, for field: WritableKeyPath<TestDefinition.Texts, String>, language: String) {
@@ -254,6 +357,10 @@ public struct TestDraft: Sendable, Equatable {
             definition.categories[index].label[code] = nil
             definition.categories[index].stimuli[code] = nil
         }
+        for name in (definition.pictures ?? [:]).keys where definition.pictures?[name]?.description?[code] != nil {
+            definition.pictures?[name]?.description?[code] = nil
+            if definition.pictures?[name]?.description?.isEmpty == true { definition.pictures?[name]?.description = nil }
+        }
         writtenResultTexts.remove(code)
         if definition.defaultLanguage == code { definition.defaultLanguage = definition.languages[0] }
         return true
@@ -304,13 +411,17 @@ public struct TestDraft: Sendable, Equatable {
                 issues.append(.noButtonText(language: language))
             }
         }
+        let words = allWords
+        for name in (definition.pictures ?? [:]).keys.sorted() where words.contains(name) {
+            issues.append(.pictureNamedAsWord(name))
+        }
         return issues
     }
 
     /// Problems of the definition that `issues` does not describe. An editor
     /// cannot cause them; they would come from the test the draft started from.
     public var otherProblems: [String] {
-        issues.isEmpty ? definition.problems().map(\.message) : []
+        issues.isEmpty ? cleanDefinition.problems().map(\.message) : []
     }
 
     public var isReady: Bool { issues.isEmpty && otherProblems.isEmpty }
@@ -337,6 +448,12 @@ public struct TestDraft: Sendable, Equatable {
         }
         for language in clean.texts.keys {
             clean.texts[language]!.title = trim(clean.texts[language]!.title)
+        }
+        for name in (clean.pictures ?? [:]).keys {
+            guard let description = clean.pictures?[name]?.description else { continue }
+            let kept = description.mapValues(trim).filter { !$0.value.isEmpty }
+            // A picture that came without any description stays as it came.
+            clean.pictures?[name]?.description = kept.isEmpty && !description.isEmpty ? nil : kept
         }
         return clean
     }
