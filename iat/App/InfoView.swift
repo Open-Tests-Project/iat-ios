@@ -10,6 +10,12 @@ struct InfoView: View {
     @Environment(AppModel.self) private var model
     @State private var showsLicence = false
 
+    /// The version and the build, as a saved session shows them: "2.0 (7)".
+    private static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return "\(info["CFBundleShortVersionString"] as? String ?? "") (\(info["CFBundleVersion"] as? String ?? ""))"
+    }
+
     var body: some View {
         let strings = model.strings
         ScrollView {
@@ -39,6 +45,12 @@ struct InfoView: View {
                 Divider().padding(.vertical, 8)
                 Text(markdown: strings.openSource)
                 Text(markdown: strings.feedback)
+                // Someone who reports a problem can say which app it was,
+                // without opening a saved session to find out.
+                Text("\(ResearchStrings.for(model.language).appVersion) \(Self.version)")
+                    .font(.footnote)
+                    .foregroundStyle(.interface(.textSecondary))
+                    .accessibilityIdentifier("appVersion")
             }
             .frame(maxWidth: 700, alignment: .leading)
             .frame(maxWidth: .infinity)
