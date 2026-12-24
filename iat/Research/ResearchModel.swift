@@ -171,27 +171,27 @@ final class ResearchModel {
 
     // MARK: Export
 
-    /// Writes the saved sessions to a new temporary folder and returns the
-    /// files: trials (CSV), sessions (CSV), everything (JSON) and the
-    /// codebook that describes the columns of the two CSV files.
-    func exportFiles(now: Date = Date()) throws -> [URL] {
+    /// The saved sessions a selection holds, newest first.
+    func sessions(heldBy selection: ExportSelection) -> [SessionRecord] {
+        SessionRecord.held(by: selection, among: sessions)
+    }
+
+    /// Writes the export of the sessions a selection holds, all of them when
+    /// it has no part, as one zip in a new temporary folder, and returns the
+    /// zip. Throws when the selection holds no session.
+    ///
+    /// `app` is the app that makes the export, as a saved session names it.
+    func exportZip(_ selection: ExportSelection = ExportSelection(), app: SessionRecord.Environment,
+                   now: Date = Date(), timeZone: TimeZone = .current) throws -> URL {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let bundle = try SessionRecord.export(sessions, selection: selection, app: app, at: now, calendar: calendar)
+
         let exports = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: exports)   // earlier exports
         try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
-
-        let stamp = now.formatted(.verbatim(
-            "\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
-            locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian)))
-        let files: [(String, Data)] = [
-            ("iat-trials-\(stamp).csv", Data(SessionRecord.trialsCSV(sessions).utf8)),
-            ("iat-sessions-\(stamp).csv", Data(SessionRecord.sessionsCSV(sessions).utf8)),
-            ("iat-sessions-\(stamp).json", try SessionRecord.jsonData(for: sessions)),
-            ("iat-codebook-\(stamp).csv", Data(SessionRecord.codebookCSV(for: sessions).utf8)),
-        ]
-        return try files.map { name, data in
-            let url = exports.appending(path: name)
-            try data.write(to: url, options: [.atomic, .completeFileProtection])
-            return url
-        }
+        let url = exports.appending(path: bundle.name)
+        try bundle.data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
     }
 }

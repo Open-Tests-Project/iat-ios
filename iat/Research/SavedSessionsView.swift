@@ -2,7 +2,7 @@
 //  SavedSessionsView.swift
 //  iat
 //
-//  The sessions saved in research mode: look at one, export them all, delete.
+//  The sessions saved in research mode: look at one, export them, delete.
 //
 
 import IATCore
@@ -11,14 +11,8 @@ import SwiftUI
 struct SavedSessionsView: View {
     @Environment(AppModel.self) private var model
     @Environment(ResearchModel.self) private var research
-    @State private var export: ExportedFiles?
-    @State private var exportFailed = false
+    @State private var choosesExport = false
     @State private var confirmsDeleteAll = false
-
-    private struct ExportedFiles: Identifiable {
-        let id = UUID()
-        let urls: [URL]
-    }
 
     var body: some View {
         let strings = ResearchStrings.for(model.language)
@@ -62,7 +56,7 @@ struct SavedSessionsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(strings.export, systemImage: "square.and.arrow.up", action: exportAll)
+                Button(strings.export, systemImage: "square.and.arrow.up") { choosesExport = true }
                     .disabled(research.sessions.isEmpty)
                     .accessibilityIdentifier("exportSessions")
                 Button(strings.deleteAll, systemImage: "trash", role: .destructive) {
@@ -72,11 +66,8 @@ struct SavedSessionsView: View {
                 .accessibilityIdentifier("deleteAllSessions")
             }
         }
-        .sheet(item: $export) { files in
-            ActivityView(items: files.urls)
-        }
-        .alert(strings.exportFailed, isPresented: $exportFailed) {
-            Button("OK") {}
+        .sheet(isPresented: $choosesExport) {
+            ExportView()
         }
         .confirmationDialog(strings.deleteAllQuestion, isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
             Button(strings.deleteAll, role: .destructive) { research.deleteAll() }
@@ -87,13 +78,6 @@ struct SavedSessionsView: View {
         }
     }
 
-    private func exportAll() {
-        do {
-            export = ExportedFiles(urls: try research.exportFiles())
-        } catch {
-            exportFailed = true
-        }
-    }
 }
 
 private struct SessionRow: View {
@@ -196,7 +180,7 @@ struct SessionDetailView: View {
     }
 }
 
-/// The system share sheet, for saving the exported files or sending them on.
+/// The system share sheet, for saving the export or sending it on.
 struct ActivityView: UIViewControllerRepresentable {
     let items: [Any]
 

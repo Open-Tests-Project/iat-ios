@@ -223,6 +223,38 @@ extension SessionRecord {
         return records
     }
 
+    // MARK: The export
+
+    /// What the first file of an export calls itself.
+    public static let exportFormat = "open-tests/iat-export"
+
+    /// The saved sessions a selection holds.
+    public static func held(by selection: ExportSelection, among saved: [SessionRecord]) -> [SessionRecord] {
+        saved.filter { selection.holds(test: $0.test.id, timePoint: $0.timePoint, startedAt: $0.startedAt) }
+    }
+
+    /// The zip a researcher takes away: what the export is, the two tables,
+    /// the sessions as they were saved and the codebook, for the sessions
+    /// the selection holds among those saved on the device. Throws
+    /// `ExportBundle.Failure.noSession` when it holds none.
+    ///
+    /// `app` is the app that makes the export, as a saved session names it;
+    /// `calendar` is the Gregorian calendar in the time zone of the device.
+    public static func export(_ saved: [SessionRecord], selection: ExportSelection = ExportSelection(),
+                              app: Environment, at moment: Date, calendar: Calendar) throws -> ExportBundle {
+        let held = held(by: selection, among: saved)
+        return try ExportBundle.make(
+            prefix: "iat", format: exportFormat, app: app.app, appVersion: app.appVersion, appBuild: app.appBuild,
+            exportedAt: moment, calendar: calendar, selection: selection,
+            sessions: held.count, savedSessions: saved.count,
+            tables: [
+                ("trials.csv", Data(trialsCSV(held).utf8)),
+                ("sessions.csv", Data(sessionsCSV(held).utf8)),
+                ("sessions.json", try jsonData(for: held)),
+                ("codebook.csv", Data(codebookCSV(for: held).utf8)),
+            ])
+    }
+
     public static func load(from data: Data) throws -> SessionRecord {
         let record = try decoder().decode(SessionRecord.self, from: data)
         guard record.format == format, record.formatVersion == currentFormatVersion else {

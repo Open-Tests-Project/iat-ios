@@ -26,6 +26,7 @@
 		DD0030022026122100000001 /* ResearchStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010022026122100000001 /* ResearchStrings.swift */; };
 		DD0030032026122100000001 /* ResearchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010032026122100000001 /* ResearchSettingsView.swift */; };
 		DD0030042026122100000001 /* SavedSessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010042026122100000001 /* SavedSessionsView.swift */; };
+		DD00302026122400000096 /* ExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD00102026122400000096 /* ExportView.swift */; };
 		DD0030052026122100000001 /* StartScreenParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010052026122100000001 /* StartScreenParts.swift */; };
 		DD0030062026122100000001 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010062026122100000001 /* UITestSupport.swift */; };
 		DD0030082026122100000001 /* ImportedTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0010082026122100000001 /* ImportedTestView.swift */; };
@@ -86,6 +87,7 @@
 		DD0010022026122100000001 /* ResearchStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchStrings.swift; sourceTree = "<group>"; };
 		DD0010032026122100000001 /* ResearchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchSettingsView.swift; sourceTree = "<group>"; };
 		DD0010042026122100000001 /* SavedSessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSessionsView.swift; sourceTree = "<group>"; };
+		DD00102026122400000096 /* ExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportView.swift; sourceTree = "<group>"; };
 		DD0010052026122100000001 /* StartScreenParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenParts.swift; sourceTree = "<group>"; };
 		DD0010062026122100000001 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
 		DD0010072026122100000001 /* TestLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLibrary.swift; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 				DD0010022026122100000001 /* ResearchStrings.swift */,
 				DD0010032026122100000001 /* ResearchSettingsView.swift */,
 				DD0010042026122100000001 /* SavedSessionsView.swift */,
+				DD00102026122400000096 /* ExportView.swift */,
 				DD0010052026122100000001 /* StartScreenParts.swift */,
 				DD0010062026122100000001 /* UITestSupport.swift */,
 				DD0010072026122100000001 /* TestLibrary.swift */,
@@ -429,6 +432,7 @@
 				DD0030022026122100000001 /* ResearchStrings.swift in Sources */,
 				DD0030032026122100000001 /* ResearchSettingsView.swift in Sources */,
 				DD0030042026122100000001 /* SavedSessionsView.swift in Sources */,
+				DD00302026122400000096 /* ExportView.swift in Sources */,
 				DD0030052026122100000001 /* StartScreenParts.swift in Sources */,
 				DD0030062026122100000001 /* UITestSupport.swift in Sources */,
 				DD0030072026122100000001 /* TestLibrary.swift in Sources */,

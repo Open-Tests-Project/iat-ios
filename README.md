@@ -60,10 +60,12 @@ the settings (the gear on the start screen). While it is on:
   the system's time stamp of the key going down; the delay the keyboard adds
   before that is not measured;
 - **Saved sessions** lists the sessions and exports them through the share
-  sheet as four files: `iat-trials-….csv` (one row per trial),
-  `iat-sessions-….csv` (one row per session), `iat-sessions-….json`
-  (everything) and `iat-codebook-….csv`, which describes every column of the
-  two CSV files;
+  sheet as one zip (`iat-export-….zip`): all of them, or those of some tests,
+  some time points and some days. The zip holds `iat-trials-….csv` (one row
+  per trial), `iat-sessions-….csv` (one row per session),
+  `iat-sessions-….json` (everything), `iat-codebook-….csv`, which describes
+  every column of the two CSV files, and a first file that says what the
+  export holds, so that a part is never taken for the whole;
 - for reporting **reliability**, each session's row carries the D of its
   odd-numbered and of its even-numbered trials and the ratio of each pair of
   blocks, with the share of trials with an error and the mean latency. From

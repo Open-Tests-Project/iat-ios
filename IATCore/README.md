@@ -508,6 +508,27 @@ answered with a keyboard, one that does not say what it was answered with,
 one whose length ends in 50 ms and one that cannot be scored. Change an
 example in the shared repository first, then copy the files here.
 
+### The export
+
+`Export.swift` holds what a researcher takes off the device, by the rules of
+the shared specification ("The export"): `ExportSelection` says which saved
+sessions (some tests, some time points, from one instant up to another; a
+part left out limits nothing), `Zip` writes a zip by hand in the plainest
+form the format has, and `ExportBundle` makes the one zip with its first
+file, which says what the export holds. `SessionRecord.export` gives the
+IAT's: the trials, the sessions, the sessions as they were saved and the
+codebook. The file needs nothing but the system and is the same in the
+project's other iOS app.
+
+`ExportZipTests` plays the 21 selections of
+`Resources/shared-selection-cases.json`, a copy of
+`iat/export/selection-cases.json` of the shared repository, and checks the
+zip made from the shared sessions. The shared repository's
+`scripts/check_zip.py` reads a zip an app has made:
+
+    IAT_WRITE_ZIP=/some/folder swift test --filter theZipCanBeWrittenForTheSharedCheck
+    python3 ../../open-tests-spec/scripts/check_zip.py /some/folder/iat-export-*.zip
+
 What is read and what is refused is fixed by shared cases as well:
 `Tests/IATCoreTests/Resources/session-cases.json`, a copy of
 `iat/cases/session-cases.json` of the same repository. It holds 58 files made

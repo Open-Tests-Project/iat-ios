@@ -31,6 +31,9 @@ Feature: A gallery of the other screens
     And I open the saved sessions
     And I open the saved session of "P01"
     And I take the screenshot "en-14-session"
+    And I go back
+    And I open the page of the export and choose only some days
+    And I take the screenshot "en-33-export"
 
   Scenario: A test with pictures
     Given the app runs short sessions in English with the file "shapes-pictures.json" to import

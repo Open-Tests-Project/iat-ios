@@ -494,27 +494,65 @@ final class ResearchDataTests: XCTestCase {
         XCTAssertEqual(saved.map(\.textScale), [1.35, nil])
     }
 
-    func testTheExportComesWithACodebook() throws {
+    func testTheExportIsOneZipWithACodebook() throws {
         let research = makeResearch()
         research.isEnabled = true
         research.timePoint = "after"
-        XCTAssertTrue(research.save(try finishedSession(), participant: "P1", startedAt: Date(), finishedAt: Date()))
+        let started = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(research.save(try finishedSession(), participant: "P1", startedAt: started,
+                                    finishedAt: started.addingTimeInterval(300)))
+        research.timePoint = ""
+        XCTAssertTrue(research.save(try finishedSession(), participant: "P2",
+                                    startedAt: started.addingTimeInterval(86_400 * 2),
+                                    finishedAt: started.addingTimeInterval(86_400 * 2 + 300)))
 
-        let files = try research.exportFiles(now: Date(timeIntervalSince1970: 1_800_000_000))
-        XCTAssertEqual(files.count, 4)
-        let names = files.map(\.lastPathComponent)
-        XCTAssertTrue(names[0].hasPrefix("iat-trials-") && names[1].hasPrefix("iat-sessions-") && names[2].hasSuffix(".json"))
-        XCTAssertTrue(names[3].hasPrefix("iat-codebook-") && names[3].hasSuffix(".csv"), names[3])
+        let app = SessionRecord.Environment(
+            app: "org.example.iat", appVersion: "2.1", appBuild: "7", deviceModel: "iPad16,3", system: "iPadOS",
+            systemVersion: "27.0", displayHz: 120, onsetClock: "frame", responseClock: "touch")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Rome"))
+        let now = Date(timeIntervalSince1970: 1_800_345_900)   // 09:05 in Rome on 19 January 2027
+        let url = try research.exportZip(app: app, now: now, timeZone: calendar.timeZone)
+        XCTAssertEqual(url.lastPathComponent, "iat-export-20270119-0905.zip")
+        let files = try XCTUnwrap(Zip.files(of: Data(contentsOf: url)))
+        XCTAssertEqual(files.map(\.name), [
+            "iat-export-20270119-0905.json", "iat-trials-20270119-0905.csv", "iat-sessions-20270119-0905.csv",
+            "iat-sessions-20270119-0905.json", "iat-codebook-20270119-0905.csv",
+        ])
+        let about = try XCTUnwrap(JSONSerialization.jsonObject(with: files[0].data) as? [String: Any])
+        XCTAssertEqual(about["app"] as? String, "org.example.iat")
+        XCTAssertEqual(about["sessions"] as? Int, 2)
+        XCTAssertEqual(about["savedSessions"] as? Int, 2)
+        XCTAssertEqual((about["selection"] as? [String: Any])?.isEmpty, true)
 
-        let codebook = try String(contentsOf: files[3], encoding: .utf8)
+        let codebook = String(decoding: files[4].data, as: UTF8.self)
         XCTAssertTrue(codebook.hasPrefix("file,column,type,description\n"))
         // Every column of the two data files is in it.
-        let sessions = try String(contentsOf: files[1], encoding: .utf8)
+        let sessions = String(decoding: files[2].data, as: UTF8.self)
         let header = try XCTUnwrap(sessions.split(separator: "\n").first).split(separator: ",")
         for column in header {
             XCTAssertTrue(codebook.contains("\nsessions,\(column),"), "no entry for \(column)")
         }
         XCTAssertTrue(sessions.contains(",after,"))
+
+        // One time point, and the day it was run: one session of the two.
+        let day = ExportSelection.instants(firstDay: started, lastDay: started, calendar: calendar)
+        let chosen = ExportSelection(timePoints: ["after"], from: day.from, before: day.before)
+        XCTAssertEqual(research.sessions(heldBy: chosen).map(\.participant), ["P1"])
+        XCTAssertEqual(research.sessions(heldBy: ExportSelection(timePoints: [""])).map(\.participant), ["P2"])
+        let part = try research.exportZip(chosen, app: app, now: now, timeZone: calendar.timeZone)
+        let partFiles = try XCTUnwrap(Zip.files(of: Data(contentsOf: part)))
+        let partAbout = try XCTUnwrap(JSONSerialization.jsonObject(with: partFiles[0].data) as? [String: Any])
+        XCTAssertEqual(partAbout["sessions"] as? Int, 1)
+        XCTAssertEqual(partAbout["savedSessions"] as? Int, 2)
+        XCTAssertEqual(ExportSelection(json: try XCTUnwrap(partAbout["selection"])), chosen)
+        XCTAssertEqual(try SessionRecord.loadAll(from: partFiles[3].data).map(\.participant), ["P1"])
+
+        // What holds no session gives no export.
+        XCTAssertThrowsError(try research.exportZip(ExportSelection(timePoints: ["before"]), app: app,
+                                                    now: now, timeZone: calendar.timeZone)) { error in
+            XCTAssertEqual(error as? ExportBundle.Failure, .noSession)
+        }
     }
 
     func testReliabilityIsShownFromTenScoredSessionsOfATest() throws {

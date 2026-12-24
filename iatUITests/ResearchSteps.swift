@@ -132,8 +132,24 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         savedSession(of: try match.first(\.string), in: app()).tap()
     }
 
+    When("I open the page of the export and choose only some days") { _, _ in
+        app().buttons["exportSessions"].firstMatch.tap()
+        XCTAssertTrue(app().buttons["confirmExport"].firstMatch.waitForExistence(timeout: 5),
+                      "the page of the export did not open")
+        let days = app().switches["exportSomeDays"]
+        XCTAssertTrue(reveal(days, in: app()), "the page of the export has no choice of days")
+        // In a form the row is the switch element; the control itself is inside it.
+        let control = days.switches.firstMatch
+        (control.exists ? control : days).tap()
+        XCTAssertEqual(days.value as? String, "1", "the choice of days did not turn on")
+    }
+
+    // The page of the export opens with every session chosen.
     When("I export the saved sessions") { _, _ in
         app().buttons["exportSessions"].firstMatch.tap()
+        let confirm = app().buttons["confirmExport"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the page of the export did not open")
+        confirm.tap()
     }
 
     When("I delete all saved sessions") { _, _ in
@@ -159,7 +175,7 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         XCTAssertEqual(rows.count, try match.first(\.int))
     }
 
-    // The system share sheet, with the three exported files.
+    // The system share sheet, with the export's zip.
     Then("the share sheet offers the exported files") { _, _ in
         let sheet = app().otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForExistence(timeout: 15), "the share sheet did not open")

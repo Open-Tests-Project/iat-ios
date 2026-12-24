@@ -28,6 +28,18 @@ struct ResearchStrings {
     var noSessionsHint: String
     var export: String
     var exportFailed: String
+    /// What an export is, under the choices of the export page.
+    var exportAbout: String
+    var exportTests: String
+    var exportTimePoints: String
+    var exportDays: String
+    var exportSomeDays: String
+    var exportFirstDay: String
+    var exportLastDay: String
+    /// "%d of %d": how many saved sessions the export will hold.
+    var exportCount: String
+    var exportSessions: String
+    var exportNone: String
     var delete: String
     var deleteAll: String
     var deleteAllQuestion: String
@@ -94,7 +106,17 @@ struct ResearchStrings {
         noSessions: "No saved sessions",
         noSessionsHint: "Sessions finished in research mode appear here.",
         export: "Export",
-        exportFailed: "The files could not be written.",
+        exportFailed: "The export could not be written.",
+        exportAbout: "One zip file: the trials table and the sessions table (CSV), the sessions as they were saved (JSON), the codebook of the two tables, and a file that says what the export holds. Nothing is sent anywhere: you choose where the file goes.",
+        exportTests: "Tests",
+        exportTimePoints: "Time points",
+        exportDays: "Days",
+        exportSomeDays: "Only some days",
+        exportFirstDay: "From",
+        exportLastDay: "To",
+        exportCount: "%d of %d",
+        exportSessions: "Sessions in the export",
+        exportNone: "No saved session matches these choices.",
         delete: "Delete",
         deleteAll: "Delete all",
         deleteAllQuestion: "Delete all saved sessions?",
@@ -152,7 +174,17 @@ struct ResearchStrings {
         noSessions: "Nessuna sessione salvata",
         noSessionsHint: "Le sessioni completate in modalità ricerca compaiono qui.",
         export: "Esporta",
-        exportFailed: "Non è stato possibile scrivere i file.",
+        exportFailed: "Non è stato possibile scrivere l'esportazione.",
+        exportAbout: "Un file zip: la tabella delle prove e la tabella delle sessioni (CSV), le sessioni come sono state salvate (JSON), il codebook delle due tabelle e un file che dice cosa contiene l'esportazione. Niente viene inviato: scegli tu dove va il file.",
+        exportTests: "Test",
+        exportTimePoints: "Momenti di rilevazione",
+        exportDays: "Giorni",
+        exportSomeDays: "Solo alcuni giorni",
+        exportFirstDay: "Dal",
+        exportLastDay: "Al",
+        exportCount: "%d di %d",
+        exportSessions: "Sessioni nell'esportazione",
+        exportNone: "Nessuna sessione salvata corrisponde a queste scelte.",
         delete: "Elimina",
         deleteAll: "Elimina tutto",
         deleteAllQuestion: "Eliminare tutte le sessioni salvate?",
