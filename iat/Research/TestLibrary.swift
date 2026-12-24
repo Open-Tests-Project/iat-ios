@@ -36,7 +36,7 @@ final class TestLibrary {
     /// Throws `ImportError` with the reasons when the file cannot be used.
     @discardableResult
     func add(_ data: Data) throws -> ImportedTest {
-        let test = try store.add(data)
+        let test = try store.add(data, canShow: PictureDecoder.canShow)
         imported = store.loadAll()
         return test
     }

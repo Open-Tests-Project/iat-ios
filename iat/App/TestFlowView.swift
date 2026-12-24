@@ -266,7 +266,17 @@ private struct TrialView: View {
         VStack(spacing: 0) {
             Spacer()
             ZStack {
-                if runner.isStimulusVisible, let trial {
+                if runner.isStimulusVisible, let trial, let picture = runner.pictures[trial.stimulus] {
+                    // Whole, with its proportions, in a square of the same size for every picture.
+                    Image(uiImage: picture)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .background(.white)
+                        .frame(maxWidth: runner.pictureSide, maxHeight: runner.pictureSide)
+                        .accessibilityLabel(runner.spokenText(for: trial.stimulus))
+                        .accessibilityIdentifier("stimulus")
+                } else if runner.isStimulusVisible, let trial {
                     Text(trial.stimulus)
                         .font(.system(size: stimulusSize, weight: .medium))
                         .minimumScaleFactor(0.5)
@@ -275,7 +285,10 @@ private struct TrialView: View {
                         .accessibilityIdentifier("stimulus")
                 }
             }
-            .frame(height: stimulusSize * 1.8)
+            // A test with pictures keeps their room for its words too, so that nothing moves.
+            .frame(minHeight: stimulusSize * 1.8,
+                   idealHeight: runner.pictures.isEmpty ? stimulusSize * 1.8 : runner.pictureSide,
+                   maxHeight: runner.pictures.isEmpty ? stimulusSize * 1.8 : runner.pictureSide)
             ZStack {
                 if runner.showsError {
                     Image(systemName: "xmark")
@@ -306,7 +319,7 @@ private struct TrialView: View {
         // VoiceOver says each word as it appears, and each mistake.
         .onChange(of: runner.isStimulusVisible) { _, visible in
             guard visible, UIAccessibility.isVoiceOverRunning, let stimulus = runner.session.currentTrial?.stimulus else { return }
-            AccessibilityNotification.Announcement(stimulus).post()
+            AccessibilityNotification.Announcement(runner.spokenText(for: stimulus)).post()
         }
         .onChange(of: runner.showsError) { _, error in
             guard error, UIAccessibility.isVoiceOverRunning else { return }

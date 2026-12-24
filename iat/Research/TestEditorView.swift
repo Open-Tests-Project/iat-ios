@@ -133,7 +133,9 @@ struct TestEditorView: View, EditsDraft {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(strings.name(ofCategory: index, in: definition, language: language))
                                 let count = definition.categories[index].stimuli[language]?.count ?? 0
-                                Text("\(strings.role(ofCategory: index, in: definition)) · \(String(format: strings.wordCount, count))")
+                                let pictures = definition.categories[index].pictures?.count ?? 0
+                                Text("\(strings.role(ofCategory: index, in: definition)) · \(String(format: strings.wordCount, count))"
+                                     + (pictures > 0 ? " · \(String(format: strings.pictureCount, pictures))" : ""))
                                     .font(.footnote)
                                     .foregroundStyle(.readableSecondary)
                             }
@@ -520,7 +522,9 @@ private struct CategoryEditor: View, EditsDraft {
             } header: {
                 Text("\(strings.words) · \(String(format: strings.wordCount, category.stimuli[language]?.count ?? 0))").foregroundStyle(.readableSecondary)
             } footer: {
-                Text(strings.wordsFooter).foregroundStyle(.readableSecondary)
+                let pictures = category.pictures?.count ?? 0
+                Text(strings.wordsFooter + (pictures > 0 ? "\n\n" + String(format: strings.picturesKept, pictures) : ""))
+                    .foregroundStyle(.readableSecondary)
             }
             Section {
                 IssueList(draft: draft, strings: strings, category: index)

@@ -642,3 +642,69 @@ final class TestEditorTests: XCTestCase {
     }
 }
 
+
+// MARK: - Pictures
+
+@MainActor
+final class PictureTests: XCTestCase {
+    private var directory: URL!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory.appending(path: "iat-app-tests-\(UUID().uuidString)")
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    func testThePicturesOfTheExampleCanBeDrawn() throws {
+        let test = try TestImport.read(try exampleFile("shapes-pictures.json")).definition
+        for (name, picture) in try XCTUnwrap(test.pictures) {
+            XCTAssertTrue(PictureDecoder.canShow(try XCTUnwrap(picture.bytes)), name)
+        }
+        // Decoded no larger than they are shown: the example's are 240 pixels a side.
+        let small = PictureDecoder.images(of: test, side: 44, displayScale: 2)
+        XCTAssertEqual(small.count, 10)
+        XCTAssertTrue(small.values.allSatisfy { max($0.size.width, $0.size.height) <= 88 })
+        let large = PictureDecoder.images(of: test, side: 400, displayScale: 3)
+        XCTAssertTrue(large.values.allSatisfy { $0.size.width == 240 && $0.size.height == 240 }, "never enlarged")
+    }
+
+    func testAFileThatOnlyStartsAsAPictureCannotBeDrawn() {
+        let start = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        XCTAssertFalse(PictureDecoder.canShow(start + Data(repeating: 0, count: 64)))
+        XCTAssertFalse(PictureDecoder.canShow(Data()))
+    }
+
+    func testATestWithAPictureThatCannotBeDrawnIsNotImported() throws {
+        var test = try TestImport.read(try exampleFile("shapes-pictures.json")).definition
+        let start = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        test.pictures?["ring"] = .init(type: "image/png", data: (start + Data(repeating: 0, count: 64)).base64EncodedString())
+        let file = try test.fileData()
+        // The package alone takes the file: the bytes follow the rules of the format.
+        XCTAssertNoThrow(try TestImport.read(file))
+
+        let library = TestLibrary(directory: directory.appending(path: "Tests"))
+        XCTAssertThrowsError(try library.add(file)) { error in
+            guard case let ImportError.invalid(problems)? = error as? ImportError else { return XCTFail("\(error)") }
+            XCTAssertEqual(problems.map(\.code), [.unreadablePicture])
+            XCTAssertEqual(problems.first?.picture, "ring")
+        }
+        XCTAssertTrue(library.definitions.isEmpty)
+        XCTAssertNoThrow(try library.add(try exampleFile("shapes-pictures.json")))
+        XCTAssertEqual(library.definitions.map(\.id), ["shapes-pictures"])
+    }
+
+    func testASessionHasItsPicturesReadyBeforeTheFirstBlock() throws {
+        let test = try TestImport.read(try exampleFile("shapes-pictures.json")).definition
+        let runner = TestRunner(definition: test, language: "it", pairingOrder: .random, participant: "Unit")
+        XCTAssertEqual(Set(runner.pictures.keys), Set(try XCTUnwrap(test.pictures).keys))
+        XCTAssertTrue(runner.isShowingInstructions)
+        XCTAssertEqual(runner.spokenText(for: "star"), "Una stella a cinque punte")
+        XCTAssertEqual(runner.spokenText(for: "Gioia"), "Gioia")
+
+        let words = TestRunner(definition: try TestDefinition.bundled("gender-career"), language: "en",
+                               pairingOrder: .random, participant: "Unit")
+        XCTAssertTrue(words.pictures.isEmpty)
+    }
+}

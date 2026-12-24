@@ -110,7 +110,7 @@ collected data with.
 1. Copy [`examples/coffee-tea.json`](examples/coffee-tea.json) and edit it:
    the `id` and `name`, the two target and two attribute categories with their
    words, and the texts the participant reads. The fields are described in the
-   [IATCore README](IATCore/README.md#test-definition-format-open-testsiat-definition-version-1).
+   [IATCore README](IATCore/README.md#test-definition-format-open-testsiat-definition-versions-1-and-2).
 2. Put the file where the device can reach it (AirDrop, iCloud Drive, email).
 3. In the app, open the settings and choose **Import a test…**.
 
@@ -125,6 +125,14 @@ sorted with good words, then with bad words, for topics without a natural
 opposite. [`examples/coffee-single-target.json`](examples/coffee-single-target.json)
 is one to start from; it follows the procedure of Bar-Anan & Nosek (2014), as
 [the IATCore README](IATCore/README.md#single-target-tests) explains.
+
+A test can show **pictures** as well as words. The pictures are inside the
+test file, so there is still one file to pass around; it may be up to 10 MB,
+and a picture up to 1 MB. [`examples/shapes-pictures.json`](examples/shapes-pictures.json)
+is one to look at, and [the IATCore README](IATCore/README.md#pictures) says
+how a file holds them. The editor in the app does not add pictures yet: it
+keeps the ones a test has. Versions of the app up to 2.0 do not read a test
+with pictures.
 
 A **study file** ([`examples/coffee-tea-study.json`](examples/coffee-tea-study.json))
 wraps a test with the study's research settings: whether the participant sees
@@ -202,7 +210,7 @@ Monday, and any mode on demand from the Actions tab.
 |---|---|
 | `iat/App/` | The SwiftUI app: start and info screens, the test (`TestRunner`, `TestFlowView`), the result |
 | `iat/Research/` | Research mode: settings, saved sessions, CSV/JSON export, imported tests |
-| `examples/` | A custom test, a single-target test and a study file to start from |
+| `examples/` | A custom test, a single-target test, a test with pictures and a study file to start from |
 | `iat/` | Info.plist, privacy manifest, assets |
 | `IATCore/` | Swift package for the 2.0 rewrite: test definitions (JSON), session engine and D-score, with its own tests ([README](IATCore/README.md)) |
 | `iatTests/` | Unit tests of the app (the scoring is tested in `IATCore`) |

@@ -39,6 +39,10 @@ struct EditorStrings {
     var attribute: String
     /// "%d words".
     var wordCount: String
+    /// "%d pictures".
+    var pictureCount: String
+    /// With a count in place of %d: a category's pictures, which the editor leaves as they are.
+    var picturesKept: String
     var label: String
     var words: String
     var wordsFooter: String
@@ -141,6 +145,8 @@ struct EditorStrings {
         target: "Target",
         attribute: "Attribute",
         wordCount: "%d words",
+        pictureCount: "%d pictures",
+        picturesKept: "This category also has %d pictures. They stay as they are: pictures cannot be changed here yet.",
         label: "Label",
         words: "Words",
         wordsFooter: "One word per line, or separated by commas. A list can be pasted.",
@@ -229,6 +235,8 @@ struct EditorStrings {
         target: "Target",
         attribute: "Attributo",
         wordCount: "%d parole",
+        pictureCount: "%d immagini",
+        picturesKept: "Questa categoria ha anche %d immagini. Restano come sono: qui le immagini non si possono ancora modificare.",
         label: "Etichetta",
         words: "Parole",
         wordsFooter: "Una parola per riga, oppure separate da virgole. Si può incollare un elenco.",

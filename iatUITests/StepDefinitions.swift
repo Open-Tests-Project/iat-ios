@@ -128,7 +128,8 @@ extension Cucumber: @retroactive StepImplementation {
         /// appears (wrong side) tap right, which is how the app asks for a correction.
         /// Goes on through the instructions until `done` is true.
         func play(until done: () -> Bool) {
-            let stimulus = app.staticTexts["stimulus"]
+            // A word is a text and a picture an image; either is the stimulus.
+            let stimulus = app.descendants(matching: .any).matching(identifier: "stimulus").firstMatch
             let errorX = app.images["errorX"]
             let left = app.buttons["leftButton"]
             let right = app.buttons["rightButton"]
@@ -204,6 +205,10 @@ extension Cucumber: @retroactive StepImplementation {
 
         When("I continue") { _, _ in
             app.buttons["continueButton"].tap()
+        }
+
+        Then("a picture is shown") { _, _ in
+            XCTAssertTrue(app.images["stimulus"].waitForExistence(timeout: 5), "no picture appeared")
         }
 
         When("I wait for a word") { _, _ in

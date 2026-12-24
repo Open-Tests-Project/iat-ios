@@ -78,9 +78,15 @@ struct ImportedTestView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(category.label[language] ?? category.id)
                             .font(.headline)
-                        Text((category.stimuli[language] ?? []).joined(separator: ", "))
-                            .font(.subheadline)
-                            .foregroundStyle(.readableSecondary)
+                        let words = category.stimuli[language] ?? []
+                        if !words.isEmpty {
+                            Text(words.joined(separator: ", "))
+                                .font(.subheadline)
+                                .foregroundStyle(.readableSecondary)
+                        }
+                        if let pictures = category.pictures, !pictures.isEmpty {
+                            PictureRow(definition: definition, names: pictures, language: language)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -147,6 +153,37 @@ struct ImportedTestView: View {
 }
 
 /// Text of the import screens, in the languages of the app.
+/// The pictures of a category, small, in the order of the file.
+private struct PictureRow: View {
+    let definition: TestDefinition
+    let names: [String]
+    let language: String
+    @State private var images: [String: UIImage] = [:]
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 8)], alignment: .leading, spacing: 8) {
+            ForEach(names, id: \.self) { name in
+                Group {
+                    if let image = images[name] {
+                        Image(uiImage: image).resizable().scaledToFit().background(.white)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .accessibilityLabel(definition.spokenText(for: name, language: language))
+                .accessibilityIdentifier("picture-\(name)")
+            }
+        }
+        .task(id: names) {
+            images = PictureDecoder.images(of: definition, side: 44, displayScale: displayScale)
+                .filter { names.contains($0.key) }
+        }
+    }
+}
+
 struct ImportStrings {
     var importTest: String
     var imported: String

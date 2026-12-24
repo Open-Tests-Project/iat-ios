@@ -35,6 +35,10 @@ final class TestRunner {
     let input: SessionRecord.ResponseInput
     let startedAt: Date
     private(set) var finishedAt: Date?
+    /// The pictures of the test, decoded before the first block.
+    @ObservationIgnored let pictures: [String: UIImage]
+    /// The side of the square a picture is shown in, in points.
+    @ObservationIgnored let pictureSide: CGFloat
 
     @ObservationIgnored private let interTrialInterval: Duration
     @ObservationIgnored private let frameClock = FrameClock()
@@ -48,6 +52,15 @@ final class TestRunner {
         self.input = input
         self.startedAt = now
         self.interTrialInterval = .milliseconds(definition.interTrialIntervalMs)
+        let traits = UITraitCollection.current
+        // Larger on iPad, as the words are.
+        pictureSide = PictureDecoder.side * (traits.horizontalSizeClass == .regular ? 1.6 : 1.0)
+        pictures = PictureDecoder.images(of: definition, side: pictureSide, displayScale: max(traits.displayScale, 1))
+    }
+
+    /// What VoiceOver says for a stimulus: the word, or what the picture shows.
+    func spokenText(for stimulus: String) -> String {
+        session.definition.spokenText(for: stimulus, language: session.plan.language)
     }
 
     var texts: TestDefinition.Texts { session.definition.texts[session.plan.language]! }
