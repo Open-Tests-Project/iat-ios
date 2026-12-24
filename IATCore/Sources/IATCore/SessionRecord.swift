@@ -79,13 +79,23 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         /// before there was a choice, which were all answered on the touch
         /// screen: read `input` for the value with that default.
         public var responseInput: ResponseInput?
+        /// The size of the app's window when the session started, in points
+        /// (dp on Android): a size of the layout, not millimetres. Missing in
+        /// records written before the app saved it.
+        public var windowWidth: Double?
+        public var windowHeight: Double?
+        /// The system's text size setting, as the factor it applies to
+        /// ordinary body text: 1 when untouched. Larger text may be scaled by
+        /// less, so this is not how much larger the stimulus was.
+        public var textScale: Double?
 
         /// What the participant answered with; the touch screen when the record does not say.
         public var input: ResponseInput { responseInput ?? .touch }
 
         public init(app: String, appVersion: String, appBuild: String, deviceModel: String,
                     system: String, systemVersion: String, displayHz: Double?,
-                    onsetClock: String, responseClock: String, responseInput: ResponseInput? = nil) {
+                    onsetClock: String, responseClock: String, responseInput: ResponseInput? = nil,
+                    windowWidth: Double? = nil, windowHeight: Double? = nil, textScale: Double? = nil) {
             self.app = app
             self.appVersion = appVersion
             self.appBuild = appBuild
@@ -96,6 +106,9 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
             self.onsetClock = onsetClock
             self.responseClock = responseClock
             self.responseInput = responseInput
+            self.windowWidth = windowWidth
+            self.windowHeight = windowHeight
+            self.textScale = textScale
         }
     }
 
@@ -238,6 +251,7 @@ extension SessionRecord {
             "duration_s", "reference_pairing_first", "left_target", "left_attribute",
             "valid", "d_score", "raw_d", "band", "scored_trials", "fast_trials", "errors", "score_error",
             "device_model", "system", "system_version", "display_hz", "app_version", "app_build",
+            "window_width", "window_height", "text_scale",
             "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
         ] + (1...max(2, pairs)).map { "d_pair_\($0)" }
@@ -295,6 +309,9 @@ extension SessionRecord {
                 environment.deviceModel, environment.system, environment.systemVersion,
                 environment.displayHz.map { number($0, decimals: 0) } ?? "",
                 environment.appVersion, environment.appBuild,
+                environment.windowWidth.map { number($0, decimals: 1) } ?? "",
+                environment.windowHeight.map { number($0, decimals: 1) } ?? "",
+                environment.textScale.map { number($0, decimals: 2) } ?? "",
                 record.test.fileSHA256 ?? "", record.timePoint ?? "", environment.input.rawValue,
                 decimals6(quality.errorRate), String(quality.slowTrials),
                 quality.meanLatencyMs.map { number($0, decimals: 1) } ?? "",

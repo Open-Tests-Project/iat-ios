@@ -488,6 +488,27 @@ struct CodebookTests {
         #expect(trials.dropFirst().allSatisfy { $0[column] == "before" })
     }
 
+    @Test func theWindowAndTheTextSizeAreSavedWhenKnown() throws {
+        let session = try finishedSession()
+        var seen = environment
+        seen.windowWidth = 393
+        seen.windowHeight = 852
+        seen.textScale = 1.35
+        let known = SessionRecord(session: session, participant: "P01", startedAt: start,
+                                  finishedAt: start.addingTimeInterval(300), environment: seen)
+        let read = try SessionRecord.load(from: known.jsonData())
+        #expect(read == known)
+        #expect(read.environment.windowWidth == 393 && read.environment.windowHeight == 852)
+        #expect(read.environment.textScale == 1.35)
+
+        // Records written before the app saved them do not have the fields, and are written back without them.
+        let earlier = record(session)
+        #expect(earlier.environment.windowWidth == nil && earlier.environment.textScale == nil)
+        let text = String(decoding: try earlier.jsonData(), as: UTF8.self)
+        #expect(!text.contains("windowWidth") && !text.contains("windowHeight") && !text.contains("textScale"))
+        #expect(try SessionRecord.load(from: earlier.jsonData()) == earlier)
+    }
+
     @Test func theWayOfAnsweringIsSavedAndExported() throws {
         let session = try finishedSession()
         var keyboard = environment

@@ -85,7 +85,8 @@ struct TestFlowView: View {
             // Kept only in research mode; does nothing otherwise.
             research.save(runner.session, participant: runner.participant,
                           startedAt: runner.startedAt, finishedAt: finishedAt,
-                          answeredWith: runner.input)
+                          answeredWith: runner.input,
+                          window: runner.windowSize, textScale: runner.textScale)
         }
     }
 

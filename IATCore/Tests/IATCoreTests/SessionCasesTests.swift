@@ -169,10 +169,10 @@ struct SessionCasesTests {
 
     @Test func theFileOfCasesIsRead() throws {
         let cases = try Self.load()
-        #expect(cases.count == 51)
+        #expect(cases.count == 58)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
         #expect(cases.filter { $0.item["rescored"] != nil }.count == 19)
-        #expect(cases.filter { $0.item["table"] != nil || $0.item["trialRow"] != nil }.count == 20)
+        #expect(cases.filter { $0.item["table"] != nil || $0.item["trialRow"] != nil }.count == 25)
         // Whatever is said of the trials or the tables is said of a session that is read.
         for item in cases where item.item["read"] as? String != "accepts" {
             #expect(item.item["rescored"] == nil && item.item["table"] == nil && item.item["trialRow"] == nil,

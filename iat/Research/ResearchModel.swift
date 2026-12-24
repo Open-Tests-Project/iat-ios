@@ -106,12 +106,13 @@ final class ResearchModel {
     /// Returns whether the session was written.
     @discardableResult
     func save(_ session: Session, participant: String, startedAt: Date, finishedAt: Date,
-              answeredWith input: SessionRecord.ResponseInput = .touch) -> Bool {
+              answeredWith input: SessionRecord.ResponseInput = .touch,
+              window: CGSize? = nil, textScale: Double? = nil) -> Bool {
         guard isEnabled else { return false }
         let record = SessionRecord(
             session: session,
             participant: participant.trimmingCharacters(in: .whitespacesAndNewlines),
-            startedAt: startedAt, finishedAt: finishedAt, environment: .current(answeredWith: input),
+            startedAt: startedAt, finishedAt: finishedAt, environment: .current(answeredWith: input, window: window, textScale: textScale),
             testFileSHA256: testFileSHA256(session.definition.id), timePoint: currentTimePoint)
         do {
             try archive.save(record)

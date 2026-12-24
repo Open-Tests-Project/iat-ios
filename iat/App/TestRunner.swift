@@ -35,6 +35,9 @@ final class TestRunner {
     let input: SessionRecord.ResponseInput
     let startedAt: Date
     private(set) var finishedAt: Date?
+    /// The size of the app's window and the text size setting when the session started.
+    @ObservationIgnored let windowSize: CGSize?
+    @ObservationIgnored let textScale: Double
     /// The pictures of the test, decoded before the first block.
     @ObservationIgnored let pictures: [String: UIImage]
     /// The side of the square a picture is shown in, in points.
@@ -51,6 +54,8 @@ final class TestRunner {
         self.participant = participant
         self.input = input
         self.startedAt = now
+        self.windowSize = SessionRecord.Environment.currentWindowSize
+        self.textScale = SessionRecord.Environment.currentTextScale
         self.interTrialInterval = .milliseconds(definition.interTrialIntervalMs)
         let traits = UITraitCollection.current
         // Larger on iPad, as the words are.

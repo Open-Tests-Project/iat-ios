@@ -397,6 +397,16 @@ written to the column `response_input` of both CSV files. Records written
 before there was a choice do not have it; they were answered on the screen,
 and the CSV files say `touch` for them.
 
+The environment can also say what the participant saw: `windowWidth` and
+`windowHeight`, the size of the app's window when the session started, in
+points (a size of the layout, not millimetres), and `textScale`, the system's
+text size setting as the factor it applies to ordinary body text, 1 when
+untouched. Larger text may be scaled by less, so `textScale` is not how much
+larger the stimulus was. All three are optional and left out when not known;
+records written before the app saved them do not have them. The sessions file
+has them as `window_width`, `window_height` (one decimal) and `text_scale`
+(two decimals), empty when the session does not say.
+
 ### What is recorded for each trial
 
 | Field (CSV column) | Meaning |
@@ -477,12 +487,12 @@ example in the shared repository first, then copy the files here.
 
 What is read and what is refused is fixed by shared cases as well:
 `Tests/IATCoreTests/Resources/session-cases.json`, a copy of
-`iat/cases/session-cases.json` of the same repository. It holds 51 files made
+`iat/cases/session-cases.json` of the same repository. It holds 58 files made
 from the five sessions: files `load(from:)` must refuse (another format or
 version, a missing field, a value of another kind) and files it must read (a
 field this version does not know, a time without milliseconds or with an
 offset from UTC, a whole number written as `1.0`). For 19 of them it says
-what the trials give when they are scored again, and for 20, values the two
+what the trials give when they are scored again, and for 25, values the two
 tables must hold. `SessionCasesTests` makes each file and checks all of it,
 and that a session that is read is the same after writing and reading. What
 a case says of the JSON Schema is not checked here.

@@ -472,6 +472,28 @@ final class ResearchDataTests: XCTestCase {
         XCTAssertEqual(SessionRecord.Environment.onsetClock, typed.environment.onsetClock)
     }
 
+    func testTheWindowAndTheTextSizeAtTheStartAreSavedWithTheSession() throws {
+        let definition = try TestDefinition.bundled("gender-career")
+        let runner = TestRunner(definition: definition, language: "en", pairingOrder: .referenceFirst, participant: "P1")
+        let window = try XCTUnwrap(runner.windowSize, "the tests run inside the app, which has a window")
+        XCTAssertGreaterThan(window.width, 300)
+        XCTAssertGreaterThan(window.height, 300)
+        XCTAssertGreaterThan(runner.textScale, 0.5)
+        XCTAssertLessThan(runner.textScale, 4)
+        XCTAssertEqual(runner.textScale, (runner.textScale * 100).rounded() / 100, "two decimals")
+
+        let research = makeResearch()
+        research.isEnabled = true
+        XCTAssertTrue(research.save(try finishedSession(), participant: "P1", startedAt: Date(), finishedAt: Date(),
+                                    window: CGSize(width: 393, height: 852), textScale: 1.35))
+        XCTAssertTrue(research.save(try finishedSession(), participant: "P2", startedAt: Date().addingTimeInterval(1),
+                                    finishedAt: Date().addingTimeInterval(2)))
+        let saved = research.sessions.sorted { $0.startedAt < $1.startedAt }.map(\.environment)
+        XCTAssertEqual(saved.map(\.windowWidth), [393, nil])
+        XCTAssertEqual(saved.map(\.windowHeight), [852, nil])
+        XCTAssertEqual(saved.map(\.textScale), [1.35, nil])
+    }
+
     func testTheExportComesWithACodebook() throws {
         let research = makeResearch()
         research.isEnabled = true
