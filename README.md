@@ -91,6 +91,14 @@ on the device.
   text the participant reads. Everything else is filled in for you: the
   instructions, and the result texts, which are written from your category
   names until you edit them.
+- A category can show **pictures** as well as words, or in their place: add
+  them from Photos or from Files, as many at a time as you like. Each picture
+  is made to fit a test file: at most 720 pixels on its longer side, upright,
+  and without what a camera writes into a photo (where and when it was taken,
+  and with what). A drawing stays a PNG and a photo becomes a JPEG. Give each
+  picture a name, which is what the data files show for it, and say what it
+  shows, which is what VoiceOver reads in its place. The pictures of one test
+  may weigh 6 MB together, which is some forty photos.
 - The editor lists what is still missing or wrong, and saves only a test that
   works. **Try it** runs a short session, one trial per category in each
   block, without saving anything.
@@ -130,9 +138,8 @@ A test can show **pictures** as well as words. The pictures are inside the
 test file, so there is still one file to pass around; it may be up to 10 MB,
 and a picture up to 1 MB. [`examples/shapes-pictures.json`](examples/shapes-pictures.json)
 is one to look at, and [the IATCore README](IATCore/README.md#pictures) says
-how a file holds them. The editor in the app does not add pictures yet: it
-keeps the ones a test has. Versions of the app up to 2.0 do not read a test
-with pictures.
+how a file holds them. The editor in the app adds and removes them (see
+above). Versions of the app up to 2.0 do not read a test with pictures.
 
 A **study file** ([`examples/coffee-tea-study.json`](examples/coffee-tea-study.json))
 wraps a test with the study's research settings: whether the participant sees
@@ -145,8 +152,9 @@ Every saved session records the SHA-256 of the file its test came from (what
 file, also when two files share an id and version.
 
 You are responsible for what your test says and shows: the feedback texts are
-yours, and a single IAT score is not a diagnosis of anyone. Use only words and
-texts you have the right to use. Tests with pictures are not supported yet.
+yours, and a single IAT score is not a diagnosis of anyone. Use only words,
+pictures and texts you have the right to use, and no picture of a person who
+has not agreed to it.
 
 To add a test to the app itself, add a definition JSON file to
 `IATCore/Sources/IATCore/Definitions/`; the app lists every bundled definition.

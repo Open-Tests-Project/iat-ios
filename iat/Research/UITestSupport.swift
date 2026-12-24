@@ -34,6 +34,17 @@ enum UITestSupport {
         #endif
     }
 
+    /// A picture handed over by a UI test in the environment variable
+    /// `UITEST_PICTURE_FILE` (base64). When present, "Add pictures from
+    /// Files" in the editor takes it in place of the system's file picker.
+    static var pictureToAdd: Data? {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["UITEST_PICTURE_FILE"].flatMap { Data(base64Encoded: $0) }
+        #else
+        nil
+        #endif
+    }
+
     /// With the launch argument `-UITestKeyboard YES` the app takes a keyboard
     /// to be connected: a UI test types its keys without one.
     static var pretendsAKeyboardIsConnected: Bool {

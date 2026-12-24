@@ -330,6 +330,83 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         XCTAssertTrue(lost.isEmpty, lost.joined(separator: "\n"))
     }
 
+    // MARK: Pictures in the editor
+
+    When("I open category {int} and label it {string}") { match, _ in
+        let link = app().buttons["editCategory\(try match.first(\.int))"].firstMatch
+        for _ in 0..<6 where !(link.exists && link.isHittable) { app().swipeDown(velocity: .slow) }
+        XCTAssertTrue(reveal(link, in: app()), "the editor does not list that category")
+        link.tap()
+        replaceText(in: app().textFields["categoryLabel"], with: try match.first(\.string))
+    }
+
+    // With a picture handed over at launch, the button takes it in place of the file picker.
+    When("I add the picture to the category") { _, _ in
+        let button = app().buttons["addFromFiles"].firstMatch
+        XCTAssertTrue(reveal(button, in: app()), "the category has no button to add pictures")
+        button.tap()
+    }
+
+    Then("the category lists the picture {string}") { match, _ in
+        let row = app().buttons["picture-\(try match.first(\.string))"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the category does not list the picture")
+    }
+
+    Then("the category lists the picture {string} as {string}") { match, _ in
+        let texts = try match.allParameters(\.string)
+        let row = app().buttons["picture-\(texts[0])"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the category does not list the picture")
+        XCTAssertTrue(row.label.contains(texts[1]), "the row says: \(row.label)")
+    }
+
+    Then("the category does not list the picture {string}") { match, _ in
+        XCTAssertTrue(app().buttons["picture-\(try match.first(\.string))"].firstMatch.waitForNonExistence(timeout: 5),
+                      "the category still lists the picture")
+    }
+
+    When("I open the picture {string}") { match, _ in
+        let row = app().buttons["picture-\(try match.first(\.string))"].firstMatch
+        XCTAssertTrue(reveal(row, in: app()), "the category does not list the picture")
+        row.tap()
+        XCTAssertTrue(app().textFields["pictureName"].waitForExistence(timeout: 5), "the picture's screen did not open")
+    }
+
+    When("I name the picture {string}") { match, _ in
+        replaceText(in: app().textFields["pictureName"], with: try match.first(\.string))
+    }
+
+    When("I describe the picture as {string}") { match, _ in
+        replaceText(in: app().textFields["pictureDescription"], with: try match.first(\.string))
+    }
+
+    // The sentence under the name says what the data files will show.
+    Then("the data will call the picture {string}") { match, _ in
+        let text = "“\(try match.first(\.string))”"
+        let footer = app().staticTexts.matching(NSPredicate(format: "identifier == 'pictureNameFooter' AND label CONTAINS %@", text)).firstMatch
+        let shown = app().staticTexts["pictureNameFooter"].firstMatch
+        XCTAssertTrue(footer.waitForExistence(timeout: 5),
+                      "the screen does not say the picture is called \(text): \(shown.exists ? shown.label : "no such sentence")")
+    }
+
+    Then("the picture cannot take that name") { _, _ in
+        XCTAssertTrue(app().descendants(matching: .any).matching(identifier: "pictureNameRefused").firstMatch
+            .waitForExistence(timeout: 5), "the name was not refused")
+    }
+
+    // The picture's screen says how large the file kept for it is.
+    Then("the picture is {int} pixels wide and {int} high") { match, _ in
+        let numbers = try match.allParameters(\.int)
+        let facts = app().staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "\(numbers[0]) × \(numbers[1]) pixels")).firstMatch
+        XCTAssertTrue(facts.waitForExistence(timeout: 5), "the screen does not give that size")
+    }
+
+    When("I remove the picture") { _, _ in
+        let button = app().buttons["removePicture"].firstMatch
+        XCTAssertTrue(reveal(button, in: app()), "the screen has no button to remove the picture")
+        button.tap()
+        XCTAssertTrue(app().textFields["categoryLabel"].waitForExistence(timeout: 5), "the picture's screen did not close")
+    }
+
     // A row of the editor that leads to another screen, by its title.
     When("I open {string} in the editor") { match, _ in
         // A row with a value reads as "Languages, en".

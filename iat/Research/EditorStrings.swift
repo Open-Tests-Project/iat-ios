@@ -41,8 +41,26 @@ struct EditorStrings {
     var wordCount: String
     /// "%d pictures".
     var pictureCount: String
-    /// With a count in place of %d: a category's pictures, which the editor leaves as they are.
-    var picturesKept: String
+    var pictures: String
+    var picturesFooter: String
+    var addFromPhotos: String
+    var addFromFiles: String
+    var addingPictures: String
+    /// With a count in place of %d.
+    var unreadablePictures: String
+    /// With a count in place of %d.
+    var noRoomForPictures: String
+    var picture: String
+    /// With the picture's name in place of %@.
+    var pictureNameFooter: String
+    /// With the picture's name in place of %@.
+    var pictureNameRefused: String
+    var pictureDescription: String
+    var pictureDescriptionFooter: String
+    var noDescription: String
+    /// Width, height, kilobytes and "PNG" or "JPEG".
+    var pictureFacts: String
+    var removePicture: String
     var label: String
     var words: String
     var wordsFooter: String
@@ -115,6 +133,7 @@ struct EditorStrings {
     var sharedWord: String
     var noButtonText: String
     var invalidLanguage: String
+    var pictureNamedAsWord: String
 
     static func `for`(_ language: String) -> EditorStrings {
         language == "it" ? .italian : .english
@@ -146,7 +165,21 @@ struct EditorStrings {
         attribute: "Attribute",
         wordCount: "%d words",
         pictureCount: "%d pictures",
-        picturesKept: "This category also has %d pictures. They stay as they are: pictures cannot be changed here yet.",
+        pictures: "Pictures",
+        picturesFooter: "Pictures are shown like the words, and are the same in every language. Each one is made to fit: at most 720 pixels on its longer side, and without the place and the time a camera writes into a photo.",
+        addFromPhotos: "Add pictures from Photos",
+        addFromFiles: "Add pictures from Files",
+        addingPictures: "Adding the pictures…",
+        unreadablePictures: "Pictures that could not be read: %d",
+        noRoomForPictures: "There is no room for more pictures: those of a test may weigh 6 MB together. Pictures left out: %d",
+        picture: "Picture",
+        pictureNameFooter: "The name is what the data files show for this picture: now “%@”. Lowercase letters, digits and hyphens.",
+        pictureNameRefused: "This name cannot be used: it is empty, or another picture or a word of the test has it. The picture is still called “%@”.",
+        pictureDescription: "What it shows",
+        pictureDescriptionFooter: "VoiceOver reads it in place of the picture. Optional.",
+        noDescription: "No description",
+        pictureFacts: "%1$d × %2$d pixels · %3$d KB · %4$@",
+        removePicture: "Remove the picture",
         label: "Label",
         words: "Words",
         wordsFooter: "One word per line, or separated by commas. A list can be pasted.",
@@ -208,7 +241,8 @@ struct EditorStrings {
         repeatedWord: "%1$@ lists “%2$@” twice.",
         sharedWord: "“%2$@” is in both %1$@ and %3$@.",
         noButtonText: "The start or the continue button has no text.",
-        invalidLanguage: "“%1$@” is not a language code: use two or three lowercase letters, such as en or it.")
+        invalidLanguage: "“%1$@” is not a language code: use two or three lowercase letters, such as en or it.",
+        pictureNamedAsWord: "The picture “%1$@” has the name of one of the words. Give the picture another name.")
 
     static let italian = EditorStrings(
         newTest: "Nuovo test…",
@@ -236,7 +270,21 @@ struct EditorStrings {
         attribute: "Attributo",
         wordCount: "%d parole",
         pictureCount: "%d immagini",
-        picturesKept: "Questa categoria ha anche %d immagini. Restano come sono: qui le immagini non si possono ancora modificare.",
+        pictures: "Immagini",
+        picturesFooter: "Le immagini vengono mostrate come le parole, e sono le stesse in ogni lingua. Ognuna viene adattata: al massimo 720 pixel sul lato lungo, e senza il luogo e l'ora che una fotocamera scrive in una foto.",
+        addFromPhotos: "Aggiungi immagini da Foto",
+        addFromFiles: "Aggiungi immagini da File",
+        addingPictures: "Aggiunta delle immagini…",
+        unreadablePictures: "Immagini che non è stato possibile leggere: %d",
+        noRoomForPictures: "Non c'è spazio per altre immagini: quelle di un test possono pesare 6 MB in tutto. Immagini lasciate fuori: %d",
+        picture: "Immagine",
+        pictureNameFooter: "Il nome è ciò che i file di dati mostrano per questa immagine: ora «%@». Lettere minuscole, cifre e trattini.",
+        pictureNameRefused: "Questo nome non si può usare: è vuoto, oppure è già di un'altra immagine o di una parola del test. L'immagine si chiama ancora «%@».",
+        pictureDescription: "Che cosa mostra",
+        pictureDescriptionFooter: "VoiceOver lo legge al posto dell'immagine. Facoltativo.",
+        noDescription: "Senza descrizione",
+        pictureFacts: "%1$d × %2$d pixel · %3$d KB · %4$@",
+        removePicture: "Rimuovi l'immagine",
         label: "Etichetta",
         words: "Parole",
         wordsFooter: "Una parola per riga, oppure separate da virgole. Si può incollare un elenco.",
@@ -298,7 +346,8 @@ struct EditorStrings {
         repeatedWord: "%1$@ contiene «%2$@» due volte.",
         sharedWord: "«%2$@» è sia in %1$@ sia in %3$@.",
         noButtonText: "Il bottone di inizio o quello per continuare non ha testo.",
-        invalidLanguage: "«%1$@» non è un codice di lingua: servono due o tre lettere minuscole, come en o it.")
+        invalidLanguage: "«%1$@» non è un codice di lingua: servono due o tre lettere minuscole, come en o it.",
+        pictureNamedAsWord: "L'immagine «%1$@» ha il nome di una delle parole. Date un altro nome all'immagine.")
 }
 
 extension EditorStrings {
@@ -339,6 +388,7 @@ extension EditorStrings {
             return tagged(String(format: sharedWord, category(indices[0], language), word, category(indices[1], language)), language)
         case let .noButtonText(language): return tagged(noButtonText, language)
         case let .invalidLanguage(code): return String(format: invalidLanguage, code)
+        case let .pictureNamedAsWord(name): return String(format: pictureNamedAsWord, name)
         }
     }
 

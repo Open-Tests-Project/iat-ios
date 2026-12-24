@@ -8,6 +8,7 @@
 //
 
 import IATCore
+import PhotosUI
 import SwiftUI
 
 /// One use of the editor.
@@ -342,18 +343,26 @@ private struct EditorField: View {
     /// A box of several lines, for long texts.
     let box: Bool
     let value: String
+    /// Hands over also a text that is the value already: for a field whose
+    /// text may be refused, so that typing the value back is seen.
+    let reportsEveryChange: Bool
     let onEdit: (String) -> Void
+    /// Called when the field of one line is left.
+    let onEnd: () -> Void
     @State private var text: String
     @FocusState private var isFocused: Bool
 
     init(title: String, id: String, lines: Bool = false, box: Bool = false,
-         value: String, onEdit: @escaping (String) -> Void) {
+         value: String, reportsEveryChange: Bool = false, onEnd: @escaping () -> Void = {},
+         onEdit: @escaping (String) -> Void) {
         self.title = title
         self.id = id
         self.lines = lines
         self.box = box
         self.value = value
+        self.reportsEveryChange = reportsEveryChange
         self.onEdit = onEdit
+        self.onEnd = onEnd
         _text = State(initialValue: value)
     }
 
@@ -394,7 +403,10 @@ private struct EditorField: View {
                 text = typed
                 isFocused = false
             }
-            if typed != value { onEdit(typed) }
+            if typed != value || reportsEveryChange { onEdit(typed) }
+        }
+        .onChange(of: isFocused) { _, focused in
+            if !focused { onEnd() }
         }
         .onChange(of: value) { old, new in
             // Take the draft's value only when the field was in step with it:
@@ -466,6 +478,8 @@ private struct IssueList: View {
             switch issue {
             case let .noLabel(index, _), let .noWords(index, _), let .repeatedWord(_, index, _): return index == category
             case let .sharedWord(_, indices, _): return indices.contains(category)
+            case let .pictureNamedAsWord(name):
+                return (draft.definition.categories[category].pictures ?? []).contains(name)
             default: return false
             }
         }
@@ -505,9 +519,24 @@ private struct CategoryEditor: View, EditsDraft {
     let index: Int
     let language: String
     let strings: EditorStrings
+    @Environment(\.displayScale) private var displayScale
+    /// The side of a picture in the list, which grows with the text.
+    @ScaledMetric private var thumbnail: CGFloat = 44
+    @State private var images: [String: UIImage] = [:]
+    @State private var picked: [PhotosPickerItem] = []
+    @State private var picksFiles = false
+    @State private var isAdding = false
+    @State private var notice: String?
+
+    /// A picture someone picked: a name to start from, and how to read its file.
+    private struct Source: Sendable {
+        var name: String
+        var load: @Sendable () async -> Data?
+    }
 
     var body: some View {
         let category = draft.definition.categories[index]
+        let pictures = category.pictures ?? []
         Form {
             Section {
                 EditorField(title: strings.label, id: "categoryLabel", value: category.label[language] ?? "") {
@@ -515,16 +544,67 @@ private struct CategoryEditor: View, EditsDraft {
                 }
             }
             Section {
-                ListField(lines: category.stimuli[language] ?? [], label: strings.words, id: "categoryWords", minHeight: 220) { text in
+                // A category of pictures needs less room for words, and its pictures more.
+                ListField(lines: category.stimuli[language] ?? [], label: strings.words, id: "categoryWords",
+                          minHeight: pictures.isEmpty ? 220 : 110) { text in
                     draft.setWords(TestDraft.words(in: text), category: index, language: language)
                 }
                 .autocorrectionDisabled()
             } header: {
                 Text("\(strings.words) · \(String(format: strings.wordCount, category.stimuli[language]?.count ?? 0))").foregroundStyle(.readableSecondary)
             } footer: {
-                let pictures = category.pictures?.count ?? 0
-                Text(strings.wordsFooter + (pictures > 0 ? "\n\n" + String(format: strings.picturesKept, pictures) : ""))
-                    .foregroundStyle(.readableSecondary)
+                Text(strings.wordsFooter).foregroundStyle(.readableSecondary)
+            }
+            Section {
+                // By their place, not their name: a picture renamed in its
+                // own screen must stay the same row, or that screen closes.
+                ForEach(Array(pictures.enumerated()), id: \.offset) { position, name in
+                    NavigationLink {
+                        PictureEditor(store: store, category: index, position: position, language: language, strings: strings)
+                    } label: {
+                        pictureLabel(name)
+                    }
+                    .accessibilityIdentifier("picture-\(name)")
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            draft.removePicture(name)
+                        } label: {
+                            Label(strings.removePicture, systemImage: "trash")
+                        }
+                    }
+                }
+                PhotosPicker(selection: $picked, maxSelectionCount: 30, matching: .images) {
+                    ActionLabel(title: strings.addFromPhotos, systemImage: "photo.on.rectangle")
+                }
+                .accessibilityIdentifier("addFromPhotos")
+                Button {
+                    if let file = UITestSupport.pictureToAdd {
+                        add([Source(name: "Test picture") { file }])
+                    } else {
+                        picksFiles = true
+                    }
+                } label: {
+                    ActionLabel(title: strings.addFromFiles, systemImage: "folder")
+                }
+                .accessibilityIdentifier("addFromFiles")
+                if isAdding {
+                    HStack(spacing: 12) {
+                        ProgressView()
+                        Text(strings.addingPictures).foregroundStyle(.readableSecondary)
+                    }
+                }
+                if let notice {
+                    Label {
+                        Text(notice)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.readableWarning)
+                    }
+                    .accessibilityIdentifier("pictureNotice")
+                }
+            } header: {
+                Text("\(strings.pictures) · \(String(format: strings.pictureCount, pictures.count))").foregroundStyle(.readableSecondary)
+            } footer: {
+                Text(strings.picturesFooter).foregroundStyle(.readableSecondary)
             }
             Section {
                 IssueList(draft: draft, strings: strings, category: index)
@@ -534,6 +614,201 @@ private struct CategoryEditor: View, EditsDraft {
         .navigationBarTitleDisplayMode(.inline)
         .editorBar()
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: picked) { _, items in
+            guard !items.isEmpty else { return }
+            picked = []
+            // Photos gives a picture no name worth keeping: "picture", "picture-2"…
+            add(items.map { item in Source(name: "") { try? await item.loadTransferable(type: Data.self) } })
+        }
+        .fileImporter(isPresented: $picksFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
+            guard case let .success(urls) = result else { return }
+            add(urls.map { url in
+                Source(name: url.deletingPathExtension().lastPathComponent) { Self.contents(of: url) }
+            })
+        }
+        .task(id: pictures) {
+            // Decoded once, large enough for the largest text size.
+            var shown: [String: UIImage] = [:]
+            for name in pictures {
+                shown[name] = images[name] ?? draft.definition.pictures?[name]?.bytes.flatMap {
+                    PictureDecoder.image(from: $0, maxPixels: Int((120 * displayScale).rounded(.up)))
+                }
+            }
+            images = shown
+        }
+    }
+
+    private func pictureLabel(_ name: String) -> some View {
+        let description = (draft.definition.pictures?[name]?.description?[language] ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return HStack(spacing: 12) {
+            Group {
+                if let image = images[name] {
+                    Image(uiImage: image).resizable().scaledToFit().background(.white)
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: min(thumbnail, 120), height: min(thumbnail, 120))
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                Text(description.isEmpty ? strings.noDescription : description)
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
+            }
+        }
+    }
+
+    /// Makes each picked picture fit and adds it, one after the other, and
+    /// says how many could not be taken.
+    private func add(_ sources: [Source]) {
+        isAdding = true
+        notice = nil
+        Task {
+            var unreadable = 0
+            var leftOut = 0
+            for source in sources {
+                let file = await Task.detached(priority: .userInitiated) { () -> Data? in
+                    guard let picked = await source.load() else { return nil }
+                    return PictureMaker.file(from: picked)
+                }.value
+                guard let file else {
+                    unreadable += 1
+                    continue
+                }
+                switch draft.pictureRefusal(for: file) {
+                case nil: draft.addPicture(file: file, named: source.name, category: index)
+                case .tooManyPictures: leftOut += 1
+                case .notAPicture, .pictureTooLarge: unreadable += 1
+                }
+            }
+            isAdding = false
+            let lines = [unreadable > 0 ? String(format: strings.unreadablePictures, unreadable) : nil,
+                         leftOut > 0 ? String(format: strings.noRoomForPictures, leftOut) : nil].compactMap { $0 }
+            notice = lines.isEmpty ? nil : lines.joined(separator: "\n")
+        }
+    }
+
+    /// The bytes of a file picked in Files, which is outside the app's own folders.
+    nonisolated private static func contents(of url: URL) -> Data? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try? Data(contentsOf: url)
+    }
+}
+
+/// One picture of a category: its name in the data, what it shows, and the
+/// way to take it out. The picture is the one at a place in the category's
+/// list, so that it stays the same picture when its name changes.
+private struct PictureEditor: View, EditsDraft {
+    let store: DraftStore
+    let category: Int
+    let position: Int
+    let language: String
+    let strings: EditorStrings
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.displayScale) private var displayScale
+    @State private var image: UIImage?
+    @State private var facts: String?
+    @State private var nameIsRefused = false
+    @State private var isRemoved = false
+    /// The name the picture had when its name was last at rest: when this
+    /// screen opened, or when the field was last left. A name that is
+    /// refused leaves the picture with this one.
+    @State private var nameAtRest: String?
+
+    private var name: String? {
+        guard !isRemoved, draft.definition.categories.indices.contains(category) else { return nil }
+        let names = draft.definition.categories[category].pictures ?? []
+        return names.indices.contains(position) ? names[position] : nil
+    }
+
+    var body: some View {
+        Form {
+            if let name, let picture = draft.definition.pictures?[name] {
+                let description = picture.description?[language] ?? ""
+                Section {
+                    Group {
+                        if let image {
+                            Image(uiImage: image).resizable().scaledToFit()
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 220)
+                    .background(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .accessibilityElement()
+                    .accessibilityLabel(description.isEmpty ? name : description)
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityIdentifier("picturePreview")
+                } footer: {
+                    if let facts { Text(facts).foregroundStyle(.readableSecondary) }
+                }
+                Section {
+                    EditorField(title: strings.name, id: "pictureName", value: name, reportsEveryChange: true,
+                                onEnd: { nameAtRest = self.name }) { text in
+                        // The name as it is now, not as it was when this screen
+                        // was last drawn: letters typed quickly come faster than that.
+                        guard let current = self.name else { return }
+                        nameIsRefused = draft.renamePicture(current, to: text) == nil
+                        // The picture has taken every name on the way to the one
+                        // refused ("appl" on the way to "apple"). It goes back to
+                        // the name it had before, not to a piece of a word.
+                        if nameIsRefused, let before = nameAtRest, before != current {
+                            draft.renamePicture(current, to: before)
+                        }
+                    }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    if nameIsRefused {
+                        Label {
+                            Text(String(format: strings.pictureNameRefused, name))
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.readableWarning)
+                        }
+                        .accessibilityIdentifier("pictureNameRefused")
+                    }
+                } footer: {
+                    Text(String(format: strings.pictureNameFooter, name)).foregroundStyle(.readableSecondary)
+                        .accessibilityIdentifier("pictureNameFooter")
+                }
+                Section {
+                    EditorField(title: strings.pictureDescription, id: "pictureDescription", value: description) {
+                        guard let current = self.name else { return }
+                        draft.setPictureDescription($0, picture: current, language: language)
+                    }
+                } footer: {
+                    Text(strings.pictureDescriptionFooter).foregroundStyle(.readableSecondary)
+                }
+                Section {
+                    Button(role: .destructive) {
+                        if let current = self.name { draft.removePicture(current) }
+                        isRemoved = true
+                        dismiss()
+                    } label: {
+                        Text(strings.removePicture)
+                    }
+                    .accessibilityIdentifier("removePicture")
+                }
+            }
+        }
+        .navigationTitle(strings.picture)
+        .navigationBarTitleDisplayMode(.inline)
+        .editorBar()
+        .scrollDismissesKeyboard(.interactively)
+        .task {
+            nameAtRest = name
+            guard let name, let picture = draft.definition.pictures?[name], let file = picture.bytes else { return }
+            image = PictureDecoder.image(from: file, maxPixels: Int((320 * displayScale).rounded(.up)))
+            if let size = PictureMaker.pixelSize(of: file) {
+                facts = String(format: strings.pictureFacts, size.width, size.height, max(1, file.count / 1024),
+                               picture.type == TestDefinition.Picture.png ? "PNG" : "JPEG")
+            }
+        }
     }
 }
 

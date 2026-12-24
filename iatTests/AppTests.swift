@@ -700,6 +700,114 @@ final class PictureTests: XCTestCase {
         XCTAssertFalse(PictureDecoder.canShow(Data()))
     }
 
+    // MARK: A picked picture is made to fit
+
+    /// A picture file of a type, drawn here. Noise stands for a photo: it
+    /// does not shrink as a drawing does.
+    private func pictureFile(type: String, width: Int, height: Int, noise: Bool, alpha: Bool,
+                             properties: [CFString: Any] = [:]) throws -> Data {
+        let info: CGImageAlphaInfo = alpha ? .premultipliedLast : .noneSkipLast
+        let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info.rawValue))
+        if noise {
+            let bytes = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: context.bytesPerRow * height)
+            var generator = SystemRandomNumberGenerator()
+            for index in 0..<(context.bytesPerRow * height) {
+                // Premultiplied: with full alpha every colour is allowed.
+                bytes[index] = alpha && index % 4 == 3 ? 255 : UInt8.random(in: 0...(alpha ? 200 : 255), using: &generator)
+            }
+            if alpha { context.clear(CGRect(x: 0, y: 0, width: width / 4, height: height / 4)) }
+        } else {
+            if !alpha {
+                context.setFillColor(UIColor.white.cgColor)
+                context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            }
+            context.setFillColor(UIColor.systemTeal.cgColor)
+            context.fillEllipse(in: CGRect(x: width / 8, y: height / 8, width: width * 3 / 4, height: height * 3 / 4))
+        }
+        let image = try XCTUnwrap(context.makeImage())
+        let data = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(data, type as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, properties as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        return data as Data
+    }
+
+    private func properties(of file: Data) throws -> [CFString: Any] {
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(file as CFData, nil))
+        return try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+    }
+
+    func testAPhotoBecomesASmallUprightJPEGWithoutItsPlace() throws {
+        // As a phone held upright writes it: lying on its side, with the turn and the place in the file.
+        let photo = try pictureFile(type: "public.jpeg", width: 3000, height: 2000, noise: true, alpha: false, properties: [
+            kCGImagePropertyOrientation: 6,
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 45.4, kCGImagePropertyGPSLatitudeRef: "N",
+                                            kCGImagePropertyGPSLongitude: 9.2, kCGImagePropertyGPSLongitudeRef: "E"],
+            kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFModel: "A phone"],
+        ])
+        XCTAssertNotNil(try properties(of: photo)[kCGImagePropertyGPSDictionary], "the photo says where it was taken")
+        XCTAssertGreaterThan(photo.count, TestDefinition.Picture.maxBytes)
+
+        let file = try XCTUnwrap(PictureMaker.file(from: photo))
+        XCTAssertEqual(TestDefinition.Picture.type(of: file), TestDefinition.Picture.jpeg)
+        XCTAssertLessThanOrEqual(file.count, TestDefinition.Picture.maxBytes)
+        let size = try XCTUnwrap(PictureMaker.pixelSize(of: file))
+        XCTAssertEqual(size.width, 480)
+        XCTAssertEqual(size.height, 720, "upright, 720 pixels on its longer side")
+        let kept = try properties(of: file)
+        XCTAssertNil(kept[kCGImagePropertyGPSDictionary], "the place is not kept")
+        XCTAssertNil((kept[kCGImagePropertyTIFFDictionary] as? [CFString: Any])?[kCGImagePropertyTIFFModel], "nor the device")
+        XCTAssertEqual(kept[kCGImagePropertyOrientation] as? Int ?? 1, 1)
+        XCTAssertNil(TestDraft(new: .standard, language: "en").pictureRefusal(for: file))
+        XCTAssertTrue(PictureDecoder.canShow(file))
+    }
+
+    func testADrawingStaysAPNGAndASmallPictureIsNotEnlarged() throws {
+        let drawing = try pictureFile(type: "public.png", width: 1200, height: 1200, noise: false, alpha: false)
+        let file = try XCTUnwrap(PictureMaker.file(from: drawing))
+        XCTAssertEqual(TestDefinition.Picture.type(of: file), TestDefinition.Picture.png)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: file)).width, 720)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: file)).height, 720)
+
+        let cutOut = try pictureFile(type: "public.png", width: 400, height: 300, noise: false, alpha: true)
+        let small = try XCTUnwrap(PictureMaker.file(from: cutOut))
+        XCTAssertEqual(TestDefinition.Picture.type(of: small), TestDefinition.Picture.png)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: small)).width, 400)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: small)).height, 300)
+        XCTAssertEqual(try properties(of: small)[kCGImagePropertyHasAlpha] as? Bool, true, "what was see-through stays so")
+    }
+
+    func testAPhotoSavedAsAPNGOrInAnotherFormatBecomesAJPEG() throws {
+        let asPNG = try pictureFile(type: "public.png", width: 1000, height: 800, noise: true, alpha: false)
+        let fromPNG = try XCTUnwrap(PictureMaker.file(from: asPNG))
+        XCTAssertEqual(TestDefinition.Picture.type(of: fromPNG), TestDefinition.Picture.jpeg)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: fromPNG)).width, 720)
+
+        let asTIFF = try pictureFile(type: "public.tiff", width: 300, height: 200, noise: true, alpha: false)
+        XCTAssertNil(TestDefinition.Picture.type(of: asTIFF), "a test file takes no TIFF")
+        let fromTIFF = try XCTUnwrap(PictureMaker.file(from: asTIFF))
+        XCTAssertEqual(TestDefinition.Picture.type(of: fromTIFF), TestDefinition.Picture.jpeg)
+        XCTAssertEqual(try XCTUnwrap(PictureMaker.pixelSize(of: fromTIFF)).width, 300)
+    }
+
+    func testAPictureThatIsStillTooHeavyIsMadeSmaller() throws {
+        // See-through, so it cannot be a JPEG, and noise, so it hardly shrinks.
+        let heavy = try pictureFile(type: "public.png", width: 1600, height: 1600, noise: true, alpha: true)
+        let file = try XCTUnwrap(PictureMaker.file(from: heavy))
+        XCTAssertEqual(TestDefinition.Picture.type(of: file), TestDefinition.Picture.png)
+        XCTAssertLessThanOrEqual(file.count, TestDefinition.Picture.maxBytes)
+        let size = try XCTUnwrap(PictureMaker.pixelSize(of: file))
+        XCTAssertLessThan(size.width, 720)
+        XCTAssertGreaterThanOrEqual(size.width, 300)
+    }
+
+    func testWhatIsNotAPictureGivesNoFile() {
+        XCTAssertNil(PictureMaker.file(from: Data("{\"format\": \"open-tests/iat-definition\"}".utf8)))
+        XCTAssertNil(PictureMaker.file(from: Data()))
+        XCTAssertNil(PictureMaker.file(from: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + Data(repeating: 0, count: 64)))
+    }
+
     func testATestWithAPictureThatCannotBeDrawnIsNotImported() throws {
         var test = try TestImport.read(try exampleFile("shapes-pictures.json")).definition
         let start = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])

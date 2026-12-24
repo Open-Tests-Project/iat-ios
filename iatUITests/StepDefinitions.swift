@@ -89,6 +89,23 @@ extension Cucumber: @retroactive StepImplementation {
                    environment: ["UITEST_IMPORT_FILE": try testFile(try match.first(\.string)).base64EncodedString()])
         }
 
+        // "Add pictures from Files" in the editor then takes this picture,
+        // drawn here larger than a test keeps one, without the system's file picker.
+        Given("the app runs short sessions in {word} with a picture to add") { match, _ in
+            let size = CGSize(width: 900, height: 600)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            let picture = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+                UIColor.white.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                UIColor.systemRed.setFill()
+                context.cgContext.fillEllipse(in: CGRect(x: 250, y: 100, width: 400, height: 400))
+            }
+            launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"],
+                   environment: ["UITEST_PICTURE_FILE": picture.base64EncodedString()])
+        }
+
         // MARK: When
 
         When("I open the info page") { _, _ in

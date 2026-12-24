@@ -118,3 +118,14 @@ Feature: A gallery of the other screens
     And I continue
     And I wait for a word
     And I take the screenshot "en-29-trial-keyboard"
+
+  Scenario: Pictures in the editor
+    Given the app runs short sessions in English with the file "shapes-pictures.json" to import
+    When I open the settings
+    And I import the test file
+    And I dismiss the alert
+    And I start a copy of "Round – Angular shapes IAT (pictures)"
+    And I open category 1 and label it "Round"
+    And I take the screenshot "en-31-editor-category-pictures"
+    And I open the picture "cloud"
+    And I take the screenshot "en-32-editor-picture"
