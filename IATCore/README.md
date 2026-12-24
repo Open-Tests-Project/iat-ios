@@ -470,6 +470,18 @@ answered with a keyboard, one that does not say what it was answered with,
 one whose length ends in 50 ms and one that cannot be scored. Change an
 example in the shared repository first, then copy the files here.
 
+What is read and what is refused is fixed by shared cases as well:
+`Tests/IATCoreTests/Resources/session-cases.json`, a copy of
+`iat/cases/session-cases.json` of the same repository. It holds 51 files made
+from the five sessions: files `load(from:)` must refuse (another format or
+version, a missing field, a value of another kind) and files it must read (a
+field this version does not know, a time without milliseconds or with an
+offset from UTC, a whole number written as `1.0`). For 19 of them it says
+what the trials give when they are scored again, and for 20, values the two
+tables must hold. `SessionCasesTests` makes each file and checks all of it,
+and that a session that is read is the same after writing and reading. What
+a case says of the JSON Schema is not checked here.
+
 ### Timing
 
 The app, not IATCore, measures time. It describes how in

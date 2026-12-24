@@ -97,7 +97,7 @@ struct DefinitionCasesTests {
     }
 
     /// The document with `new` at the path, or without what is there when `new` is nil.
-    private static func changed(_ document: Any, at path: ArraySlice<String>, to new: Any?) throws -> Any {
+    static func changed(_ document: Any, at path: ArraySlice<String>, to new: Any?) throws -> Any {
         guard let step = path.first else { throw BadPointer(step: "") }
         if var list = document as? [Any] {
             guard let index = Int(step), index >= 0, index <= list.count else { throw BadPointer(step: step) }
