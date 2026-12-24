@@ -42,6 +42,9 @@ struct ResultView: View {
                 Button(action: onDone) {
                     Label(model.strings.done, systemImage: "checkmark")
                 }
+                // The system fills this button with the tint and draws the
+                // tick in white, whatever the label asks for.
+                .tint(Color(uiColor: Design.accentUnderWhite))
                 .accessibilityIdentifier("doneButton")
             }
         }

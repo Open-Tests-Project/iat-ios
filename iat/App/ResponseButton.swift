@@ -14,14 +14,18 @@ struct ResponseButton: UIViewRepresentable {
     var action: (TimeInterval) -> Void
 
     func makeUIView(context: Context) -> TimedButton {
-        var configuration = UIButton.Configuration.gray()
+        // The fill and the words are the trial screen's own, the same on
+        // every device and every version of the system.
+        var configuration = UIButton.Configuration.filled()
+        configuration.baseBackgroundColor = Design.instrument(.answer)
+        configuration.baseForegroundColor = Design.instrument(.onAnswer)
         configuration.cornerStyle = .large
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             // Grows with the text size, but stays small enough for both buttons
             // to fit side by side with words like "sinistra".
             let base = UIFont.preferredFont(forTextStyle: .title2, compatibleWith: .init(preferredContentSizeCategory: .large)).bold
-            attributes.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: base, maximumPointSize: 34)
+            attributes.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: base, maximumPointSize: Design.size(.answerLabelMax))
             return attributes
         }
         let button = TimedButton(configuration: configuration)

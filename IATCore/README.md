@@ -526,3 +526,33 @@ The app, not IATCore, measures time. It describes how in
 `environment.onsetClock` and `environment.responseClock`, and the display
 refresh rate in `environment.displayHz`: one frame at that rate is the
 resolution of the onset times. Keep those fields truthful when changing the UI.
+
+## Colours and sizes
+
+The colours and the sizes of the trial screen are not written in the app.
+They are in `Sources/IATCore/Design/open-tests.tokens.json`, a copy of
+`design/open-tests.tokens.json` of the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
+whose README says what each name stands for. `DesignTokens` reads the file
+and gives a colour or a size by its role:
+
+```swift
+let tokens = DesignTokens.bundled
+tokens.colour(.attribute)                  // the trial screen: one colour on every device
+tokens.colour(.warning, dark: true)        // around it: a colour for a light and for a dark screen
+tokens.accent(of: .iat, dark: false)       // the project's own colour, for what can be pressed
+tokens.size(.stimulusText)                 // points, before the system's text size
+```
+
+To change a value, change it in the shared repository and take the file
+again; do not edit the copy. `DesignTokensTests` requires that the copy is
+read and that the roles `DesignTokens` knows are exactly the names of the
+file, so a name added or removed there shows here. In the app, `Design`
+turns the roles into SwiftUI and UIKit colours.
+
+The colours of the project come from one picture of three bands: every
+project shares the navy and the white band (`Mark`) and has one colour of
+its own (`Project`), which is also its accent. The IAT's is a teal. The
+system looks for an app's accent in the asset catalogue, so it is written
+there too (`AccentColor`), and a test of the app requires that it is the
+one the tokens give.

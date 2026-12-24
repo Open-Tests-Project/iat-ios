@@ -269,6 +269,7 @@ struct TestEditorView: View, EditsDraft {
                     } label: {
                         Label(strings.save, systemImage: "checkmark")
                     }
+                    .tint(Color(uiColor: Design.accentUnderWhite))
                     .accessibilityIdentifier("saveTest")
                 }
             }
@@ -504,7 +505,7 @@ private struct IssueList: View {
                 Label {
                     Text(strings.ready)
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(TestColors.attribute)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.interface(.positive))
                 }
                 .accessibilityIdentifier("editorReady")
             }
@@ -1026,11 +1027,7 @@ private struct LanguagesEditor: View, EditsDraft {
 extension ShapeStyle where Self == Color {
     /// An orange dark enough to stand out on a light background (about 5:1);
     /// the system's orange on a dark one.
-    static var readableWarning: Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? .systemOrange : UIColor(red: 0.70, green: 0.33, blue: 0, alpha: 1)
-        })
-    }
+    static var readableWarning: Color { .interface(.warning) }
 }
 
 private extension View {

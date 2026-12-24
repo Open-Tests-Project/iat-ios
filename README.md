@@ -220,7 +220,7 @@ Monday, and any mode on demand from the Actions tab.
 
 | Path | Contents |
 |---|---|
-| `iat/App/` | The SwiftUI app: start and info screens, the test (`TestRunner`, `TestFlowView`), the result |
+| `iat/App/` | The SwiftUI app: start and info screens, the test (`TestRunner`, `TestFlowView`), the result; `Design.swift` gives the screens their colours and sizes from the project's design tokens |
 | `iat/Research/` | Research mode: settings, saved sessions, CSV/JSON export, imported tests |
 | `examples/` | A custom test, a single-target test, a test with pictures and a study file to start from |
 | `iat/` | Info.plist, privacy manifest, assets |

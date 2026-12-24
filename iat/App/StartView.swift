@@ -70,6 +70,7 @@ struct StartView: View {
                 Button(action: start) {
                     Text(texts.start)
                         .font(.title3.weight(.semibold))
+                        .foregroundStyle(.interface(.onAccent))
                         .frame(maxWidth: 420)
                         .padding(.vertical, 6)
                 }
@@ -174,9 +175,5 @@ extension View {
 extension ShapeStyle where Self == Color {
     /// Like `.secondary`, but dark enough for a 4.5:1 contrast on the
     /// background in light and dark mode.
-    static var readableSecondary: Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(white: 0.74, alpha: 1) : UIColor(white: 0.36, alpha: 1)
-        })
-    }
+    static var readableSecondary: Color { .interface(.textSecondary) }
 }

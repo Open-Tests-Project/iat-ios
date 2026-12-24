@@ -61,7 +61,7 @@ struct TestFlowView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemBackground))
+        .background(runner.session.isFinished ? Color(uiColor: .systemBackground) : .instrument(.page))
         // From the first instructions to the last trial the screen is light on
         // every device, whatever its setting, so that every participant sees the
         // same screen. The result follows the device again.
@@ -175,14 +175,15 @@ private struct KeyHint: View {
             Text(key)
                 .font(.title.weight(.semibold).monospaced())
                 .frame(minWidth: 48, minHeight: 48)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.instrument(.ink).opacity(0.6), lineWidth: 1.5))
             Text(title)
                 .font(.title3.weight(.medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
+        .foregroundStyle(.instrument(.ink))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.instrument(.outline), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(identifier)
     }
@@ -192,16 +193,8 @@ enum TestColors {
     /// In blocks that combine a target and an attribute on each side, attribute
     /// labels and words are green, as the instructions say.
     static func color(for role: TestDefinition.Category.Role, combined: Bool) -> Color {
-        combined && role == .attribute ? attribute : .primary
+        combined && role == .attribute ? .instrument(.attribute) : .instrument(.ink)
     }
-
-    /// On white, the colour of the test screens, the contrast is 5.1 to 1. The
-    /// lighter green is for the editor on a dark screen.
-    static let attribute = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.35, green: 0.85, blue: 0.45, alpha: 1)
-            : UIColor(red: 0.0, green: 0.5, blue: 0.18, alpha: 1)
-    })
 }
 
 private struct InstructionsView: View {
@@ -236,6 +229,7 @@ private struct InstructionsView: View {
             Button(action: onContinue) {
                 Text(continueTitle)
                     .font(.title3.weight(.semibold))
+                    .foregroundStyle(.interface(.onAccent))
                     .frame(maxWidth: 420)
                     .padding(.vertical, 6)
             }
@@ -261,14 +255,14 @@ private struct TrialView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let runner: TestRunner
     let block: SessionPlan.Block
-    @ScaledMetric(relativeTo: .largeTitle) private var stimulusSize = 44
-    @ScaledMetric(relativeTo: .largeTitle) private var errorSize = 64
-    @ScaledMetric(relativeTo: .title2) private var buttonHeight = 110
+    @ScaledMetric(relativeTo: .largeTitle) private var stimulusSize = Design.size(.stimulusText)
+    @ScaledMetric(relativeTo: .largeTitle) private var errorSize = Design.size(.errorMark)
+    @ScaledMetric(relativeTo: .title2) private var buttonHeight = Design.size(.answerArea)
 
     var body: some View {
         let trial = runner.session.currentTrial
         // Larger on iPad, so the word takes about as much of the screen as on iPhone.
-        let scale = sizeClass == .regular ? 1.6 : 1.0
+        let scale = sizeClass == .regular ? Design.size(.tabletScale) : 1.0
         let stimulusSize = stimulusSize * scale
         let errorSize = errorSize * scale
         VStack(spacing: 0) {
@@ -280,7 +274,7 @@ private struct TrialView: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .background(.white)
+                        .background(.instrument(.page))
                         .frame(maxWidth: runner.pictureSide, maxHeight: runner.pictureSide)
                         .accessibilityLabel(runner.spokenText(for: trial.stimulus))
                         .accessibilityIdentifier("stimulus")
@@ -301,7 +295,7 @@ private struct TrialView: View {
                 if runner.showsError {
                     Image(systemName: "xmark")
                         .font(.system(size: errorSize, weight: .bold))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.instrument(.error))
                         .accessibilityLabel(model.strings.wrongSide)
                         .accessibilityIdentifier("errorX")
                 }

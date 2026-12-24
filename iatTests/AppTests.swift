@@ -840,3 +840,36 @@ final class PictureTests: XCTestCase {
         XCTAssertTrue(words.pictures.isEmpty)
     }
 }
+
+/// The app's colours are those of the shared design tokens.
+@MainActor
+final class DesignTests: XCTestCase {
+    private func parts(_ colour: UIColor, dark: Bool) -> [CGFloat] {
+        let resolved = colour.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue, alpha]
+    }
+
+    /// The accent is a colour of the asset catalogue, where the system looks
+    /// for it; it has to be the one the tokens name for the IAT.
+    func testTheAccentOfTheCatalogueIsTheTokens() throws {
+        let catalogue = try XCTUnwrap(UIColor(named: "AccentColor"))
+        for dark in [false, true] {
+            // The catalogue writes three decimals; half an eighth bit is the room.
+            for (found, wanted) in zip(parts(catalogue, dark: dark), parts(Design.accent, dark: dark)) {
+                XCTAssertEqual(found, wanted, accuracy: 0.002, dark ? "on a dark screen" : "on a light screen")
+            }
+        }
+    }
+
+    func testAColourOfTheTrialScreenIsTheSameOnADarkDevice() {
+        let attribute = Design.instrument(.attribute)
+        XCTAssertEqual(parts(attribute, dark: false), parts(attribute, dark: true))
+    }
+
+    func testAColourAroundTheTrialScreenFollowsTheDevice() {
+        let text = Design.interface(.textSecondary)
+        XCTAssertNotEqual(parts(text, dark: false), parts(text, dark: true))
+    }
+}

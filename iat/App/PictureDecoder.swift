@@ -18,7 +18,7 @@ enum PictureDecoder {
     /// The side of the square a picture is shown in, in points, before the
     /// enlargement of the iPad. Every picture is shown whole in that square,
     /// with its proportions kept.
-    static let side: CGFloat = 220
+    static let side: CGFloat = Design.size(.picture)
 
     /// Whether this device can draw a picture file.
     static func canShow(_ file: Data) -> Bool {

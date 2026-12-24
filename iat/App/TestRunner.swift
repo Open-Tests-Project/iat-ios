@@ -59,7 +59,7 @@ final class TestRunner {
         self.interTrialInterval = .milliseconds(definition.interTrialIntervalMs)
         let traits = UITraitCollection.current
         // Larger on iPad, as the words are.
-        pictureSide = PictureDecoder.side * (traits.horizontalSizeClass == .regular ? 1.6 : 1.0)
+        pictureSide = PictureDecoder.side * (traits.horizontalSizeClass == .regular ? Design.size(.tabletScale) : 1.0)
         pictures = PictureDecoder.images(of: definition, side: pictureSide, displayScale: max(traits.displayScale, 1))
     }
 
