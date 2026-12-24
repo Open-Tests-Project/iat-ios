@@ -144,7 +144,7 @@ shapes sorted with good and bad words. Its ten shapes are drawn by
 Making a picked photo fit (its size in pixels, its type, what a camera wrote
 into it) takes the platform: the iOS app does it in `PictureMaker`, before it
 hands the file to `addPicture`. The steps themselves are among the shared
-cases of the editor, 21 of the 74.
+cases of the editor, 21 of the 77.
 
 ### Single-target tests
 
@@ -245,7 +245,7 @@ kind with its texts in English and Italian, and the patterns of the result
 texts. Their instructions were written for this project. To add a language to
 the blank tests, add it to both template files.
 
-What an editor makes of the same steps is fixed by 74 cases shared with the
+What an editor makes of the same steps is fixed by 77 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/draft-cases.json`, a copy
 of `iat/cases/draft-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
@@ -297,7 +297,7 @@ researcher. `ImportError.invalid` carries the problems, and `messages` their
 sentences. `ImportedTestStore` keeps imported files in a
 folder, one `<id>.json` each, exactly as they came.
 
-Which files are refused, and for what, is fixed by 148 cases shared with the
+Which files are refused, and for what, is fixed by 152 cases shared with the
 project's other apps: `Tests/IATCoreTests/Resources/definition-cases.json`, a
 copy of `iat/cases/definition-cases.json` of the
 [shared repository](https://github.com/Open-Tests-Project/open-tests-spec),

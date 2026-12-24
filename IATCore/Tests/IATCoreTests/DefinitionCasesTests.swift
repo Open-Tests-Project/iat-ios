@@ -177,7 +177,7 @@ struct DefinitionCasesTests {
 
     @Test func theFileOfCasesIsRead() throws {
         let cases = try Self.load()
-        #expect(cases.count == 148)
+        #expect(cases.count == 152)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
@@ -206,8 +206,8 @@ struct DefinitionCasesTests {
         let url = try #require(Bundle.module.url(forResource: "definition-cases", withExtension: "json"))
         let document = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let described = Set(try #require(document["codes"] as? [String: String]).keys)
-        // These three come from reading the file, before a definition is there to check.
-        let fromReading: Set = ["unreadable", "notATest", "unsupportedVersion"]
+        // These four come from reading the file, before a definition is there to check.
+        let fromReading: Set = ["unreadable", "tooLarge", "notATest", "unsupportedVersion"]
         let own = Set(DefinitionProblem.Code.allCases.map(\.rawValue))
         #expect(described.subtracting(fromReading) == own)
     }

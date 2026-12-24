@@ -193,7 +193,7 @@ struct DraftCasesTests {
         #expect(document["format"] as? String == "open-tests/iat-draft-cases")
         #expect(document["formatVersion"] as? Int == 1)
         let cases = try Self.load()
-        #expect(cases.count == 74)
+        #expect(cases.count == 77)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 
@@ -238,7 +238,7 @@ struct DraftCasesTests {
 
     @Test func aNameGivesTheSharedID() throws {
         let slugs = try #require(try Self.document()["slugs"] as? [[String: String]])
-        #expect(slugs.count == 17)
+        #expect(slugs.count == 19)
         for item in slugs {
             let text = try #require(item["text"])
             #expect(TestDraft.slug(text) == item["slug"], "“\(text)”")
@@ -247,7 +247,7 @@ struct DraftCasesTests {
 
     @Test func aTypedListGivesTheSharedWords() throws {
         let lists = try #require(try Self.document()["words"] as? [[String: Any]])
-        #expect(lists.count == 6)
+        #expect(lists.count == 11)
         for item in lists {
             let text = try #require(item["text"] as? String)
             #expect(TestDraft.words(in: text) == item["words"] as? [String], "“\(text)”")
