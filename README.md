@@ -197,6 +197,10 @@ It sets the status bar to 9:41, runs the `@screenshots` scenarios and saves
 the images without alpha (App Store Connect rejects it), named `en-3-trial.png`
 and so on.
 
+From the first instructions to the last trial the screen is light on every
+device, whatever its appearance setting, so that every participant sees the
+same screen; the result and the rest of the app follow the device.
+
 The script picks the newest iPhone simulator (or the one in `SIMULATOR_ID`) and
 writes the result bundle to `build/test-results/iat.xcresult`.
 

@@ -14,6 +14,7 @@ struct TestFlowView: View {
     @Environment(ResearchModel.self) private var research
     @State private var runner: TestRunner
     @State private var confirmsStop = false
+    @Environment(\.colorScheme) private var deviceScheme
     /// A run to look at a test, from the editor: the score is shown and nothing is saved.
     private let isTrialRun: Bool
     private let onClose: () -> Void
@@ -61,6 +62,10 @@ struct TestFlowView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
+        // From the first instructions to the last trial the screen is light on
+        // every device, whatever its setting, so that every participant sees the
+        // same screen. The result follows the device again.
+        .environment(\.colorScheme, runner.session.isFinished ? deviceScheme : .light)
         .statusBarHidden(!runner.session.isFinished)
         // During the trials the screen grows with the text size up to a point, so
         // that the labels, the word and the buttons always fit without scrolling.
@@ -190,10 +195,12 @@ enum TestColors {
         combined && role == .attribute ? attribute : .primary
     }
 
+    /// On white, the colour of the test screens, the contrast is 5.1 to 1. The
+    /// lighter green is for the editor on a dark screen.
     static let attribute = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.35, green: 0.85, blue: 0.45, alpha: 1)
-            : UIColor(red: 0.0, green: 0.55, blue: 0.2, alpha: 1)
+            : UIColor(red: 0.0, green: 0.5, blue: 0.18, alpha: 1)
     })
 }
 
