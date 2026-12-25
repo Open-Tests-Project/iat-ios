@@ -300,6 +300,19 @@ extension Cucumber: @retroactive StepImplementation {
             XCTAssertTrue(found.waitForExistence(timeout: 10), "info page does not contain: \(text)")
         }
 
+        // The line that says whose app this is: at the end of the page, just
+        // above the app's version, and nowhere on the start screen.
+        Then("the info page ends with the line {string} above the app's version") { match, _ in
+            let text = try match.first(\.string)
+            let line = app.descendants(matching: .any)["partOfProject"].firstMatch
+            XCTAssertTrue(line.waitForExistence(timeout: 10), "no line of the project on the info page")
+            XCTAssertEqual(line.label, text)
+            let version = app.descendants(matching: .any)["appVersion"].firstMatch
+            XCTAssertTrue(version.exists, "no version on the info page")
+            XCTAssertLessThanOrEqual(line.frame.maxY, version.frame.minY, "the line is not above the version")
+            XCTAssertLessThan(version.frame.minY - line.frame.maxY, 40, "something stands between the line and the version")
+        }
+
         Then("I see an alert titled {string}") { match, _ in
             let title = try match.first(\.string)
             XCTAssertTrue(app.alerts[title].waitForExistence(timeout: 5))

@@ -36,6 +36,10 @@ struct AppStrings {
     var referencesTitle: String
     var openSource: String
     var feedback: String
+    /// For someone who does not use GitHub.
+    var contact: String
+    /// The line at the end of the info page, beside the project's picture.
+    var partOfProject: String
 
     /// Title and text of the licence alert. The warranty disclaimer is part of
     /// the MIT License, so it stays in English as the licence is written.
@@ -83,7 +87,9 @@ struct AppStrings {
         moreInfo: "For further information, visit the [Project Implicit website](https://implicit.harvard.edu/implicit/).",
         referencesTitle: "The app is based on these articles",
         openSource: "This app is free and open-source software, released under the MIT License. Source code: [github.com/Open-Tests-Project/iat-ios](https://github.com/Open-Tests-Project/iat-ios).",
-        feedback: "To report a bug or suggest an improvement, [open an issue on GitHub](https://github.com/Open-Tests-Project/iat-ios/issues)."
+        feedback: "To report a bug or suggest an improvement, [open an issue](https://github.com/Open-Tests-Project/iat-ios/issues) or [a pull request](https://github.com/Open-Tests-Project/iat-ios/pulls) on GitHub.",
+        contact: "If you do not use GitHub, write to [zsimolabs@gmail.com](mailto:zsimolabs@gmail.com).",
+        partOfProject: "Part of the [Open Tests Project](https://github.com/Open-Tests-Project)"
     )
 
     static let italian = AppStrings(
@@ -109,6 +115,8 @@ struct AppStrings {
         moreInfo: "Per informazioni dettagliate si rimanda al [sito del Project Implicit](https://implicit.harvard.edu/implicit/).",
         referencesTitle: "L'app si basa su questi articoli",
         openSource: "Questa app è software libero e open source, rilasciato con licenza MIT. Codice sorgente: [github.com/Open-Tests-Project/iat-ios](https://github.com/Open-Tests-Project/iat-ios).",
-        feedback: "Per segnalare un problema o suggerire un miglioramento, [apri una segnalazione su GitHub](https://github.com/Open-Tests-Project/iat-ios/issues)."
+        feedback: "Per segnalare un problema o suggerire un miglioramento, [apri una segnalazione](https://github.com/Open-Tests-Project/iat-ios/issues) o [una pull request](https://github.com/Open-Tests-Project/iat-ios/pulls) su GitHub.",
+        contact: "Se non usi GitHub, scrivi a [zsimolabs@gmail.com](mailto:zsimolabs@gmail.com).",
+        partOfProject: "Parte dell'[Open Tests Project](https://github.com/Open-Tests-Project)"
     )
 }
