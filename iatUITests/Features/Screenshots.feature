@@ -37,8 +37,22 @@ Feature: Screenshots of every screen
     And I open the settings
     And I open the saved sessions
     And I take the screenshot "<code>-7-sessions"
+    And I open the page of the export and choose only some days
+    And I take the screenshot "<code>-9-export"
 
     Examples:
       | language | code |
       | English  | en   |
       | Italian  | it   |
+
+  Scenario Outline: A test of one's own in <language>
+    Given the app runs short sessions in <language>
+    When I open the settings
+    And I start a new standard test
+    And I name the test "<name>"
+    And I take the screenshot "<code>-8-editor"
+
+    Examples:
+      | language | code | name    |
+      | English  | en   | Drinks  |
+      | Italian  | it   | Bevande |

@@ -78,6 +78,13 @@ extension Cucumber: @retroactive StepImplementation {
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES"])
         }
 
+        // The largest of the accessibility text sizes, for this launch only.
+        Given("the app runs short sessions in {word} at the largest text size") { match, _ in
+            launch(in: try match.first(\.word),
+                   extraArguments: ["-UITestShortSession", "YES",
+                                    "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        }
+
         // The app takes a keyboard to be connected; the scenario types the keys.
         Given("the app runs short sessions in {word} with a keyboard") { match, _ in
             launch(in: try match.first(\.word), extraArguments: ["-UITestShortSession", "YES", "-UITestKeyboard", "YES"])

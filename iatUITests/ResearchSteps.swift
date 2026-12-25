@@ -11,6 +11,9 @@ import CucumberSwift
 
 /// Registers the research steps. `app` gives the app launched by the scenario.
 func setupResearchSteps(app: @escaping () -> XCUIApplication) {
+    /// How tall the editor's texts were at the default text size, by what they say.
+    var notedHeights: [String: CGFloat] = [:]
+
     When("I choose the test {string}") { match, _ in
         let name = try match.first(\.string)
         app().buttons["testPicker"].firstMatch.tap()
@@ -30,7 +33,9 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 
     When("I open the settings") { _, _ in
         app().buttons["settings"].firstMatch.tap()
-        XCTAssertTrue(app().switches["researchModeToggle"].waitForExistence(timeout: 5))
+        // At the largest text sizes the switch is below what the form has made yet.
+        XCTAssertTrue(app().switches["researchModeToggle"].waitForExistence(timeout: 5)
+                      || app().buttons["settingsDone"].firstMatch.exists, "the settings did not open")
     }
 
     When("I turn on research mode") { _, _ in
@@ -105,6 +110,19 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         let link = app().buttons["savedSessionsLink"].firstMatch
         XCTAssertTrue(reveal(link, in: app()), "no link to the saved sessions")
         link.tap()
+        // The screen slides in: a picture taken at once shows it half way.
+        // Without sessions there is no list, but the bar's buttons are there.
+        let deleteAll = app().buttons["deleteAllSessions"].firstMatch
+        XCTAssertTrue(deleteAll.waitForExistence(timeout: 5), "the saved sessions did not open")
+        let list = app().descendants(matching: .any)["savedSessionsList"].firstMatch
+        let moving = list.exists ? list : deleteAll
+        var last = CGRect.null
+        for _ in 0..<15 {
+            let now = moving.frame
+            if now == last { break }
+            last = now
+            Thread.sleep(forTimeInterval: 0.2)
+        }
     }
 
     // The back button of the frontmost navigation bar. On iPad the settings are
@@ -282,8 +300,13 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     /// Opens the "New test" menu of the settings, which can be above what is on screen.
     func openNewTestMenu() {
         let menu = app().buttons["newTest"].firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 5), "no way to a new test in the settings")
-        for _ in 0..<4 where !menu.isHittable { app().swipeDown(velocity: .slow) }
+        // At the largest text sizes it is below what is on screen, and not made yet.
+        for _ in 0..<6 where !menu.waitForExistence(timeout: 2) { app().swipeUp(velocity: .slow) }
+        XCTAssertTrue(menu.exists, "no way to a new test in the settings")
+        let screen = app().windows.firstMatch.frame
+        for _ in 0..<6 where !menu.isHittable {
+            if menu.frame.midY > screen.midY { app().swipeUp(velocity: .slow) } else { app().swipeDown(velocity: .slow) }
+        }
         menu.tap()
     }
 
@@ -477,11 +500,18 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     // The editor is audited on iPhone only. In the iPad sheet the audit reports
     // the rows that fade out at the sheet's lower edge (contrast) and a section
     // header (text size), which it accepts on iPhone; the cause was not found.
+    //
+    // The audit's own check of the text size is left out. On these forms it
+    // does not give the same answer twice: on one simulator and one build, runs
+    // minutes apart reported a text whose size "cannot be changed" and then
+    // nothing, and the texts it named were labels in the system's text styles
+    // (24 December 2026). What it was there for is measured instead, by the
+    // scenario "The editor's texts grow with the text size".
     Then("on iPhone the screen passes the accessibility audit") { _, _ in
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         var issues: [String] = []
         let screen = app().windows.firstMatch.frame
-        try app().performAccessibilityAudit { issue in
+        try app().performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
             // Contrast and clipping are judged from a picture of the screen. A form
             // also holds rows below the screen's edge or cut by it, and for those
             // the picture says nothing.
@@ -497,6 +527,39 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
             return true // collect them all, then fail once with the list
         }
         XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+    }
+
+    // The texts of the editor's first screen, by what they say. A form creates
+    // only the rows it shows, so at the largest size the lower ones are not there.
+    // The title in the bar is not among them: the system draws it and stops its
+    // growth early (measured on 25 December 2026: 21 points, and 25 at the
+    // largest size, where the labels below more than double).
+    func editorTextHeights() -> [String: CGFloat] {
+        let texts = ["Name", "Identifier", "Version", "Languages", "Categories", "Target 1",
+                     "Nome", "Identificatore", "Versione", "Lingue", "Categorie"]
+        var heights: [String: CGFloat] = [:]
+        for text in texts {
+            let found = app().staticTexts[text].firstMatch
+            if found.exists, found.frame.height > 0 { heights[text] = found.frame.height }
+        }
+        return heights
+    }
+
+    Then("I note how tall the editor's texts are") { _, _ in
+        notedHeights = editorTextHeights()
+        XCTAssertGreaterThanOrEqual(notedHeights.count, 4, "too few of the editor's texts were found: \(notedHeights.keys.sorted())")
+    }
+
+    // Every text found at both sizes has grown, and by a good part: a text of
+    // a fixed size would stay as tall as it was.
+    Then("the editor's texts are taller than noted") { _, _ in
+        let now = editorTextHeights()
+        let both = notedHeights.keys.filter { now[$0] != nil }.sorted()
+        XCTAssertGreaterThanOrEqual(both.count, 3, "too few texts are on screen at both sizes: \(both)")
+        for text in both {
+            let before = notedHeights[text]!, after = now[text]!
+            XCTAssertGreaterThan(after, before * 1.5, "“\(text)” was \(before) points tall and is \(after) at the largest text size")
+        }
     }
 
     Then("no session has been saved") { _, _ in
