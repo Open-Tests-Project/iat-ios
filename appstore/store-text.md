@@ -1,4 +1,4 @@
-# App Store text – version 2.0
+# App Store text – version 2.1
 
 App Store Connect app id 775872487, bundle id `com.zsimolabs.iat`.
 
@@ -11,13 +11,19 @@ The pages are served by GitHub Pages from `docs/` on `master`.
 
 ## What's New in This Version
 
+Version 2.1 is the first version of the rewrite in the store: the owner
+decided on 25 December 2026 not to submit 2.0 (build 2026122201 stays in
+TestFlight, unsubmitted).
+
 ### English (U.K. / U.S.)
 
 A new version, rewritten from the ground up.
 
 • Three tests: Gender–Career, Gender–Science and Flowers–Insects
+• Your own tests: write one in the app, with words or pictures, or import a test file
 • Your score on a scale, with a note on what a single session can and cannot tell
-• Research mode for studies: sessions are saved on the device with every response time and can be exported as CSV and JSON
+• Research mode for studies: sessions are saved on the device with every response time, and exported as one zip of CSV and JSON files with a codebook
+• Answers from the touch screen or from a connected keyboard
 • Larger text, VoiceOver, dark mode and iPad are supported throughout
 • More precise timing of the words and of your answers
 
@@ -26,8 +32,10 @@ A new version, rewritten from the ground up.
 Una nuova versione, riscritta da zero.
 
 • Tre test: Genere–Lavoro, Genere–Scienze e Fiori–Insetti
+• I tuoi test: scrivine uno nell'app, con parole o immagini, oppure importa un file di test
 • Il punteggio su una scala, con una nota su cosa può dire e cosa non può dire una singola sessione
-• Modalità ricerca per gli studi: le sessioni vengono salvate sul dispositivo con ogni tempo di risposta e si possono esportare in CSV e JSON
+• Modalità ricerca per gli studi: le sessioni vengono salvate sul dispositivo con ogni tempo di risposta ed esportate in un solo file zip di file CSV e JSON con un codebook
+• Risposte dal touchscreen o da una tastiera collegata
 • Supporto completo per testo più grande, VoiceOver, modalità scura e iPad
 • Misura più precisa dei tempi di comparsa delle parole e delle risposte
 
@@ -38,9 +46,11 @@ Una nuova versione, riscritta da zero.
 The Implicit Association Test (IAT) measures how quickly you associate concepts. Words appear one at a time and you sort them into categories as fast as you can with two buttons.
 
 • Three tests: Gender–Career, Gender–Science and Flowers–Insects
+• Your own tests: write one in the app, with words or pictures, or import a test file
 • 7 short blocks, about 5 minutes
 • IAT score (D-score) calculated with the improved scoring algorithm (Greenwald, Nosek & Banaji, 2003), shown on a scale with a short interpretation
-• Research mode: save each session on the device with every trial and response time, and export them as CSV and JSON
+• Research mode: save each session on the device with every trial and response time, and export them as one zip of CSV and JSON files with a codebook
+• Answers from the touch screen or from a connected keyboard
 • English and Italian
 • No account, no internet connection needed, no data collected
 • Free and open source
@@ -52,9 +62,11 @@ The result is meant for education and self-reflection. It is not a diagnosis, an
 L'Implicit Association Test (IAT) misura la velocità con cui associ dei concetti. Le parole compaiono una alla volta e vanno classificate nelle categorie il più velocemente possibile con due pulsanti.
 
 • Tre test: Genere–Lavoro, Genere–Scienze e Fiori–Insetti
+• I tuoi test: scrivine uno nell'app, con parole o immagini, oppure importa un file di test
 • 7 brevi blocchi, circa 5 minuti
 • Punteggio IAT (D-score) calcolato con l'algoritmo di Greenwald, Nosek e Banaji (2003), mostrato su una scala con una breve interpretazione
-• Modalità ricerca: ogni sessione viene salvata sul dispositivo con tutte le prove e i tempi di risposta, e si può esportare in CSV e JSON
+• Modalità ricerca: ogni sessione viene salvata sul dispositivo con tutte le prove e i tempi di risposta, e si esporta in un solo file zip di file CSV e JSON con un codebook
+• Risposte dal touchscreen o da una tastiera collegata
 • In italiano e in inglese
 • Nessun account, nessuna connessione internet richiesta, nessun dato raccolto
 • Gratuita e open source
@@ -70,14 +82,14 @@ Apple's limit is 100 characters. "IAT" is left out because it's already in the a
 
 ## App Privacy
 
-Data Not Collected. The app makes no network requests. Research mode keeps the saved sessions only on the device; they leave it only when the user exports them through the share sheet.
+Data Not Collected. The app makes no network requests. Research mode keeps the saved sessions only on the device; they leave it only when the user exports them through the share sheet. A picture for a test of one's own comes through the system's picker: the app asks for no access to the photo library and has no usage description for it.
 
 ## Notes
 
 - Don't mention Harvard or Project Implicit in the store text. App Review can read it as implying an endorsement the app doesn't have. The link to their site inside the app is fine.
-- `docs/privacy.html` is effective from 21 December 2026, the day 2.0 was merged to `master`: it describes research mode, which 1.x doesn't have. Change the date whenever the page changes.
-- Version 2.0 is build 2026122201 (2026122101, uploaded on 21 December, divided the standard deviation by n; do not submit it).
-- Screenshots are in `appstore/screenshots/<language>/`, numbered in upload order. They're made by `scripts/screenshots.sh` (see `iatUITests/Features/Screenshots.feature`), in light mode at the default text size:
+- `docs/privacy.html` is effective from 25 December 2026, when it began to describe the pictures of one's own tests. Change the date whenever the page changes, to the day the change is pushed: the pages are live from the push, before the build is in the store, so until 2.1 is in the store they describe more than version 1.1 does.
+- Version 2.0 is build 2026122201 (2026122101, uploaded on 21 December, divided the standard deviation by n; do not submit it). It is not submitted: version 2.1 replaces it. Version 2.1 has the build number 2026122501 in the project: set it to the day of the build that is uploaded.
+- Screenshots are in `appstore/screenshots/<language>/`, numbered in upload order. They're made by `scripts/screenshots.sh` (see `iatUITests/Features/Screenshots.feature`), in light mode at the default text size. There are nine: the start, the instructions, a trial, the result, the info page, the settings in research mode, the saved sessions, the editor of a test of one's own and the export's page:
   - `iphone-63-*` for "iPhone with Dynamic Island (medium display)" (1206×2622, iPhone 17 simulator). App Store Connect rejected the 6.9" size (1320×2868) for this slot.
   - `ipad-13-*` for "iPad 13" display" (2064×2752, iPad Pro 13-inch simulator).
   - The 1.x screenshots are in git history (tag `v1.1`).

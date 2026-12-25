@@ -25,7 +25,7 @@
 
   <section id="en" lang="en">
     <h1>For researchers</h1>
-    <p class="meta">IAT – Implicit Association Test for iPhone and iPad, version 2.0 and later. Last updated 22 December 2026.</p>
+    <p class="meta">IAT – Implicit Association Test for iPhone and iPad, version 2.1 and later. Last updated 25 December 2026.</p>
 
     <p>The app is free and open source under the <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/LICENSE">MIT licence</a>. You may use it in research and teaching, change it and pass it on, without asking and without paying. This page says what the app records, how it computes the score, what has been checked and what has not.</p>
 
@@ -41,7 +41,7 @@
     <p>Words, instructions and result texts are adapted from the scripts that Project Implicit publishes under the Apache 2.0 licence. The app is not affiliated with Project Implicit. Where every text and word list comes from is written in <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/THIRD_PARTY_NOTICES.md">the notices file</a>.</p>
 
     <h2>What is recorded</h2>
-    <p>Outside research mode the app saves nothing. In research mode each finished session is saved on the device, and you export the sessions as two CSV files (one row per trial, one row per session), one JSON file and a codebook that describes every column. Each session's row also carries the scores of its odd-numbered and even-numbered trials, for the split-half reliability of your sample, and the label you set for the time point of the session. Nothing is sent anywhere by the app.</p>
+    <p>Outside research mode the app saves nothing. In research mode each finished session is saved on the device, and you export the sessions as one zip file: two CSV tables (one row per trial, one row per session), one JSON file with everything that was saved, a codebook that describes every column, and a short file that says what the export holds. You can export all the saved sessions, or only those of some tests, some time points and some days. Each session's row also carries the scores of its odd-numbered and even-numbered trials, for the split-half reliability of your sample, and the label you set for the time point of the session. Nothing is sent anywhere by the app.</p>
     <ul>
       <li><strong>For each trial:</strong> block and position, the word and its category, the correct side, when the word appeared, the time to the first answer, the time to the correct answer, and the number of wrong answers.</li>
       <li><strong>For each session:</strong> the participant code you typed, start time and duration, the language, which categories were on the left, which pairing came first, the score and whether the session was valid, the counts of scored, fast and wrong answers.</li>
@@ -71,7 +71,7 @@
     <h2>Timing</h2>
     <p>The start of a trial is the time at which the first frame showing the word reaches the screen. The answer is the time stamp the system gives to the touch. Both are read on one clock. Start times have the resolution of one screen frame: about 8 ms on a 120 Hz screen and 17 ms on a 60 Hz one. Each session records the screen's refresh rate.</p>
     <p><strong>Not measured:</strong> the delay a device adds between the finger touching the glass and that time stamp. Measuring it needs external hardware. A D-score is a difference between mean times divided by their spread, so a constant delay mostly cancels out; raw response times from this app should not be compared with times from a keyboard as if they were the same measure.</p>
-    <p><strong>Answers from a keyboard (versions after 2.0).</strong> In research mode you can take the answers from a keyboard connected to the device in place of the touch screen: the E key for the left, the I key for the right. The buttons on the screen then do not answer, and each session says which of the two it was answered with, so one app can run both conditions of a comparison. The answer is the time stamp the system gives to the key going down. The delay a keyboard adds before that, which differs between a cabled and a wireless one, is not measured either.</p>
+    <p><strong>Answers from a keyboard.</strong> In research mode you can take the answers from a keyboard connected to the device in place of the touch screen: the E key for the left, the I key for the right. The buttons on the screen then do not answer, and each session says which of the two it was answered with, so one app can run both conditions of a comparison. The answer is the time stamp the system gives to the key going down. The delay a keyboard adds before that, which differs between a cabled and a wireless one, is not measured either.</p>
 
     <h2>What has not been done</h2>
     <ul>
@@ -82,15 +82,15 @@
     </ul>
     <p>If you would like to run such a study, the project would be glad to help: write to the address below.</p>
 
-    <h2>Your own tests (versions after 2.0)</h2>
-    <p>From the version after 2.0, you can write your own IAT in the app or import it as a file: other categories, other words, another language, also with a single target category (Single-Target IAT, after Bar-Anan and Nosek, 2014). Each saved session then records the test's identifier, version and the fingerprint of its file. What you verify for a bundled test does not carry over to a test you write: the content and its interpretation are yours.</p>
+    <h2>Your own tests</h2>
+    <p>You can write your own IAT in the app or import it as a file: other categories, other words or pictures, another language, also with a single target category (Single-Target IAT, after Bar-Anan and Nosek, 2014). A test file can also be written and checked in a browser, with the <a href="https://open-tests-project.github.io/open-tests-spec/editor/iat/">IAT test editor</a>: nothing typed or added there leaves the browser. Each saved session then records the test's identifier, version and the fingerprint of its file. What you verify for a bundled test does not carry over to a test you write: the content and its interpretation are yours.</p>
 
     <h2>Your responsibilities</h2>
     <p>Ethics approval, informed consent and the protection of the data you export are yours, as in any study. The app helps by keeping everything on the device and by asking for a code instead of a name. See the <a href="privacy.html">privacy policy</a>.</p>
 
     <h2>How to cite</h2>
     <p>Cite the app with its version, and the paper of the method. In your method section, give the app version, the test's identifier and version, and the device: all three are in the exported files.</p>
-    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.0) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.1) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
     <p class="cite">Greenwald, A. G., Nosek, B. A., &amp; Banaji, M. R. (2003). Understanding and using the Implicit Association Test: I. An improved scoring algorithm. <em>Journal of Personality and Social Psychology, 85</em>(2), 197–216. https://doi.org/10.1037/0022-3514.85.2.197</p>
     <p>The repository has a <code>CITATION.cff</code> file, which GitHub turns into a ready-made citation ("Cite this repository").</p>
 
@@ -100,7 +100,7 @@
 
   <section id="it" lang="it" class="lang">
     <h1>Per chi fa ricerca</h1>
-    <p class="meta">IAT – Implicit Association Test per iPhone e iPad, dalla versione 2.0. Ultimo aggiornamento: 22 dicembre 2026.</p>
+    <p class="meta">IAT – Implicit Association Test per iPhone e iPad, dalla versione 2.1. Ultimo aggiornamento: 25 dicembre 2026.</p>
 
     <p>L'app è gratuita e open source, con <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/LICENSE">licenza MIT</a>. Si può usare nella ricerca e nella didattica, modificare e ridistribuire, senza chiedere il permesso e senza pagare. Questa pagina spiega che cosa registra l'app, come calcola il punteggio, che cosa è stato verificato e che cosa no.</p>
 
@@ -116,7 +116,7 @@
     <p>Parole, istruzioni e testi del risultato sono adattati dagli script che Project Implicit pubblica con licenza Apache 2.0. L'app non è affiliata a Project Implicit. La provenienza di ogni testo e di ogni lista di parole è scritta nel <a href="https://github.com/Open-Tests-Project/iat-ios/blob/master/THIRD_PARTY_NOTICES.md">file delle attribuzioni</a>.</p>
 
     <h2>Che cosa viene registrato</h2>
-    <p>Fuori dalla modalità ricerca l'app non salva nulla. In modalità ricerca ogni sessione completata viene salvata sul dispositivo, e le sessioni si esportano in due file CSV (una riga per prova, una riga per sessione), un file JSON e un codebook che descrive ogni colonna. La riga di ogni sessione riporta anche i punteggi delle prove dispari e delle prove pari, per l'affidabilità split-half del proprio campione, e l'etichetta impostata per il momento della rilevazione. L'app non invia nulla.</p>
+    <p>Fuori dalla modalità ricerca l'app non salva nulla. In modalità ricerca ogni sessione completata viene salvata sul dispositivo, e le sessioni si esportano in un solo file zip: due tabelle CSV (una riga per prova, una riga per sessione), un file JSON con tutto ciò che è stato salvato, un codebook che descrive ogni colonna e un breve file che dice che cosa contiene l'esportazione. Si possono esportare tutte le sessioni salvate, oppure solo quelle di alcuni test, di alcuni momenti di rilevazione e di alcuni giorni. La riga di ogni sessione riporta anche i punteggi delle prove dispari e delle prove pari, per l'affidabilità split-half del proprio campione, e l'etichetta impostata per il momento della rilevazione. L'app non invia nulla.</p>
     <ul>
       <li><strong>Per ogni prova:</strong> blocco e posizione, la parola e la sua categoria, il lato corretto, il momento in cui la parola è comparsa, il tempo fino alla prima risposta, il tempo fino alla risposta corretta e il numero di risposte sbagliate.</li>
       <li><strong>Per ogni sessione:</strong> il codice del partecipante inserito, ora di inizio e durata, la lingua, quali categorie erano a sinistra, quale abbinamento è venuto per primo, il punteggio e la validità della sessione, il numero di risposte conteggiate, veloci e sbagliate.</li>
@@ -146,7 +146,7 @@
     <h2>I tempi</h2>
     <p>L'inizio di una prova è il momento in cui il primo fotogramma con la parola arriva sullo schermo. La risposta è il tempo che il sistema assegna al tocco. Entrambi sono letti sullo stesso orologio. I tempi di inizio hanno la risoluzione di un fotogramma dello schermo: circa 8 ms su uno schermo a 120 Hz e 17 ms su uno a 60 Hz. Ogni sessione registra la frequenza di aggiornamento dello schermo.</p>
     <p><strong>Non misurato:</strong> il ritardo che un dispositivo aggiunge tra il dito che tocca il vetro e quel tempo. Per misurarlo serve uno strumento esterno. Il D-score è una differenza tra tempi medi divisa per la loro dispersione, quindi un ritardo costante in gran parte si annulla; i tempi di risposta grezzi di questa app non vanno confrontati con quelli di una tastiera come se fossero la stessa misura.</p>
-    <p><strong>Risposte dalla tastiera (versioni successive alla 2.0).</strong> In modalità ricerca puoi ricevere le risposte da una tastiera collegata al dispositivo al posto del touchscreen: il tasto E per la sinistra, il tasto I per la destra. I pulsanti sullo schermo allora non rispondono, e ogni sessione dice con quale dei due si è risposto, così una sola app può condurre entrambe le condizioni di un confronto. La risposta è il tempo che il sistema assegna alla pressione del tasto. Anche il ritardo che una tastiera aggiunge prima di quel momento, diverso tra una tastiera con il cavo e una senza fili, non è misurato.</p>
+    <p><strong>Risposte dalla tastiera.</strong> In modalità ricerca puoi ricevere le risposte da una tastiera collegata al dispositivo al posto del touchscreen: il tasto E per la sinistra, il tasto I per la destra. I pulsanti sullo schermo allora non rispondono, e ogni sessione dice con quale dei due si è risposto, così una sola app può condurre entrambe le condizioni di un confronto. La risposta è il tempo che il sistema assegna alla pressione del tasto. Anche il ritardo che una tastiera aggiunge prima di quel momento, diverso tra una tastiera con il cavo e una senza fili, non è misurato.</p>
 
     <h2>Che cosa non è stato fatto</h2>
     <ul>
@@ -157,15 +157,15 @@
     </ul>
     <p>Se vuoi condurre uno studio di questo tipo, il progetto ti aiuta volentieri: scrivi all'indirizzo qui sotto.</p>
 
-    <h2>I tuoi test (versioni successive alla 2.0)</h2>
-    <p>Dalla versione successiva alla 2.0 si può scrivere un proprio IAT nell'app o importarlo da un file: altre categorie, altre parole, un'altra lingua, anche con una sola categoria bersaglio (Single-Target IAT, secondo Bar-Anan e Nosek, 2014). Ogni sessione salvata registra allora l'identificativo e la versione del test e l'impronta del suo file. Ciò che è stato verificato per un test incluso non vale per un test scritto da te: il contenuto e la sua interpretazione sono tuoi.</p>
+    <h2>I tuoi test</h2>
+    <p>Si può scrivere un proprio IAT nell'app o importarlo da un file: altre categorie, altre parole o immagini, un'altra lingua, anche con una sola categoria bersaglio (Single-Target IAT, secondo Bar-Anan e Nosek, 2014). Un file di test si può anche scrivere e controllare in un browser, con l'<a href="https://open-tests-project.github.io/open-tests-spec/editor/iat/">editor di test IAT</a> (in inglese): nulla di ciò che vi si scrive o aggiunge lascia il browser. Ogni sessione salvata registra allora l'identificativo e la versione del test e l'impronta del suo file. Ciò che è stato verificato per un test incluso non vale per un test scritto da te: il contenuto e la sua interpretazione sono tuoi.</p>
 
     <h2>Le tue responsabilità</h2>
     <p>L'approvazione etica, il consenso informato e la protezione dei dati esportati spettano a te, come in ogni studio. L'app aiuta tenendo tutto sul dispositivo e chiedendo un codice anziché un nome. Leggi l'<a href="privacy.html#it">informativa sulla privacy</a>.</p>
 
     <h2>Come citare</h2>
     <p>Cita l'app con la sua versione, e l'articolo del metodo. Nella sezione del metodo indica la versione dell'app, l'identificativo e la versione del test e il dispositivo: tutti e tre sono nei file esportati.</p>
-    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.0) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
+    <p class="cite">Sacchi, S., &amp; Open-Tests-Project contributors. (2026). <em>Implicit Association Test (IAT) for iOS</em> (Version 2.1) [Computer software]. https://github.com/Open-Tests-Project/iat-ios</p>
     <p class="cite">Greenwald, A. G., Nosek, B. A., &amp; Banaji, M. R. (2003). Understanding and using the Implicit Association Test: I. An improved scoring algorithm. <em>Journal of Personality and Social Psychology, 85</em>(2), 197–216. https://doi.org/10.1037/0022-3514.85.2.197</p>
     <p>Nel repository c'è un file <code>CITATION.cff</code>, che GitHub trasforma in una citazione pronta ("Cite this repository").</p>
 

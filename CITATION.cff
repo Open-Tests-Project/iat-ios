@@ -8,13 +8,15 @@ abstract: >-
   A free and open-source app for iPhone and iPad that runs Implicit
   Association Tests and computes the D-score with the improved scoring
   algorithm of Greenwald, Nosek and Banaji (2003). A research mode saves
-  every session on the device with its trial-level data and exports it as
-  CSV and JSON. The app sends no data anywhere.
+  every session on the device with its trial-level data and exports the
+  sessions as one zip of CSV and JSON files with a codebook. Researchers
+  can write their own tests, with words or pictures. The app sends no data
+  anywhere.
 authors:
   - family-names: Sacchi
     given-names: Simone
   - name: "Open-Tests-Project contributors"
-version: "2.0"
+version: "2.1"
 license: MIT
 repository-code: "https://github.com/Open-Tests-Project/iat-ios"
 url: "https://open-tests-project.github.io/iat-ios/researchers.html"

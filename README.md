@@ -246,7 +246,7 @@ To cite it, use "Cite this repository" on GitHub (from
 of the method (Greenwald, Nosek & Banaji, 2003):
 
 > Sacchi, S., & Open-Tests-Project contributors. (2026). *Implicit Association
-> Test (IAT) for iOS* (Version 2.0) [Computer software].
+> Test (IAT) for iOS* (Version 2.1) [Computer software].
 > https://github.com/Open-Tests-Project/iat-ios
 
 ## Contributing
