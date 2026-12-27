@@ -12,7 +12,7 @@ It is part of [Open-Tests-Project](https://github.com/Open-Tests-Project), an
 open platform for running psychological tests for research, with iOS, Android
 and web clients.
 
-- **App Store:** "Implicit Association Test". Version 1.1 was submitted for review in December 2026.
+- **App Store:** "Implicit Association Test". Version 2.1 was submitted for review on 27 December 2026.
 - **Support page:** <https://open-tests-project.github.io/iat-ios/>
 - **For researchers:** <https://open-tests-project.github.io/iat-ios/researchers.html>: what is recorded, how the score is computed, what has been verified and what has not, and how to cite the app.
 - **Privacy policy:** <https://open-tests-project.github.io/iat-ios/privacy.html>. The app sends no data anywhere and makes no network requests.
