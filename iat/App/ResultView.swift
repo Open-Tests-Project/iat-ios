@@ -22,7 +22,7 @@ struct ResultView: View {
                 if showsScore {
                     score(texts: texts)
                 } else {
-                    let strings = ResearchStrings.for(runner.session.plan.language)
+                    let strings = AppStrings.for(runner.session.plan.language)
                     Text(strings.thankYou)
                         .font(.largeTitle.bold())
                     Text(strings.handBack)

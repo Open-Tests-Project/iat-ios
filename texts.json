@@ -1,0 +1,7 @@
+{
+  "shared": ["texts/common.md", "texts/iat.md"],
+  "own": "texts/ios.md",
+  "swift": {
+    "file": "iat/App/AppStrings.swift"
+  }
+}

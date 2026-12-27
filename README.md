@@ -160,6 +160,10 @@ has not agreed to it.
 
 To add a test to the app itself, add a definition JSON file to
 `IATCore/Sources/IATCore/Definitions/`; the app lists every bundled definition.
+The three that are there come from the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec) and
+are changed there first; so are most of the app's texts
+([how](CONTRIBUTING.md#translations)). `shared.json` records the commit.
 
 ## Building
 

@@ -99,7 +99,7 @@ struct TestFlowView: View {
     /// start by saying which keys stand for the buttons they speak of.
     private func instructions(of block: SessionPlan.Block) -> String {
         guard runner.input == .keyboard else { return block.instructions }
-        return ResearchStrings.for(model.language).keyboardInstructions + "\n" + block.instructions
+        return AppStrings.for(model.language).keyboardInstructions + "\n" + block.instructions
     }
 
     /// A key of the keyboard went down at `time`: E answers left and I right;

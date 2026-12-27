@@ -1,0 +1,46 @@
+{
+  "repository": "open-tests-spec",
+  "commit": "7140c333f75ec9eb424d1cc41e8d81c9906422ca",
+  "files": [
+    {
+      "from": "scripts/shared_files.py",
+      "to": "scripts/shared_files.py",
+      "sha256": "15c5caec3f99a47cc3babf404d399125571ca8781d8929364bab8160d0f4a7a1"
+    },
+    {
+      "from": "scripts/texts.py",
+      "to": "scripts/texts.py",
+      "sha256": "71e01424bbcd373db39da09c34c2c9aa51d8e5b52dea8915a19ed80de57caa22"
+    },
+    {
+      "from": "texts/common.md",
+      "to": "texts/common.md",
+      "sha256": "3bd50d67e36ae421423d3ed512126e645b063e921f471aebc837b3df627a4a39"
+    },
+    {
+      "from": "iat/texts/app.md",
+      "to": "texts/iat.md",
+      "sha256": "e2a84c5b4100d6f33513fbc294120b606625b587138ae6f146e65c5400a02a80"
+    },
+    {
+      "from": "iat/definitions/flowers-insects.json",
+      "to": "IATCore/Sources/IATCore/Definitions/flowers-insects.json",
+      "sha256": "d6774900b4650ec4d7a5faa02fb3ec772ffd8ea80bde6c4555a3a7e86a38abf5"
+    },
+    {
+      "from": "iat/definitions/gender-career.json",
+      "to": "IATCore/Sources/IATCore/Definitions/gender-career.json",
+      "sha256": "b9f6e0ac7cda0fa53448c5654cc5cb45aa77a79983fe0e0892061ed3e4818189"
+    },
+    {
+      "from": "iat/definitions/gender-science.json",
+      "to": "IATCore/Sources/IATCore/Definitions/gender-science.json",
+      "sha256": "9c0afd06a5f9d7345a085f78b885827e536a7464dae604d4a28b5757128219ad"
+    },
+    {
+      "from": "iat/cases/draft-cases.json",
+      "to": "IATCore/Tests/IATCoreTests/Resources/draft-cases.json",
+      "sha256": "958a93bd6f02b7488ac782dc9a0129aa3fd0346167003ab2b6e33eb9314846bd"
+    }
+  ]
+}

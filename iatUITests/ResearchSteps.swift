@@ -304,7 +304,8 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         for _ in 0..<6 where !menu.waitForExistence(timeout: 2) { app().swipeUp(velocity: .slow) }
         XCTAssertTrue(menu.exists, "no way to a new test in the settings")
         let screen = app().windows.firstMatch.frame
-        for _ in 0..<6 where !menu.isHittable {
+        // Where only its upper edge shows, a tap lands on the home indicator and opens nothing.
+        for _ in 0..<6 where !menu.isHittable || menu.frame.maxY > screen.maxY - 40 {
             if menu.frame.midY > screen.midY { app().swipeUp(velocity: .slow) } else { app().swipeDown(velocity: .slow) }
         }
         menu.tap()

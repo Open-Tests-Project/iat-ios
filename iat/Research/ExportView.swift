@@ -76,13 +76,13 @@ struct ExportView: View {
     }
 
     var body: some View {
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         let held = research.sessions(heldBy: selection).count
         let timePoints = timePoints(none: strings.timePointNone)
         NavigationStack {
             Form {
                 if tests.count > 1 {
-                    Section(strings.exportTests) {
+                    Section(strings.tests) {
                         ForEach(tests) { test in
                             choice(test, detail: "\(test.id) · \(test.sessions)", leftOut: $testsLeftOut)
                                 .accessibilityIdentifier("exportTest-\(test.id)")
@@ -90,29 +90,29 @@ struct ExportView: View {
                     }
                 }
                 if timePoints.count > 1 {
-                    Section(strings.exportTimePoints) {
+                    Section(strings.timePoints) {
                         ForEach(timePoints) { point in
                             choice(point, detail: "\(point.sessions)", leftOut: $timePointsLeftOut)
                                 .accessibilityIdentifier("exportTimePoint-\(point.id)")
                         }
                     }
                 }
-                Section(strings.exportDays) {
-                    Toggle(strings.exportSomeDays, isOn: $someDays)
+                Section(strings.days) {
+                    Toggle(strings.onlySomeDays, isOn: $someDays)
                         .accessibilityIdentifier("exportSomeDays")
                     if someDays {
-                        DatePicker(strings.exportFirstDay, selection: $firstDay, in: days, displayedComponents: .date)
+                        DatePicker(strings.from, selection: $firstDay, in: days, displayedComponents: .date)
                             .accessibilityIdentifier("exportFirstDay")
-                        DatePicker(strings.exportLastDay, selection: $lastDay, in: days, displayedComponents: .date)
+                        DatePicker(strings.to, selection: $lastDay, in: days, displayedComponents: .date)
                             .accessibilityIdentifier("exportLastDay")
                     }
                 }
                 Section {
-                    LabeledContent(strings.exportSessions,
-                                   value: String(format: strings.exportCount, held, research.sessions.count))
+                    LabeledContent(strings.sessionsInExport,
+                                   value: AppStrings.fill(strings.heldOfSaved, ["held": "\(held)", "saved": "\(research.sessions.count)"]))
                         .accessibilityIdentifier("exportCount")
                 } footer: {
-                    Text(held == 0 ? strings.exportNone : strings.exportAbout)
+                    Text(held == 0 ? strings.noMatch : strings.exportFooter)
                 }
             }
             .navigationTitle(strings.export)

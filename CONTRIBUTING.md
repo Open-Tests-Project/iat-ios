@@ -27,10 +27,21 @@ new tests, accessibility fixes and code are all welcome.
 
 ## Translations
 
-The texts and stimuli of each test, per language, are in its definition in
-`IATCore/Sources/IATCore/Definitions/`; the app's own text (info page, buttons)
-is in `iat/App/AppStrings.swift`, and the research screens' text in
-`iat/Research/ResearchStrings.swift`. A new language needs all three, plus a
+No text is corrected in the code. The texts of the three tests and those the
+IAT's apps share are written in Markdown in the
+[shared repository](https://github.com/Open-Tests-Project/open-tests-spec),
+which describes how; this app holds copies in `texts/common.md`,
+`texts/iat.md` and `IATCore/Sources/IATCore/Definitions/`. What only this app
+says is in `texts/ios.md`.
+
+```sh
+python3 scripts/shared_files.py update    # take the shared files again
+python3 scripts/texts.py app              # write iat/App/AppStrings.swift from the texts
+```
+
+With `check` and `--check` the two scripts say whether anything was changed by
+hand. The texts of the test editor are still in
+`iat/Research/EditorStrings.swift`. A new language needs all of these, plus a
 Gherkin example row in `iatUITests/Features/StartAndInfo.feature`.
 
 ## Reporting a problem

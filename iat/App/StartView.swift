@@ -86,7 +86,7 @@ struct StartView: View {
                     Button {
                         showsSettings = true
                     } label: {
-                        Label(ResearchStrings.for(model.language).settings, systemImage: "gearshape")
+                        Label(AppStrings.for(model.language).settings, systemImage: "gearshape")
                     }
                     .accessibilityIdentifier("settings")
                 }
@@ -94,7 +94,7 @@ struct StartView: View {
                     Button {
                         showsInfo = true
                     } label: {
-                        Label(model.strings.showInfo, systemImage: "info.circle")
+                        Label(model.strings.info, systemImage: "info.circle")
                     }
                     .accessibilityIdentifier("info")
                 }
@@ -114,10 +114,10 @@ struct StartView: View {
                          responseInput: launch.responseInput,
                          onClose: { self.launch = nil })
         }
-        .alert(ResearchStrings.for(model.language).noKeyboard, isPresented: $missesKeyboard) {
+        .alert(AppStrings.for(model.language).noKeyboard, isPresented: $missesKeyboard) {
             Button("OK") {}
         } message: {
-            Text(ResearchStrings.for(model.language).noKeyboardMessage)
+            Text(AppStrings.for(model.language).noKeyboardMessage)
         }
     }
 

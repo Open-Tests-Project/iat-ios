@@ -36,6 +36,11 @@ jobs:
           sudo xcode-select -s "$xcode/Contents/Developer"
           swift --version
 
+      - name: The shared files and the texts are the recorded ones
+        run: |
+          python3 scripts/shared_files.py check
+          python3 scripts/texts.py app --check
+
       - name: Test IATCore
         run: swift test --package-path IATCore
 

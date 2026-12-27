@@ -20,7 +20,9 @@ struct InfoView: View {
         let strings = model.strings
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForEach(strings.about, id: \.self) { Text($0) }
+                Text(strings.about)
+                // What the chosen test measures, in the words of its file.
+                if let about = model.texts.about { Text(about) }
 
                 Text(strings.howItWorksTitle)
                     .font(.title3.bold())
@@ -33,8 +35,8 @@ struct InfoView: View {
                     .font(.title3.bold())
                     .padding(.top, 8)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(AppStrings.references) { reference in
-                    Text(markdown: reference.text)
+                ForEach(strings.references, id: \.self) { reference in
+                    Text(markdown: reference)
                         .font(.callout)
                         .padding(.leading, 12)
                         .overlay(alignment: .leading) {
@@ -50,7 +52,7 @@ struct InfoView: View {
                 ProjectLine(text: strings.partOfProject)
                 // Someone who reports a problem can say which app it was,
                 // without opening a saved session to find out.
-                Text("\(ResearchStrings.for(model.language).appVersion) \(Self.version)")
+                Text("\(AppStrings.for(model.language).appVersion) \(Self.version)")
                     .font(.footnote)
                     .foregroundStyle(.interface(.textSecondary))
                     .accessibilityIdentifier("appVersion")
@@ -72,10 +74,10 @@ struct InfoView: View {
                 .accessibilityIdentifier("eula")
             }
         }
-        .alert(strings.licenceAlertTitle, isPresented: $showsLicence) {
+        .alert(strings.licenceTitle, isPresented: $showsLicence) {
             Button(strings.ok) {}
         } message: {
-            Text(strings.licenceAlertMessage)
+            Text(strings.licenceText)
         }
     }
 }

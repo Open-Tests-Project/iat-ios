@@ -145,7 +145,7 @@ struct ImportedTestView: View {
                 dismiss()
             }
             .accessibilityIdentifier("confirmRemoveImportedTest")
-            Button(ResearchStrings.for(model.language).cancel, role: .cancel) {}
+            Button(AppStrings.for(model.language).cancel, role: .cancel) {}
         } message: {
             Text(strings.removeWarning)
         }
@@ -276,7 +276,7 @@ extension ImportStrings {
 
     /// What a study file would change, one setting per line.
     func summary(of study: StudySettings, for definition: TestDefinition, language: String) -> String {
-        let research = ResearchStrings.for(language)
+        let research = AppStrings.for(language)
         var lines = [study.name, "\(research.researchMode): \(research.yes)"].compactMap { $0 }
         if let shows = study.showScoreToParticipant {
             lines.append("\(research.showScore): \(shows ? research.yes : research.no)")

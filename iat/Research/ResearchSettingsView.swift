@@ -22,7 +22,7 @@ struct ResearchSettingsView: View {
     var body: some View {
         @Bindable var model = model
         @Bindable var research = research
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         let importStrings = ImportStrings.for(model.language)
         let editorStrings = EditorStrings.for(model.language)
 

@@ -15,7 +15,7 @@ struct SavedSessionsView: View {
     @State private var confirmsDeleteAll = false
 
     var body: some View {
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         Group {
             if research.sessions.isEmpty {
                 ContentUnavailableView(strings.noSessions, systemImage: "tray",
@@ -38,7 +38,7 @@ struct SavedSessionsView: View {
                     if !reliabilities.isEmpty {
                         Section {
                             ForEach(reliabilities) { item in
-                                LabeledContent(String(format: strings.reliabilityRow, item.name, item.reliability.sessions),
+                                LabeledContent(AppStrings.fill(strings.reliabilityRow, ["name": item.name, "sessions": "\(item.reliability.sessions)"]),
                                                value: SessionRecord.formatted(item.reliability.spearmanBrown, decimals: 2))
                                     .accessibilityIdentifier("reliability")
                             }
@@ -83,7 +83,7 @@ struct SavedSessionsView: View {
 private struct SessionRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let record: SessionRecord
-    let strings: ResearchStrings
+    let strings: AppStrings
     let unknown: String
 
     var body: some View {
@@ -116,7 +116,7 @@ struct SessionDetailView: View {
     let record: SessionRecord
 
     var body: some View {
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         let environment = record.environment
         List {
             Section {

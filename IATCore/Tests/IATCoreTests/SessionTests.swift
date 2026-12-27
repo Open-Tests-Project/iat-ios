@@ -63,7 +63,7 @@ struct SessionPlanTests {
         let p = plan(language: "it", sides: SideAssignment(targets: ["male", "female"], attributes: ["career", "family"]))
         #expect(p.language == "it")
         #expect(p.blocks[2].left.map(\.text) == ["Maschi", "Lavoro"])
-        #expect(p.blocks[0].instructions.hasPrefix("Nella parte alta dello schermo"))
+        #expect(p.blocks[0].instructions.hasPrefix("In alto sono indicate 2 categorie"))
     }
 
     @Test func sidesAreCounterbalanced() {

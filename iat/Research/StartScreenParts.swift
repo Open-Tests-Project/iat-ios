@@ -13,7 +13,7 @@ struct TestPicker: View {
 
     var body: some View {
         @Bindable var model = model
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         Menu {
             Picker(strings.chooseTest, selection: $model.selectedTestID) {
                 ForEach(model.tests, id: \.id) { test in
@@ -42,7 +42,7 @@ struct ResearchBadge: View {
     @Environment(ResearchModel.self) private var research
 
     var body: some View {
-        let strings = ResearchStrings.for(model.language)
+        let strings = AppStrings.for(model.language)
         VStack(alignment: .leading, spacing: 6) {
             Label(strings.researchMode, systemImage: "tray.and.arrow.down")
                 .font(.footnote.weight(.semibold))

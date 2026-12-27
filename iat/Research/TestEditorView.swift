@@ -257,7 +257,7 @@ struct TestEditorView: View, EditsDraft {
                     Button {
                         if draft == original { dismiss() } else { confirmsDiscard = true }
                     } label: {
-                        Label(ResearchStrings.for(model.language).cancel, systemImage: "xmark")
+                        Label(AppStrings.for(model.language).cancel, systemImage: "xmark")
                     }
                     .accessibilityIdentifier("cancelEditing")
                 }

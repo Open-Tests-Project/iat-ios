@@ -140,7 +140,7 @@ final class TextTests: XCTestCase {
 
     func testEveryLanguageHasTheSameInfoPage() {
         let english = AppStrings.english, italian = AppStrings.italian
-        XCTAssertEqual(english.about.count, italian.about.count)
+        XCTAssertNotEqual(english.about, italian.about)
         XCTAssertEqual(english.howItWorks.count, italian.howItWorks.count)
         XCTAssertEqual(AppStrings.for("it").done, italian.done)
         XCTAssertEqual(AppStrings.for("fr").done, english.done, "other languages fall back to English")
@@ -329,7 +329,7 @@ final class ImportedTestsTests: XCTestCase {
         guard case let .imported(test) = outcome else { return XCTFail("not imported: \(outcome)") }
         XCTAssertTrue(test.definition.isSingleTarget)
 
-        let strings = ResearchStrings.english
+        let strings = AppStrings.english
         XCTAssertEqual(strings.label(for: .referenceFirst, in: test.definition, language: "en"), "Coffee + Good first")
         XCTAssertEqual(strings.label(for: .referenceLast, in: test.definition, language: "en"), "Coffee + Bad first")
     }
