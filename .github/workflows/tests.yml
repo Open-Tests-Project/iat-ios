@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [master, swift-rewrite]
+    branches: [master]
   pull_request:
   schedule:
     # Full run, including the two ~9-minute session scenarios, every Monday.

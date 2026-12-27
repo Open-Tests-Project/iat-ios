@@ -219,8 +219,8 @@ The script picks the newest iPhone simulator (or the one in `SIMULATOR_ID`) and
 writes the result bundle to `build/test-results/iat.xcresult`.
 
 GitHub Actions runs the same script (`.github/workflows/tests.yml`): `smoke` on
-every push to `master` or `swift-rewrite` and on every pull request, `full` every
-Monday, and any mode on demand from the Actions tab.
+every push to `master` and on every pull request, `full` every Monday, and any
+mode on demand from the Actions tab.
 
 ## Repository layout
 
