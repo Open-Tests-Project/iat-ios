@@ -21,3 +21,4 @@ a { color: var(--teal); }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; padding: 20px 0 40px; }
 .cite { padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: anywhere; }
 code { font-size: .92em; }
+.badge { height: 20px; vertical-align: -4px; }

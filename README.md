@@ -1,6 +1,6 @@
 # Implicit Association Test (IAT) for iOS
 
-[![Tests](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml/badge.svg)](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml)
+[![Tests](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml)
 
 A free and open-source iOS app that runs **Implicit Association Tests** and
 computes the IAT score (D-score) with the improved scoring algorithm of
