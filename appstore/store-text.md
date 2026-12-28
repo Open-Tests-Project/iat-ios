@@ -9,7 +9,29 @@ App Store Connect app id 775872487, bundle id `com.zsimolabs.iat`.
 
 The pages are served by GitHub Pages from `docs/` on `master`.
 
-## What's New in This Version
+## What's New in version 2.1.1
+
+To send as soon as Apple has approved 2.1: App Store Connect opens a new
+version only then. The description, the pictures and the other texts stay
+those of 2.1.
+
+### English (U.K. / U.S.)
+
+For people who write their own tests:
+
+• Every letter you type is kept, also when you type fast and leave the page at once. If you wrote a test with version 2.1, open each category and check its words
+• The whole "New test…" row opens its menu
+• At the largest text sizes, choices and captions are shown in full
+
+### Italiano
+
+Per chi scrive i propri test:
+
+• Ogni lettera che scrivi viene conservata, anche quando scrivi in fretta e lasci subito la pagina. Se hai scritto un test con la versione 2.1, apri ogni categoria e controlla le parole
+• Tutta la riga "Nuovo test…" apre il suo menu
+• Con i testi più grandi, scelte e didascalie si leggono per intero
+
+## What's New in version 2.1
 
 Version 2.1 is the first version of the rewrite in the store: the owner
 decided on 25 December 2026 not to submit 2.0 (build 2026122201 stays in
