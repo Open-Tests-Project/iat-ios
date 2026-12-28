@@ -186,18 +186,21 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 ## Tests
 
 - **Unit tests** (`iatTests/`): D-score calculation, standard deviation, the 300 ms validity rule and the 10,000 ms filter, checked against values computed independently.
-- **End-to-end tests** (`iatUITests/`): written in Gherkin and run with [CucumberSwift](https://cucumberswift.org/) on XCUITest. The feature files are in `iatUITests/Features/`:
+- **End-to-end tests** (`iatUITests/`): written in Gherkin and run with [CucumberSwift](https://cucumberswift.org/) on XCUITest. The feature files are in `iatUITests/Features/`. Each has one of four tags, `@editor`, `@research`, `@session` and `@screens`, which together are the full run; `@smoke` marks the scenarios run at every push:
   - `@smoke`: the app speaks the device language (English and Italian), the info and licence pages work, the test picker and the research settings work, and a short research session is saved and can be exported;
-  - `@research`: every research scenario, including short sessions of the other two tests, with the score shown and outside research mode (short sessions show each category once per block: 22 trials);
+  - `@editor`: writing a test in the app, the pictures, the texts at the largest size, and that no letter is lost when typing fast;
+  - `@research`: collecting data in research mode and tests added from a file, including short sessions of the other two tests, with the score shown and outside research mode (short sessions show each category once per block: 22 trials);
+  - `@screens`: the start and information pages, the accessibility audit, and the pictures of every screen;
   - `@session @slow`: a complete 180-trial session in each language, ending with a valid D-score (about 9 minutes each).
   - `@accessibility` (also `@smoke`): Xcode's accessibility audit (contrast, Dynamic Type, hit areas, labels) on the start, info, instructions and result screens;
   - `@screenshots`: a short session and research mode in each language, with a screenshot of every screen.
 
 ```sh
 scripts/ci-test.sh unit      # unit tests only
-scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 3 minutes)
+scripts/ci-test.sh smoke     # unit tests + @smoke scenarios (about 11 minutes)
 scripts/ci-test.sh tags research   # unit tests + @research scenarios
-scripts/ci-test.sh full      # everything, including both full sessions (about 20 minutes)
+IOS_VERSION=18 DEVICE="iPhone 16" scripts/ci-test.sh smoke   # on a given system and device
+scripts/ci-test.sh full      # everything, including both full sessions (about an hour)
 ```
 
 To check layouts, or to make the App Store screenshots in `appstore/screenshots/`:
@@ -219,8 +222,14 @@ The script picks the newest iPhone simulator (or the one in `SIMULATOR_ID`) and
 writes the result bundle to `build/test-results/iat.xcresult`.
 
 GitHub Actions runs the same script (`.github/workflows/tests.yml`): `smoke` on
-every push to `master` and on every pull request, `full` every Monday, and any
-mode on demand from the Actions tab.
+every push to `master` and on every pull request, on iOS 18, 26 and 27; every
+scenario each Monday, on iOS 18 and 27; and any mode on demand from the Actions
+tab. The page of a run says which scenarios ran and what failed. The app also
+supports iOS 17, which these runs do not cover yet.
+
+When GitHub has no free Mac, it ends a job after 15 minutes without running a
+test. `.github/workflows/retry.yml` then starts that job again. It never repeats
+a test that failed.
 
 ## Repository layout
 

@@ -1,4 +1,4 @@
-@research @editor
+@editor
 Feature: Writing a test in the app
   A researcher writes a test of their own in the settings, or changes a copy
   of an existing one, without a computer and without writing a file by hand.

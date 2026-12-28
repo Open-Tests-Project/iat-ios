@@ -5,7 +5,7 @@ on:
     branches: [master]
   pull_request:
   schedule:
-    # Full run, including the two ~9-minute session scenarios, every Monday.
+    # Every scenario, on the oldest and the newest iOS that GitHub has, every Monday.
     - cron: "0 4 * * 1"
   workflow_dispatch:
     inputs:
@@ -16,7 +16,8 @@ on:
         default: smoke
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # A push takes the place of the run before it, but does not stop the weekly run.
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -25,14 +26,14 @@ permissions:
 jobs:
   core:
     name: IATCore package
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Select the newest stable Xcode
+      - name: Select the newest Xcode that is not a trial version
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
           sudo xcode-select -s "$xcode/Contents/Developer"
           swift --version
 
@@ -44,28 +45,70 @@ jobs:
       - name: Test IATCore
         run: swift test --package-path IATCore
 
-  test:
-    name: App ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }} tests
-    runs-on: macos-latest
-    timeout-minutes: 60
-    env:
-      MODE: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }}
+  # The jobs of the app: which tests, on which iOS. GitHub's Macs differ in the
+  # versions of Xcode and iOS they have, so each iOS has a Mac of its own kind.
+  # A kind is named, not "latest", so that it changes only when we change it.
+  plan:
+    name: Choose the tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      systems: ${{ steps.plan.outputs.systems }}
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Select the newest stable Xcode
+      - id: plan
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'full' || inputs.mode || 'smoke' }}
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          oldest='{"ios":"18","mac":"macos-15","device":"iPhone 16"}'
+          middle='{"ios":"26","mac":"macos-26","device":"iPhone Air"}'
+          newest='{"ios":"27","mac":"xcode-27","device":"iPhone Air"}'
+          if [[ "$MODE" == full ]]; then
+            echo "systems=[$oldest,$newest]" >> "$GITHUB_OUTPUT"
+            echo 'parts=["tags editor","tags research","tags session","tags screens"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "systems=[$oldest,$middle,$newest]" >> "$GITHUB_OUTPUT"
+            echo "parts=[\"$MODE\"]" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    name: App, ${{ matrix.part }}, iOS ${{ matrix.system.ios }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(needs.plan.outputs.systems) }}
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    runs-on: ${{ matrix.system.mac }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select the newest Xcode that is not a trial version
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
 
-      - name: Run ${{ env.MODE }} tests
-        run: scripts/ci-test.sh "$MODE"
+      - name: Run the tests
+        env:
+          PART: ${{ matrix.part }}
+          IOS_VERSION: ${{ matrix.system.ios }}
+          DEVICE: ${{ matrix.system.device }}
+        run: scripts/ci-test.sh $PART
 
-      - name: Upload test results
+      - name: Name the results
         if: failure()
-        uses: actions/upload-artifact@v4
+        id: results
+        env:
+          PART: ${{ matrix.part }}
+        run: echo "part=${PART// /-}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the results
+        if: failure()
+        uses: actions/upload-artifact@v7
         with:
-          name: iat-xcresult-${{ env.MODE }}
+          name: iat-xcresult-${{ steps.results.outputs.part }}-ios${{ matrix.system.ios }}-${{ github.run_attempt }}
           path: build/test-results/iat.xcresult
           retention-days: 14
+          if-no-files-found: ignore

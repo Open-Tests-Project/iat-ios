@@ -1,4 +1,4 @@
-@screenshots
+@screenshots @screens
 Feature: Screenshots of every screen
   For the App Store and for checking layouts (sizes, languages, dark mode,
   text sizes): scripts/screenshots.sh runs this feature and exports the images.

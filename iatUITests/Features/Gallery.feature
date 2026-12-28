@@ -1,4 +1,4 @@
-@gallery
+@gallery @screens
 Feature: A gallery of the other screens
   Not a test of behaviour: with Screenshots.feature it keeps a picture of
   every screen of the app, to look at after a change and to show to a

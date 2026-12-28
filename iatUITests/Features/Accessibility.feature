@@ -1,4 +1,4 @@
-@smoke @accessibility
+@smoke @accessibility @screens
 Feature: Accessibility
   The screens around the test work with VoiceOver, larger text and enough
   contrast: Xcode's accessibility audit finds no issue on them.
