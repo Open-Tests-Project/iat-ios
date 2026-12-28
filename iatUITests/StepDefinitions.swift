@@ -269,16 +269,27 @@ extension Cucumber: @retroactive StepImplementation {
 
         // MARK: Then
 
-        Then("the screen passes the accessibility audit") { _, _ in
+        /// Runs Xcode's accessibility audit, and fails once with the list of all it found.
+        func audit(_ checks: XCUIAccessibilityAuditType) throws {
             var issues: [String] = []
-            try app.performAccessibilityAudit { issue in
-                // The D-score is a number, which VoiceOver reads well ("minus zero point two…").
-                if issue.auditType == .sufficientElementDescription,
-                   issue.element?.identifier == "dScore" { return true }
-                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
-                return true // collect them all, then fail once with the list
+            // Contrast on its own and first. For the other checks the audit makes the
+            // texts larger and smaller, and it now and then judged the contrast while
+            // the screen was still changing: the category names and a button failed on
+            // iOS 26, though the same screen had passed before (28 December 2026).
+            for part in [XCUIAccessibilityAuditType.contrast, checks.subtracting(.contrast)] {
+                try app.performAccessibilityAudit(for: part) { issue in
+                    // The D-score is a number, which VoiceOver reads well ("minus zero point two…").
+                    if issue.auditType == .sufficientElementDescription,
+                       issue.element?.identifier == "dScore" { return true }
+                    issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
+                    return true
+                }
             }
             XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+        }
+
+        Then("the screen passes the accessibility audit") { _, _ in
+            try audit(.all)
         }
 
         // During the trials the text grows with the text size only up to a
@@ -286,12 +297,7 @@ extension Cucumber: @retroactive StepImplementation {
         // without scrolling. The audit reports that for every text; the rest
         // of what it checks is asked here.
         Then("the trial screen passes the accessibility audit") { _, _ in
-            var issues: [String] = []
-            try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
-                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
-                return true
-            }
-            XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
+            try audit(.all.subtracting(.dynamicType))
         }
 
         Then("I see the text {string}") { match, _ in
