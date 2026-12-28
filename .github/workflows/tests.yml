@@ -109,6 +109,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: iat-xcresult-${{ steps.results.outputs.part }}-ios${{ matrix.system.ios }}-${{ github.run_attempt }}
-          path: build/test-results/iat.xcresult
+          path: build/test-results/*.xcresult
           retention-days: 14
           if-no-files-found: ignore

@@ -131,7 +131,7 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     When("I go back") { _, _ in
         let bars = app().navigationBars
         XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: 5))
-        bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+        leavePage(in: app()) { bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap() }
     }
 
     When("I close the settings") { _, _ in
@@ -612,6 +612,24 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 /// In a one-line field Return then puts the keyboard away, which would
 /// otherwise cover the rows below.
 ///
+/// Goes back with `tap`, and makes sure that the page has gone. On GitHub's slow
+/// Macs a tap that came while the page was still settling did nothing, and the
+/// next step looked for its button on the wrong page (28 December 2026).
+private func leavePage(in app: XCUIApplication, by tap: () -> Void) {
+    let bars = app.navigationBars
+    func page() -> String { bars.count == 0 ? "" : "\(bars.count) " + bars.element(boundBy: bars.count - 1).identifier }
+    let left = page()
+    for _ in 0..<2 {
+        tap()
+        let end = Date(timeIntervalSinceNow: 10)
+        while Date() < end {
+            if page() != left { return }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+    }
+    XCTFail("the page did not close: \(left)")
+}
+
 /// On a busy machine the simulator now and then loses a typed character, so
 /// the field is read back and filled again when it does not hold the text.
 /// Whether the text is right in the end is for the scenario's next step to say.

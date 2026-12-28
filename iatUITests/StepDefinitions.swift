@@ -141,6 +141,7 @@ extension Cucumber: @retroactive StepImplementation {
         }
 
         When("I start the test") { _, _ in
+            XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 10), "no start button")
             app.buttons["startButton"].tap()
         }
 
