@@ -65,6 +65,10 @@ extension Cucumber: @retroactive StepImplementation {
             app.launchArguments += ["-UITestReset", "YES"]
             app.launchArguments += extraArguments
             app.launchEnvironment.merge(environment) { $1 }
+            // On iOS 18 the test tool itself crashes the app now and then, while it
+            // reads a line of the system's log (27 December 2026). Without the log
+            // there is nothing to read.
+            if #unavailable(iOS 26) { app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable" }
             app.launch()
             XCTAssertTrue(app.buttons["startButton"].waitForExistence(timeout: 15), "start screen did not appear")
         }

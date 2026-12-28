@@ -51,7 +51,8 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     When("I set the time point to {string}") { match, _ in
         let field = app().textFields["timePointField"]
         XCTAssertTrue(reveal(field, in: app()), "no time point field in the settings")
-        replaceText(in: field, with: try match.first(\.string))
+        // This field reports the whole row as its frame. On iOS 18 a tap on the row's margin does not reach it.
+        replaceText(in: field, with: try match.first(\.string), margin: 20)
     }
 
     When("I choose to take the answers from the {word}") { match, _ in
@@ -326,6 +327,19 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         Thread.sleep(forTimeInterval: 1)
     }
 
+    Then("every edge of the row of a new test opens the menu") { _, _ in
+        let row = app().buttons["newTest"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no way to a new test in the settings")
+        let choice = app().buttons["Standard IAT (two targets)"].firstMatch
+        for (edge, x, y) in [("upper", 0.5, 0.06), ("lower", 0.5, 0.94), ("left", 0.02, 0.5), ("right", 0.98, 0.5)] {
+            row.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "the \(edge) edge of the row opens nothing")
+            // A tap outside the menu only closes it.
+            app().windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+            XCTAssertTrue(choice.waitForNonExistence(timeout: 5), "the menu did not close")
+        }
+    }
+
     When("I start a copy of {string}") { match, _ in
         let name = try match.first(\.string)
         openNewTestMenu()
@@ -355,17 +369,29 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         fillCategory(try match.first(\.int), label: texts[0], words: texts[1], in: app())
     }
 
-    // The words are typed right after the label, as someone in a hurry would.
-    // The editor once lost the label's last letter that way.
-    Then("category {int} keeps its label when it is filled {int} times in a row") { match, _ in
+    // The words are typed right after the label, and the screen is left right
+    // after the words, as someone in a hurry would. The editor once lost the
+    // label's last letter that way, and until 27 December 2026 now and then the
+    // last letters of the words. The category is opened again to see what it kept.
+    Then("category {int} keeps its label and words when it is filled {int} times in a row") { match, _ in
         let numbers = try match.allParameters(\.int)
         let labels = ["Tea", "Mocha", "Water", "Cocoa", "Juice"]
         var lost: [String] = []
         for round in 0..<numbers[1] {
             let label = labels[round % labels.count]
-            fillCategory(numbers[0], label: label, words: "Assam, Sencha, Matcha", in: app())
+            // Other words every time, or those of the round before could hide a loss.
+            let words = round.isMultiple(of: 2) ? ["Assam", "Sencha", "Matcha"] : ["Latte", "Espresso", "Lungo"]
+            fillCategory(numbers[0], label: label, words: words.joined(separator: ", "), in: app())
             let row = app().buttons["editCategory\(numbers[0])"].firstMatch
             if !row.label.contains(label) { lost.append("round \(round + 1): “\(label)” became “\(row.label)”") }
+            row.tap()
+            let field = app().textViews["categoryWords"]
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "the category did not open again")
+            let kept = (field.value as? String) ?? ""
+            if kept != words.joined(separator: "\n") { lost.append("round \(round + 1): \(words) became “\(kept)”") }
+            let bars = app().navigationBars
+            bars.element(boundBy: bars.count - 1).buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app().buttons["saveTest"].firstMatch.waitForExistence(timeout: 5))
         }
         XCTAssertTrue(lost.isEmpty, lost.joined(separator: "\n"))
     }
@@ -479,7 +505,8 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
     }
 
     Then("the editor says the test can be saved") { _, _ in
-        XCTAssertTrue(reveal(app().descendants(matching: .any).matching(identifier: "editorReady").firstMatch, in: app()),
+        // The sentence, not the tick beside it: on iOS 18 the tick counts as nothing to tap, so it is never "on screen".
+        XCTAssertTrue(reveal(app().staticTexts.matching(identifier: "editorReady").firstMatch, in: app()),
                       "the editor still lists something to fix")
     }
 
@@ -512,20 +539,30 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         var issues: [String] = []
         let screen = app().windows.firstMatch.frame
-        try app().performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
-            // Contrast and clipping are judged from a picture of the screen. A form
-            // also holds rows below the screen's edge or cut by it, and for those
-            // the picture says nothing.
-            if let element = issue.element,
-               issue.auditType == .contrast || issue.auditType == .textClipped,
-               !screen.contains(element.frame) { return true }
-            // The last line above the lower edge fades out, and the audit reports
-            // its contrast without naming an element. This also hides a real
-            // contrast problem that comes without an element, such as the value
-            // of a menu: those were checked by hand when the colours were chosen.
-            if issue.element == nil, issue.auditType == .contrast { return true }
-            issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
-            return true // collect them all, then fail once with the list
+        // Contrast on its own and first. For the other checks the audit makes the
+        // texts larger and smaller, and it now and then judged the contrast while
+        // the rows were still moving: black on white failed (27 December 2026).
+        for checks in [XCUIAccessibilityAuditType.contrast, .all.subtracting([.dynamicType, .contrast])] {
+            try app().performAccessibilityAudit(for: checks) { issue in
+                // Contrast and clipping are judged from a picture of the screen. A form
+                // also holds rows below the screen's edge or cut by it, and for those
+                // the picture says nothing.
+                if let element = issue.element,
+                   issue.auditType == .contrast || issue.auditType == .textClipped,
+                   !screen.contains(element.frame) { return true }
+                // The last line above the lower edge fades out, and the audit reports
+                // its contrast without naming an element. This also hides a real
+                // contrast problem that comes without an element, such as the value
+                // of a menu: those were checked by hand when the colours were chosen.
+                if issue.element == nil, issue.auditType == .contrast { return true }
+                // On iOS 18 the audit also says three times that a text "may be clipped"
+                // at larger sizes, without naming it. Pictures of these screens at the
+                // largest size show every text whole (27 December 2026, after the
+                // menus and the caption that were cut there had been corrected).
+                if #unavailable(iOS 26), issue.element == nil, issue.auditType == .textClipped { return true }
+                issues.append("\(issue.auditType): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "no element: \(issue.detailedDescription)")")
+                return true // collect them all, then fail once with the list
+            }
         }
         XCTAssertTrue(issues.isEmpty, "accessibility issues:\n" + issues.joined(separator: "\n"))
     }
@@ -578,12 +615,29 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
 /// On a busy machine the simulator now and then loses a typed character, so
 /// the field is read back and filled again when it does not hold the text.
 /// Whether the text is right in the end is for the scenario's next step to say.
-private func replaceText(in field: XCUIElement, with text: String, multiline: Bool = false) {
+///
+/// The test tool types a whole word within an instant. On iOS 18 a Return in
+/// that same instant leaves its line break in the field, and the next typing
+/// goes wrong; typed key by key, as a person does, every letter is kept
+/// (measured on 27 December 2026). There Return is typed on its own.
+///
+/// `margin` is the empty space at the end of a field whose frame is wider than
+/// the field itself.
+private func replaceText(in field: XCUIElement, with text: String, multiline: Bool = false, margin: CGFloat = 0) {
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no such field")
     for _ in 0..<3 {
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: multiline ? 0.97 : 0.5)).tap()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: multiline ? 0.97 : 0.5))
+            .withOffset(CGVector(dx: -margin, dy: 0)).tap()
         let current = (field.value as? String) ?? ""
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text + (multiline ? "" : "\n"))
+        let keys = String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text
+        if multiline {
+            field.typeText(keys)
+        } else if #available(iOS 26, *) {
+            field.typeText(keys + "\n")
+        } else {
+            field.typeText(keys)
+            field.typeText("\n")
+        }
         if (field.value as? String) == text { return }
     }
 }

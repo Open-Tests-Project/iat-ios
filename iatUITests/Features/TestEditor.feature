@@ -31,6 +31,13 @@ Feature: Writing a test in the app
     And I open the saved sessions
     Then the saved sessions list "P21" for "Tea study" with a D-score
 
+  # Only the middle of the row opened the menu until 27 December 2026.
+  @smoke
+  Scenario: The whole row of a new test opens its menu
+    Given the app runs short sessions in English
+    When I open the settings
+    Then every edge of the row of a new test opens the menu
+
   @smoke
   Scenario: Mistakes are pointed out and keep the test from being saved
     Given the app runs short sessions in English
@@ -137,11 +144,11 @@ Feature: Writing a test in the app
     And the result page shows the score scale from "Tè + Negativo" to "Tè + Positivo"
 
   @stress
-  Scenario: A label typed just before the words keeps all its letters
+  Scenario: A label and words typed in a hurry keep all their letters
     Given the app runs short sessions in English
     When I open the settings
     And I start a new standard test
-    Then category 1 keeps its label when it is filled 12 times in a row
+    Then category 1 keeps its label and words when it is filled 12 times in a row
 
   # Each screen is audited as it opens. Scrolled part of the way, a form has
   # rows cut by the edge of the screen, which the audit reports as clipped.

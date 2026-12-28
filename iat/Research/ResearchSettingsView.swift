@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
 
 struct ResearchSettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.defaultMinListRowHeight) private var rowHeight
     @Environment(ResearchModel.self) private var research
     @Environment(TestLibrary.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -60,11 +61,16 @@ struct ResearchSettingsView: View {
                             }
                         }
                     } label: {
-                        // The whole row opens the menu, not only its words.
+                        // The whole row opens the menu, not only its words. The form puts
+                        // its margins around the label, where a tap opens nothing, so the
+                        // label brings its own and is as tall as a row of the system.
                         Text(editorStrings.newTest)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 11)
+                            .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
                             .contentShape(Rectangle())
                     }
+                    .listRowInsets(EdgeInsets())
                     .accessibilityIdentifier("newTest")
                     Button(importStrings.importTest) {
                         // A UI test hands its file over directly; see UITestSupport.
@@ -97,12 +103,10 @@ struct ResearchSettingsView: View {
                     }
 
                     Section {
-                        Picker(strings.firstPairing, selection: $research.chosenPairingOrder) {
-                            ForEach(PairingOrder.allCases, id: \.self) { order in
-                                Text(strings.label(for: order, in: model.definition, language: model.language))
-                                    .tag(order)
-                            }
-                        }
+                        ChoiceRow(title: strings.firstPairing, selection: $research.chosenPairingOrder,
+                                  options: PairingOrder.allCases.map {
+                                      ($0, strings.label(for: $0, in: model.definition, language: model.language))
+                                  })
                         .accessibilityIdentifier("pairingOrderPicker")
                     } footer: {
                         Text(strings.firstPairingFooter)
@@ -123,10 +127,8 @@ struct ResearchSettingsView: View {
                     }
 
                     Section {
-                        Picker(strings.answers, selection: $research.chosenResponseInput) {
-                            Text(strings.answersTouch).tag(SessionRecord.ResponseInput.touch)
-                            Text(strings.answersKeyboard).tag(SessionRecord.ResponseInput.keyboard)
-                        }
+                        ChoiceRow(title: strings.answers, selection: $research.chosenResponseInput,
+                                  options: [(.touch, strings.answersTouch), (.keyboard, strings.answersKeyboard)])
                         .accessibilityIdentifier("answersPicker")
                     } footer: {
                         Text(strings.answersFooter)
@@ -210,5 +212,53 @@ struct ResearchSettingsView: View {
     private func showing(_ matches: @escaping (ImportOutcome) -> Bool) -> Binding<Bool> {
         Binding(get: { outcome.map(matches) ?? false },
                 set: { if !$0 { outcome = nil } })
+    }
+}
+
+/// A row of a form that offers a choice in a menu.
+///
+/// The system's own row keeps the choice on one line beside the title, and at
+/// the accessibility text sizes it cuts it to a few letters. There the choice
+/// goes under the title, and takes as many lines as it needs.
+struct ChoiceRow<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, name: String)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Menu {
+                picker.pickerStyle(.inline)
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.footnote)
+                        .foregroundStyle(.readableSecondary)
+                    HStack {
+                        Text(options.first { $0.value == selection }?.name ?? "")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down")
+                            .foregroundStyle(.readableSecondary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentShape(Rectangle())
+            }
+            .tint(.primary) // a menu draws its label in the tint colour
+        } else {
+            picker
+        }
+    }
+
+    private var picker: some View {
+        Picker(title, selection: $selection) {
+            ForEach(options, id: \.value) { option in
+                Text(option.name).tag(option.value)
+            }
+        }
     }
 }

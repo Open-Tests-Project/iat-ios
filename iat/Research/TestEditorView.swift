@@ -108,11 +108,8 @@ struct TestEditorView: View, EditsDraft {
 
                 Section {
                     if definition.languages.count > 1 {
-                        Picker(strings.editedLanguage, selection: $language) {
-                            ForEach(definition.languages, id: \.self) { code in
-                                Text(Self.languageName(code, in: model.language)).tag(code)
-                            }
-                        }
+                        ChoiceRow(title: strings.editedLanguage, selection: $language,
+                                  options: definition.languages.map { ($0, Self.languageName($0, in: model.language)) })
                         .tint(.primary)
                         .accessibilityIdentifier("editedLanguage")
                     }
@@ -151,25 +148,17 @@ struct TestEditorView: View, EditsDraft {
 
                 Section {
                     if definition.targets.count > 1 {
-                        Picker(strings.target, selection: Binding(
+                        ChoiceRow(title: strings.target, selection: Binding(
                             get: { definition.reference.target },
-                            set: { draft.setReference(target: $0, attribute: definition.reference.attribute) })) {
-                            ForEach(definition.categories.indices.filter { definition.categories[$0].role == .target }, id: \.self) { index in
-                                Text(strings.name(ofCategory: index, in: definition, language: language))
-                                    .tag(definition.categories[index].id)
-                            }
-                        }
+                            set: { draft.setReference(target: $0, attribute: definition.reference.attribute) }),
+                            options: choices(of: .target, strings))
                         .tint(.primary)
                         .accessibilityIdentifier("referenceTarget")
                     }
-                    Picker(strings.attribute, selection: Binding(
+                    ChoiceRow(title: strings.attribute, selection: Binding(
                         get: { definition.reference.attribute },
-                        set: { draft.setReference(target: definition.reference.target, attribute: $0) })) {
-                        ForEach(definition.categories.indices.filter { definition.categories[$0].role == .attribute }, id: \.self) { index in
-                            Text(strings.name(ofCategory: index, in: definition, language: language))
-                                .tag(definition.categories[index].id)
-                        }
-                    }
+                        set: { draft.setReference(target: definition.reference.target, attribute: $0) }),
+                        options: choices(of: .attribute, strings))
                     .tint(.primary)
                     .accessibilityIdentifier("referenceAttribute")
                 } header: {
@@ -219,6 +208,7 @@ struct TestEditorView: View, EditsDraft {
                         Text(strings.sources)
                             .font(.footnote)
                             .foregroundStyle(.readableSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         ListField(lines: definition.sources, label: strings.sources, id: "testSources", minHeight: 90) { text in
                             draft.setSources(text.split(whereSeparator: \.isNewline)
                                 .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
@@ -297,6 +287,14 @@ struct TestEditorView: View, EditsDraft {
         }
     }
 
+    /// The categories of one role, by what the editor calls them.
+    private func choices(of role: TestDefinition.Category.Role, _ strings: EditorStrings) -> [(value: String, name: String)] {
+        let definition = draft.definition
+        return definition.categories.indices.filter { definition.categories[$0].role == role }.map {
+            (definition.categories[$0].id, strings.name(ofCategory: $0, in: definition, language: language))
+        }
+    }
+
     private func referencePairing(_ strings: EditorStrings) -> String {
         let definition = draft.definition
         func name(_ id: String) -> String {
@@ -344,9 +342,6 @@ private struct EditorField: View {
     /// A box of several lines, for long texts.
     let box: Bool
     let value: String
-    /// Hands over also a text that is the value already: for a field whose
-    /// text may be refused, so that typing the value back is seen.
-    let reportsEveryChange: Bool
     let onEdit: (String) -> Void
     /// Called when the field of one line is left.
     let onEnd: () -> Void
@@ -354,17 +349,34 @@ private struct EditorField: View {
     @FocusState private var isFocused: Bool
 
     init(title: String, id: String, lines: Bool = false, box: Bool = false,
-         value: String, reportsEveryChange: Bool = false, onEnd: @escaping () -> Void = {},
+         value: String, onEnd: @escaping () -> Void = {},
          onEdit: @escaping (String) -> Void) {
         self.title = title
         self.id = id
         self.lines = lines
         self.box = box
         self.value = value
-        self.reportsEveryChange = reportsEveryChange
         self.onEdit = onEdit
         self.onEnd = onEnd
         _text = State(initialValue: value)
+    }
+
+    /// The text as it is typed. Every change is handed over here and now, with
+    /// the letters that came together with a Return. onChange(of:) comes only
+    /// with the next drawing, and a screen left before that loses the last letters.
+    private var typing: Binding<String> {
+        Binding(get: { text }, set: { new in
+            let before = withoutReturn(text), typed = withoutReturn(new)
+            text = new
+            // A Return on its own changes nothing: an identifier left with it
+            // still follows the name.
+            if typed != before { onEdit(typed) }
+        })
+    }
+
+    /// In a field of one line a line break is only the Return that ends the editing.
+    private func withoutReturn(_ text: String) -> String {
+        lines || box ? text : text.filter { !$0.isNewline }
     }
 
     var body: some View {
@@ -377,16 +389,16 @@ private struct EditorField: View {
             }
             Group {
                 if box {
-                    TextEditor(text: $text).frame(minHeight: 170)
+                    TextEditor(text: typing).frame(minHeight: 170)
                 } else if lines {
-                    TextField("", text: $text, axis: .vertical).lineLimit(1...(text.isEmpty ? 1 : 8))
+                    TextField("", text: typing, axis: .vertical).lineLimit(1...(text.isEmpty ? 1 : 8))
                 } else {
                     // One line of text that may wrap, so a long one is never
                     // cut off at large text sizes. Return ends the editing.
                     // No placeholder: its pale grey is hard to read. The caption says what goes here.
                     // An empty field that may grow is drawn at its full height,
                     // so it is allowed to grow only once it holds text.
-                    TextField("", text: $text, axis: .vertical)
+                    TextField("", text: typing, axis: .vertical)
                         .lineLimit(1...(text.isEmpty ? 1 : 4))
                         .submitLabel(.done)
                         .focused($isFocused)
@@ -396,15 +408,12 @@ private struct EditorField: View {
             .accessibilityIdentifier(id)
         }
         .onChange(of: text) { _, new in
-            var typed = new
-            if !lines, !box, new.contains(where: \.isNewline) {
-                // Return ends the editing. The letters that came with it are
-                // handed over here and now, not left to a later change.
-                typed = new.filter { !$0.isNewline }
-                text = typed
+            // Return ends the editing.
+            let clean = withoutReturn(new)
+            if clean != new {
+                text = clean
                 isFocused = false
             }
-            if typed != value || reportsEveryChange { onEdit(typed) }
         }
         .onChange(of: isFocused) { _, focused in
             if !focused { onEnd() }
@@ -458,11 +467,17 @@ private struct ListField: View {
     }
 
     var body: some View {
-        TextEditor(text: $text)
+        TextEditor(text: Binding(get: { text }, set: { new in
+            guard new != text else { return }
+            text = new
+            // Here and now, not in onChange(of:), which comes with the next
+            // drawing: someone who typed quickly and went straight back left
+            // before it, and the last letters were on screen but not in the test.
+            onChange(new)
+        }))
             .frame(minHeight: minHeight)
             .accessibilityLabel(label)
             .accessibilityIdentifier(id)
-            .onChange(of: text) { _, new in onChange(new) }
     }
 }
 
@@ -750,7 +765,7 @@ private struct PictureEditor: View, EditsDraft {
                     if let facts { Text(facts).foregroundStyle(.readableSecondary) }
                 }
                 Section {
-                    EditorField(title: strings.name, id: "pictureName", value: name, reportsEveryChange: true,
+                    EditorField(title: strings.name, id: "pictureName", value: name,
                                 onEnd: { nameAtRest = self.name }) { text in
                         // The name as it is now, not as it was when this screen
                         // was last drawn: letters typed quickly come faster than that.
