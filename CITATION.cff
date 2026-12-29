@@ -16,7 +16,7 @@ authors:
   - family-names: Sacchi
     given-names: Simone
   - name: "Open-Tests-Project contributors"
-version: "2.1"
+version: "2.1.1"
 license: MIT
 repository-code: "https://github.com/Open-Tests-Project/iat-ios"
 url: "https://open-tests-project.github.io/iat-ios/researchers.html"

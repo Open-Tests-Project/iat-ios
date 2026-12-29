@@ -12,7 +12,7 @@ It is part of [Open-Tests-Project](https://github.com/Open-Tests-Project), an
 open platform for running psychological tests for research, with iOS, Android
 and web clients.
 
-- **App Store:** "Implicit Association Test". Version 2.1 was submitted for review on 27 December 2026.
+- **App Store:** "Implicit Association Test". Version 2.1.1 was submitted for review on 29 December 2026.
 - **Support page:** <https://open-tests-project.github.io/iat-ios/>
 - **For researchers:** <https://open-tests-project.github.io/iat-ios/researchers.html>: what is recorded, how the score is computed, what has been verified and what has not, and how to cite the app.
 - **Privacy policy:** <https://open-tests-project.github.io/iat-ios/privacy.html>. The app sends no data anywhere and makes no network requests.
@@ -47,7 +47,7 @@ the settings (the gear on the start screen). While it is on:
   a neutral thank-you screen;
 - the researcher can fix which pairing the first combined blocks show (for
   example *Male + Career first*), to balance it across participants, or leave
-  it random. From version 2.1.1 the app can also take it **from the
+  it random. The app can also take it **from the
   participant code**: a participant then has the same order in every
   session, and codes that end in a number take turns (an odd last digit puts
   the reference pairing first), so a sample numbered one after the other is
@@ -79,7 +79,7 @@ the settings (the gear on the start screen). While it is on:
   ten scored sessions of a test on, the list of saved sessions shows their
   split-half reliability.
 
-**The measurement version** (from version 2.1.1). Every saved session names
+**The measurement version.** Every saved session names
 the app's version, which changes for many reasons that leave the measurement
 alone. So it also names a second number, `environment.measurementVersion`,
 in the sessions table `measurement_version`: it is raised only when a change
@@ -293,7 +293,7 @@ To cite it, use "Cite this repository" on GitHub (from
 of the method (Greenwald, Nosek & Banaji, 2003):
 
 > Sacchi, S., & Open-Tests-Project contributors. (2026). *Implicit Association
-> Test (IAT) for iOS* (Version 2.1) [Computer software].
+> Test (IAT) for iOS* (Version 2.1.1) [Computer software].
 > https://github.com/Open-Tests-Project/iat-ios
 
 ## Contributing
