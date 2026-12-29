@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "27837bf7628397ec47395e2f664f98dcc7674442",
+  "commit": "95f17028b4de80477b30afc0f02d0a0402dcc933",
   "files": [
     {
       "from": "scripts/shared_files.py",
@@ -51,6 +51,16 @@
       "from": "iat/cases/pairing-order-cases.json",
       "to": "IATCore/Tests/IATCoreTests/Resources/pairing-order-cases.json",
       "sha256": "c3ed25320189e66e0b8efb94d19a89d2bb630f794dcdc8f43513127831688edc"
+    },
+    {
+      "from": "scripts/release.py",
+      "to": "scripts/release.py",
+      "sha256": "2c0ef6c29902739f2960f6860baaede9eeb478f278616ebfac1527df7768c8f9"
+    },
+    {
+      "from": "workflows/releases.yml",
+      "to": ".github/workflows/releases.yml",
+      "sha256": "87308b32870690ade7f44962afc6e5a38225ece60be78a60334164800d75fade"
     }
   ]
 }

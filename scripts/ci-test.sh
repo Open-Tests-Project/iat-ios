@@ -22,6 +22,8 @@ cd "$(dirname "$0")/.."
 # The files that measure are the ones measurement.json records, and the
 # measurement version in the code is the one it names.
 python3 scripts/measurement.py check
+# The release files name commits whose code has their versions.
+python3 scripts/release.py check
 
 mode="${1:-smoke}"
 tags=""
