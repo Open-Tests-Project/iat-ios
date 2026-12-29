@@ -295,7 +295,8 @@ final class ImportedTestsTests: XCTestCase {
     func testAStudyFileOffersItsSettingsAndApplyingThemTurnsResearchModeOn() throws {
         let library = makeLibrary()
         let model = makeModel(library)
-        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"),
+                      exports: directory.appending(path: "Exports"))
         research.showsScoreToParticipant = true
         let outcome = ImportOutcome.importing(.success(try exampleFile("coffee-tea-study.json")),
                                               library: library, model: model, strings: .english)
@@ -312,7 +313,8 @@ final class ImportedTestsTests: XCTestCase {
     }
 
     func testAStudyLeavesAloneTheSettingsItDoesNotMention() {
-        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"),
+                      exports: directory.appending(path: "Exports"))
         research.showsScoreToParticipant = true
         research.chosenPairingOrder = .referenceLast
         research.apply(StudySettings())
@@ -373,7 +375,8 @@ final class ImportedTestsTests: XCTestCase {
                        TestImport.sha256(try TestDefinition.bundledData("gender-career")))
         XCTAssertNil(library.fileSHA256(forTestID: "no-such-test"))
 
-        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        let research = ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"),
+                      exports: directory.appending(path: "Exports"))
         research.testFileSHA256 = { library.fileSHA256(forTestID: $0) }
         research.isEnabled = true
         let definition = library.definitions[0]
@@ -412,7 +415,8 @@ final class ResearchDataTests: XCTestCase {
     }
 
     private func makeResearch() -> ResearchModel {
-        ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"))
+        ResearchModel(defaults: defaults, directory: directory.appending(path: "Sessions"),
+                      exports: directory.appending(path: "Exports"))
     }
 
     /// A whole session on a made-up clock; the reversed blocks take `slow` seconds a trial.
@@ -553,6 +557,22 @@ final class ResearchDataTests: XCTestCase {
                                                     now: now, timeZone: calendar.timeZone)) { error in
             XCTAssertEqual(error as? ExportBundle.Failure, .noSession)
         }
+
+        // The zip holds saved sessions, so it does not stay on the device
+        // longer than they do: it goes when the app starts again, and when
+        // a session or all of them are deleted in the app.
+        func isThere(_ file: URL) -> Bool { FileManager.default.fileExists(atPath: file.path) }
+        XCTAssertTrue(isThere(part))
+        _ = makeResearch()
+        XCTAssertFalse(isThere(part))
+        let second = try research.exportZip(app: app, now: now, timeZone: calendar.timeZone)
+        XCTAssertTrue(isThere(second))
+        research.delete([research.sessions[0]])
+        XCTAssertFalse(isThere(second))
+        let third = try research.exportZip(app: app, now: now, timeZone: calendar.timeZone)
+        XCTAssertTrue(isThere(third))
+        research.deleteAll()
+        XCTAssertFalse(isThere(third))
     }
 
     func testReliabilityIsShownFromTenScoredSessionsOfATest() throws {

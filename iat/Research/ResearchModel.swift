@@ -56,9 +56,12 @@ final class ResearchModel {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let archive: SessionArchive
+    @ObservationIgnored private let exports: URL
 
-    init(defaults: UserDefaults = .standard, directory: URL = ResearchModel.sessionsDirectory) {
+    init(defaults: UserDefaults = .standard, directory: URL = ResearchModel.sessionsDirectory,
+         exports: URL = ResearchModel.exportsDirectory) {
         self.defaults = defaults
+        self.exports = exports
         self.archive = SessionArchive(directory: directory)
         self.isEnabled = defaults.bool(forKey: Key.isEnabled)
         self.showsScoreToParticipant = defaults.bool(forKey: Key.showsScore)
@@ -67,10 +70,23 @@ final class ResearchModel {
         self.chosenResponseInput = defaults.string(forKey: Key.responseInput)
             .flatMap(SessionRecord.ResponseInput.init) ?? .touch
         self.sessions = archive.loadAll()
+        removeExports()
     }
 
     static var sessionsDirectory: URL {
         URL.applicationSupportDirectory.appending(path: "Sessions", directoryHint: .isDirectory)
+    }
+
+    /// Where an export is written for the share sheet: a temporary folder,
+    /// which is in no backup.
+    static var exportsDirectory: URL {
+        FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+    }
+
+    /// Removes the last export. Its zip holds saved sessions, so it does not
+    /// outlive the sessions deleted in the app, nor the app's last run.
+    private func removeExports() {
+        try? FileManager.default.removeItem(at: exports)
     }
 
     // MARK: What a session should do
@@ -128,11 +144,13 @@ final class ResearchModel {
             try? archive.delete(id: record.id)
         }
         sessions = archive.loadAll()
+        removeExports()
     }
 
     func deleteAll() {
         try? archive.deleteAll()
         sessions = archive.loadAll()
+        removeExports()
     }
 
     // MARK: Reliability
@@ -187,8 +205,7 @@ final class ResearchModel {
         calendar.timeZone = timeZone
         let bundle = try SessionRecord.export(sessions, selection: selection, app: app, at: now, calendar: calendar)
 
-        let exports = FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
-        try? FileManager.default.removeItem(at: exports)   // earlier exports
+        removeExports()   // earlier exports
         try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
         let url = exports.appending(path: bundle.name)
         try bundle.data.write(to: url, options: [.atomic, .completeFileProtection])
