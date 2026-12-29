@@ -608,6 +608,43 @@ struct SessionArchiveTests {
         #expect(archive.loadAll() == [renamed])
     }
 
+    @Test func keepsSessionsOutOfTheBackups() throws {
+        let archive = SessionArchive(directory: temporaryDirectory())
+        defer { try? FileManager.default.removeItem(at: archive.directory.deletingLastPathComponent()) }
+        func excluded(_ url: URL) throws -> Bool {
+            var url = url
+            url.removeAllCachedResourceValues()
+            return try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true
+        }
+        func include(_ url: URL) throws {
+            var url = url
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = false
+            try url.setResourceValues(values)
+        }
+
+        var saved = record(try finishedSession(), participant: "first")
+        try archive.save(saved)
+        let file = archive.directory.appendingPathComponent(saved.id.uuidString).appendingPathExtension("json")
+        #expect(try excluded(archive.directory))
+        #expect(try excluded(file))
+
+        // Written again, the record is a new file, and is kept out with its
+        // directory.
+        saved.participant = "again"
+        try archive.save(saved)
+        #expect(try excluded(file))
+
+        // Sessions that an earlier version of the app left in the backups
+        // are taken out of them when they are read.
+        try include(archive.directory)
+        #expect(try !excluded(archive.directory))
+        #expect(try !excluded(file))
+        #expect(archive.loadAll().count == 1)
+        #expect(try excluded(archive.directory))
+        #expect(try excluded(file))
+    }
+
     @Test func deleteAllRemovesOnlySessionRecords() throws {
         let archive = SessionArchive(directory: temporaryDirectory())
         defer { try? FileManager.default.removeItem(at: archive.directory.deletingLastPathComponent()) }

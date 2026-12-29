@@ -23,6 +23,10 @@ For people who write their own tests:
 • The whole "New test…" row opens its menu
 • At the largest text sizes, choices and captions are shown in full
 
+For people who run studies:
+
+• Saved sessions are kept out of the backups of the device, to iCloud or to a computer, also those saved with version 2.1. They leave the device only when you export them: export before you reset or replace the device
+
 ### Italiano
 
 Per chi scrive i propri test:
@@ -30,6 +34,10 @@ Per chi scrive i propri test:
 • Ogni lettera che scrivi viene conservata, anche quando scrivi in fretta e lasci subito la pagina. Se hai scritto un test con la versione 2.1, apri ogni categoria e controlla le parole
 • Tutta la riga "Nuovo test…" apre il suo menu
 • Con i testi più grandi, scelte e didascalie si leggono per intero
+
+Per chi conduce studi:
+
+• Le sessioni salvate restano fuori dai backup del dispositivo, su iCloud o su un computer, anche quelle salvate con la versione 2.1. Lasciano il dispositivo solo quando le esporti: esportale prima di ripristinare o sostituire il dispositivo
 
 ## What's New in version 2.1
 
