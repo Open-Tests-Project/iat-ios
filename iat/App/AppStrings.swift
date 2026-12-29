@@ -62,6 +62,7 @@ struct AppStrings {
     let firstPairing: String
     let random: String
     let pairingFirst: String
+    let pairingByParticipant: String
     let timePoint: String
     let timePointNone: String
     let answers: String
@@ -171,13 +172,14 @@ struct AppStrings {
         firstPairing: "First pairing",
         random: "Random",
         pairingFirst: "{pairing} first",
+        pairingByParticipant: "From the participant code",
         timePoint: "Time point",
         timePointNone: "None",
         answers: "Answers",
         answersTouch: "Touch screen",
         researchModeFooter: "For studies. Each finished session is saved on this device with every trial and response time, ready to export. Nothing is sent anywhere. Identify participants with a code, not a name.",
         showScoreFooter: "When off, the test ends with a thank-you screen. The score is still saved.",
-        firstPairingFooter: "The pairing shown in the first combined blocks. The order shifts the score a little: balance it across participants, or leave it random.",
+        firstPairingFooter: "The pairing shown in the first combined blocks. The order shifts the score a little: balance it across participants, or leave it random. \"From the participant code\" balances it for you: a participant always has the same order, and codes that end in a number take turns.",
         timePointFooter: "A label saved with every session from now on, for example “before”, “after” or “2”. Leave it empty for none.",
         noSessionsHint: "Sessions finished in research mode appear here.",
         deleteAll: "Delete all",
@@ -269,13 +271,14 @@ struct AppStrings {
         firstPairing: "Primo abbinamento",
         random: "Casuale",
         pairingFirst: "Prima {pairing}",
+        pairingByParticipant: "Dal codice partecipante",
         timePoint: "Momento della rilevazione",
         timePointNone: "Nessuno",
         answers: "Risposte",
         answersTouch: "Touchscreen",
         researchModeFooter: "Per gli studi. Ogni sessione completata viene salvata su questo dispositivo con tutte le prove e i tempi di risposta, pronta per l'esportazione. Nessun dato viene inviato. Identifica i partecipanti con un codice, non con il nome.",
         showScoreFooter: "Se disattivato, il test termina con una schermata di ringraziamento. Il punteggio viene comunque salvato.",
-        firstPairingFooter: "L'abbinamento mostrato nei primi blocchi combinati. L'ordine sposta leggermente il punteggio: bilancialo tra i partecipanti, oppure lascialo casuale.",
+        firstPairingFooter: "L'abbinamento mostrato nei primi blocchi combinati. L'ordine sposta leggermente il punteggio: bilancialo tra i partecipanti, oppure lascialo casuale. \"Dal codice partecipante\" lo bilancia per te: un partecipante ha sempre lo stesso ordine, e i codici che finiscono con un numero si alternano.",
         timePointFooter: "Un'etichetta salvata con ogni sessione da ora in poi, per esempio “prima”, “dopo” o “2”. Lasciala vuota per non usarla.",
         noSessionsHint: "Le sessioni completate in modalità ricerca compaiono qui.",
         deleteAll: "Elimina tutto",

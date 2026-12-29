@@ -55,6 +55,16 @@ func setupResearchSteps(app: @escaping () -> XCUIApplication) {
         replaceText(in: field, with: try match.first(\.string), margin: 20)
     }
 
+    When("I set the first pairing to {string}") { match, _ in
+        let name = try match.first(\.string)
+        let picker = app().descendants(matching: .any).matching(identifier: "pairingOrderPicker").firstMatch
+        XCTAssertTrue(reveal(picker, in: app()), "no choice of the first pairing in the settings")
+        picker.tap()
+        let choice = app().buttons[name].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "the choice \(name) is not offered")
+        choice.tap()
+    }
+
     When("I choose to take the answers from the {word}") { match, _ in
         // The choice has the app's language; the scenario names it in English.
         let names = try match.first(\.word) == "keyboard" ? ["Keyboard", "Tastiera"] : ["Touch screen", "Touchscreen"]

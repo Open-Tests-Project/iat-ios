@@ -26,6 +26,9 @@ For people who write their own tests:
 For people who run studies:
 
 • Saved sessions are kept out of the backups of the device, to iCloud or to a computer, also those saved with version 2.1. They leave the device only when you export them: export before you reset or replace the device
+• The file of the last export no longer stays in the app's temporary storage: it is removed when you delete sessions and when the app starts
+• "First pairing" has a new choice, "From the participant code": a participant always has the same order, and codes that end in a number take turns, so the order is balanced without a list to keep
+• Every saved session names the app's measurement version, a number that changes only when the app changes what it measures. Sessions with the same number were measured in the same way, whatever the version of the app. It is a new column of the sessions table
 
 ### Italiano
 
@@ -38,6 +41,9 @@ Per chi scrive i propri test:
 Per chi conduce studi:
 
 • Le sessioni salvate restano fuori dai backup del dispositivo, su iCloud o su un computer, anche quelle salvate con la versione 2.1. Lasciano il dispositivo solo quando le esporti: esportale prima di ripristinare o sostituire il dispositivo
+• Il file dell'ultima esportazione non resta più nella memoria temporanea dell'app: viene rimosso quando elimini le sessioni e all'avvio dell'app
+• "Primo abbinamento" ha una nuova scelta, "Dal codice partecipante": un partecipante ha sempre lo stesso ordine e i codici che finiscono con un numero si alternano, così l'ordine è bilanciato senza una lista da tenere
+• Ogni sessione salvata riporta la versione di misura dell'app, un numero che cambia solo quando l'app cambia ciò che misura. Le sessioni con lo stesso numero sono state misurate allo stesso modo, qualunque sia la versione dell'app. È una nuova colonna della tabella delle sessioni
 
 ## What's New in version 2.1
 

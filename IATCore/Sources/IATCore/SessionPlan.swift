@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 public enum Side: String, Codable, Sendable { case left, right }
@@ -38,6 +39,41 @@ public enum PairingOrder: String, Codable, Sendable, CaseIterable {
     case referenceFirst
     /// The first combined blocks pair the reference target with the other attribute.
     case referenceLast
+    /// Worked out from the participant code, so that a participant has the
+    /// same order in every session and a sample is balanced without a list
+    /// to keep. See `referenceFirst(forParticipant:)`.
+    case byParticipant
+
+    /// Whether a participant code puts the reference pairing first, for
+    /// `byParticipant`. Nil for an empty code, where there is nothing to go
+    /// by and the order is drawn.
+    ///
+    /// The code is taken as it is saved, without spaces around it, in
+    /// Unicode's normalization form C. A code whose last character is one of
+    /// the digits 0 to 9 has the reference pairing first when that digit is
+    /// odd, so codes numbered one after the other take turns. Any other code
+    /// is decided by the SHA-256 of its UTF-8 bytes: first, when the first
+    /// byte of the hash is even. The shared cases
+    /// (`iat/cases/pairing-order-cases.json`) hold every app to this.
+    public static func referenceFirst(forParticipant participant: String) -> Bool? {
+        let code = participant.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        // The last code point, not the last character as a reader sees it: a
+        // digit with a combining accent after it does not end the code.
+        guard let last = code.unicodeScalars.last else { return nil }
+        if ("0"..."9").contains(last) { return (last.value - 48) % 2 == 1 }
+        return Array(SHA256.hash(data: Data(code.utf8)))[0] % 2 == 0
+    }
+
+    /// The order a session of this participant has: `byParticipant` as the
+    /// code decides, and `random` for an empty code; any other order as it is.
+    public func resolved(forParticipant participant: String) -> PairingOrder {
+        guard self == .byParticipant else { return self }
+        switch Self.referenceFirst(forParticipant: participant) {
+        case true?: return .referenceFirst
+        case false?: return .referenceLast
+        case nil: return .random
+        }
+    }
 }
 
 /// Everything a session will show, decided up front: the side assignment,
@@ -89,16 +125,19 @@ extension SessionPlan {
     /// original IAT app (1.x). A single-target block with `proportions` is
     /// built from mini-blocks instead, each shuffled on its own.
     ///
-    /// `pairingOrder` fixes which pairing comes first. It is ignored when
+    /// `pairingOrder` fixes which pairing comes first; `byParticipant` takes
+    /// it from `participant`, the code as it will be saved. It is ignored when
     /// `sides` are given. Left and right stay random where the definition
     /// allows it: the order is met by swapping the two attributes if needed.
     public init<R: RandomNumberGenerator>(
         definition: TestDefinition,
         language requested: String? = nil,
         sides fixedSides: SideAssignment? = nil,
-        pairingOrder: PairingOrder = .random,
+        pairingOrder requestedOrder: PairingOrder = .random,
+        participant: String = "",
         using rng: inout R
     ) {
+        let pairingOrder = requestedOrder.resolved(forParticipant: participant)
         let language = requested.flatMap { definition.texts[$0] != nil ? $0 : nil } ?? definition.defaultLanguage
         let texts = definition.texts[language]!
 
@@ -178,9 +217,11 @@ extension SessionPlan {
                   language: language, sides: sides, blocks: blocks)
     }
 
-    public init(definition: TestDefinition, language: String? = nil, pairingOrder: PairingOrder = .random) {
+    public init(definition: TestDefinition, language: String? = nil, pairingOrder: PairingOrder = .random,
+                participant: String = "") {
         var rng = SystemRandomNumberGenerator()
-        self.init(definition: definition, language: language, pairingOrder: pairingOrder, using: &rng)
+        self.init(definition: definition, language: language, pairingOrder: pairingOrder, participant: participant,
+                  using: &rng)
     }
 
     /// Whether, with these sides, the first scored block puts the reference

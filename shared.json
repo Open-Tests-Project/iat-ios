@@ -1,6 +1,6 @@
 {
   "repository": "open-tests-spec",
-  "commit": "7140c333f75ec9eb424d1cc41e8d81c9906422ca",
+  "commit": "27837bf7628397ec47395e2f664f98dcc7674442",
   "files": [
     {
       "from": "scripts/shared_files.py",
@@ -20,7 +20,7 @@
     {
       "from": "iat/texts/app.md",
       "to": "texts/iat.md",
-      "sha256": "e2a84c5b4100d6f33513fbc294120b606625b587138ae6f146e65c5400a02a80"
+      "sha256": "9e08cf04f6fffc437d2c116fb8cc38491b4d255dde92e80db5a45af4683f446a"
     },
     {
       "from": "iat/definitions/flowers-insects.json",
@@ -41,6 +41,16 @@
       "from": "iat/cases/draft-cases.json",
       "to": "IATCore/Tests/IATCoreTests/Resources/draft-cases.json",
       "sha256": "958a93bd6f02b7488ac782dc9a0129aa3fd0346167003ab2b6e33eb9314846bd"
+    },
+    {
+      "from": "scripts/measurement.py",
+      "to": "scripts/measurement.py",
+      "sha256": "dcefb09928e570f9876abe7b23b06dc85c336d3260419f56a388d5ca9532fea9"
+    },
+    {
+      "from": "iat/cases/pairing-order-cases.json",
+      "to": "IATCore/Tests/IATCoreTests/Resources/pairing-order-cases.json",
+      "sha256": "c3ed25320189e66e0b8efb94d19a89d2bb630f794dcdc8f43513127831688edc"
     }
   ]
 }

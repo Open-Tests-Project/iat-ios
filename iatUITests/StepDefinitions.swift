@@ -136,8 +136,11 @@ extension Cucumber: @retroactive StepImplementation {
             let name = try match.first(\.string)
             let field = app.textFields["participantName"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
-            field.tap()
-            field.typeText(name + "\n") // Return dismisses the keyboard
+            // The start screen keeps the code of the session before: it goes first.
+            let before = (field.value as? String) ?? ""
+            let kept = before == (field.placeholderValue ?? "") ? "" : before
+            field.tap()   // the cursor goes to the end of what is there
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: kept.count) + name + "\n") // Return dismisses the keyboard
         }
 
         When("I start the test") { _, _ in

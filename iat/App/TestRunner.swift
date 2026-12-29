@@ -49,7 +49,9 @@ final class TestRunner {
 
     init(definition: TestDefinition, language: String, pairingOrder: PairingOrder,
          participant: String, input: SessionRecord.ResponseInput = .touch, now: Date = Date()) {
-        let plan = SessionPlan(definition: definition, language: language, pairingOrder: pairingOrder)
+        // `byParticipant` takes the order from the code, as it will be saved.
+        let plan = SessionPlan(definition: definition, language: language, pairingOrder: pairingOrder,
+                               participant: participant)
         self.session = Session(definition: definition, plan: plan)
         self.participant = participant
         self.input = input

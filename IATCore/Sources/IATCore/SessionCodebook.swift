@@ -79,6 +79,7 @@ extension SessionRecord {
         "mean_latency_ms": (.number, "Mean latency, in milliseconds, of the trials the score is computed from."),
         "d_odd": (.number, "D from the odd-numbered trials of each scored block, in the reference direction. With d_even, for the split-half reliability of a sample. Empty when the session is not valid."),
         "d_even": (.number, "D from the even-numbered trials of each scored block, in the reference direction. Empty when the session is not valid."),
+        "measurement_version": (.integer, "The app's measurement version: a whole number the app raises only when a change touches what is measured (the timing, what is shown and where, the procedure, how an answer is taken). Sessions of one app with one number were measured in the same way, whatever the app's version. Empty when the session does not say."),
     ]
 
     /// One entry for every column of the two data files, in the files' order.

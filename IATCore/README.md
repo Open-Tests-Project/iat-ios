@@ -326,7 +326,7 @@ A test definition together with the research settings of a study:
 ```
 
 `name`, `showScoreToParticipant` and `pairingOrder` (`random`,
-`referenceFirst`, `referenceLast`) are optional; a missing one leaves the
+`referenceFirst`, `referenceLast`, `byParticipant`) are optional; a missing one leaves the
 device's setting as it is. See `examples/` at the top of the repository.
 
 ### Pairing order
@@ -335,6 +335,18 @@ Which pairing comes first shifts the D-score a little, so studies usually
 balance it across participants. `SessionPlan(definition:language:pairingOrder:)`
 takes `.random` (the default: the definition's `counterbalancing` decides),
 `.referenceFirst` or `.referenceLast`. Left and right stay random.
+
+`.byParticipant` takes the order from the participant code, given as
+`participant:`, so that a participant has the same order in every session
+and nobody has to keep a list. The code is taken as it is saved, without
+the spaces and line breaks around it, in Unicode's normalization form C. A
+code whose last code point is one of the digits 0 to 9 has the reference
+pairing first when that digit is odd: codes numbered one after the other
+take turns. Any other code is decided by the SHA-256 of its UTF-8 bytes,
+first when the first byte of the hash is even. An empty code is drawn, as
+with `.random`. `PairingOrder.referenceFirst(forParticipant:)` is the rule
+on its own, and the tests hold it to the 27 codes of the shared repository
+(`pairing-order-cases.json`).
 
 ### Stimulus selection
 
@@ -429,6 +441,15 @@ larger the stimulus was. All three are optional and left out when not known;
 records written before the app saved them do not have them. The sessions file
 has them as `window_width`, `window_height` (one decimal) and `text_scale`
 (two decimals), empty when the session does not say.
+
+`measurementVersion` is the app's measurement version, a whole number from 1
+that the app raises only when a change touches what is measured (the timing,
+what is shown during a trial and where, the procedure, how an answer is
+taken). The package holds the number (`measurementVersion`, in
+`MeasurementVersion.swift`) and the app puts it in the environment of every
+session; a record written before does not have it. The sessions file has it
+as `measurement_version`, after `d_even` and before the columns of the pairs,
+and the codebook describes it.
 
 ### What is recorded for each trial
 

@@ -509,6 +509,33 @@ struct CodebookTests {
         #expect(try SessionRecord.load(from: earlier.jsonData()) == earlier)
     }
 
+    @Test func theMeasurementVersionIsSavedAndWrittenToTheSessionsTable() throws {
+        let session = try finishedSession()
+        var measured = environment
+        measured.measurementVersion = 3
+        let known = SessionRecord(session: session, participant: "P01", startedAt: start,
+                                  finishedAt: start.addingTimeInterval(300), environment: measured)
+        #expect(String(decoding: try known.jsonData(), as: UTF8.self).contains("\"measurementVersion\" : 3"))
+        #expect(try SessionRecord.load(from: known.jsonData()).environment.measurementVersion == 3)
+
+        // A session saved before the app wrote the number is read, and its column is empty.
+        let earlier = record(session, startedAt: start.addingTimeInterval(600))
+        #expect(earlier.environment.measurementVersion == nil)
+        #expect(!String(decoding: try earlier.jsonData(), as: UTF8.self).contains("measurementVersion"))
+        #expect(try SessionRecord.load(from: earlier.jsonData()) == earlier)
+
+        let table = parseCSV(SessionRecord.sessionsCSV([known, earlier]))
+        let column = try #require(table[0].firstIndex(of: "measurement_version"))
+        // After the figures that follow from the trials, before the columns of the pairs.
+        #expect(table[0][column - 1] == "d_even" && table[0][column + 1] == "d_pair_1")
+        #expect(table[1][column] == "3" && table[2][column] == "")
+        let codebook = parseCSV(SessionRecord.codebookCSV(for: [known]))
+        #expect(codebook.contains { $0[0] == "sessions" && $0[1] == "measurement_version" && $0[2] == "integer" })
+
+        // The number the app saves is a whole number from 1.
+        #expect(measurementVersion >= 1)
+    }
+
     @Test func theWayOfAnsweringIsSavedAndExported() throws {
         let session = try finishedSession()
         var keyboard = environment

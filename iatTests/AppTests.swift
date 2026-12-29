@@ -334,6 +334,9 @@ final class ImportedTestsTests: XCTestCase {
         let strings = AppStrings.english
         XCTAssertEqual(strings.label(for: .referenceFirst, in: test.definition, language: "en"), "Coffee + Good first")
         XCTAssertEqual(strings.label(for: .referenceLast, in: test.definition, language: "en"), "Coffee + Bad first")
+        XCTAssertEqual(strings.label(for: .byParticipant, in: test.definition, language: "en"), "From the participant code")
+        XCTAssertEqual(AppStrings.for("it").label(for: .byParticipant, in: test.definition, language: "it"),
+                       "Dal codice partecipante")
     }
 
     func testARejectedFileChangesNothingAndSaysWhy() throws {
@@ -412,6 +415,34 @@ final class ResearchDataTests: XCTestCase {
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: directory)
         defaults.removePersistentDomain(forName: suite)
+    }
+
+    func testTheFirstPairingFollowsTheParticipantCodeWhenTheResearcherAsksForIt() throws {
+        let definition = try TestDefinition.bundled("gender-career")
+        // Whatever is left to chance, a participant has the order of their code: P01 the reference pairing first, P02 last.
+        for _ in 0..<12 {
+            let first = TestRunner(definition: definition, language: "en", pairingOrder: .byParticipant, participant: " P01 ")
+            XCTAssertTrue(first.session.plan.pairsReferenceFirst(in: definition))
+            let last = TestRunner(definition: definition, language: "en", pairingOrder: .byParticipant, participant: "P02")
+            XCTAssertFalse(last.session.plan.pairsReferenceFirst(in: definition))
+        }
+
+        // The choice is remembered, and counts only in research mode.
+        let research = makeResearch()
+        research.chosenPairingOrder = PairingOrder.byParticipant
+        XCTAssertEqual(research.pairingOrder, PairingOrder.random)
+        research.isEnabled = true
+        XCTAssertEqual(research.pairingOrder, PairingOrder.byParticipant)
+    }
+
+    func testASessionSavesTheAppsMeasurementVersion() throws {
+        XCTAssertEqual(SessionRecord.Environment.current(answeredWith: .touch).measurementVersion, measurementVersion)
+        let definition = try TestDefinition.bundled("gender-career")
+        let research = makeResearch()
+        research.isEnabled = true
+        let session = Session(definition: definition, plan: SessionPlan(definition: definition))
+        XCTAssertTrue(research.save(session, participant: "P1", startedAt: Date(), finishedAt: Date().addingTimeInterval(1)))
+        XCTAssertEqual(research.sessions.first?.environment.measurementVersion, measurementVersion)
     }
 
     private func makeResearch() -> ResearchModel {

@@ -55,7 +55,7 @@ extension SessionRecord.Environment {
             responseClock: responseClock(for: input),
             responseInput: input,
             windowWidth: window.map { Double($0.width) }, windowHeight: window.map { Double($0.height) },
-            textScale: textScale)
+            textScale: textScale, measurementVersion: IATCore.measurementVersion)
     }
 
     /// The hardware identifier, such as `iPhone17,3`. In the simulator, the

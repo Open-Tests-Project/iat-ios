@@ -88,6 +88,11 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         /// ordinary body text: 1 when untouched. Larger text may be scaled by
         /// less, so this is not how much larger the stimulus was.
         public var textScale: Double?
+        /// The app's measurement version: a whole number from 1 that the app
+        /// raises only when a change touches what is measured (the timing, what
+        /// is shown and where, the procedure, how an answer is taken). Missing in
+        /// records written before the app saved it.
+        public var measurementVersion: Int?
 
         /// What the participant answered with; the touch screen when the record does not say.
         public var input: ResponseInput { responseInput ?? .touch }
@@ -95,7 +100,8 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
         public init(app: String, appVersion: String, appBuild: String, deviceModel: String,
                     system: String, systemVersion: String, displayHz: Double?,
                     onsetClock: String, responseClock: String, responseInput: ResponseInput? = nil,
-                    windowWidth: Double? = nil, windowHeight: Double? = nil, textScale: Double? = nil) {
+                    windowWidth: Double? = nil, windowHeight: Double? = nil, textScale: Double? = nil,
+                    measurementVersion: Int? = nil) {
             self.app = app
             self.appVersion = appVersion
             self.appBuild = appBuild
@@ -109,6 +115,7 @@ public struct SessionRecord: Codable, Sendable, Equatable, Identifiable {
             self.windowWidth = windowWidth
             self.windowHeight = windowHeight
             self.textScale = textScale
+            self.measurementVersion = measurementVersion
         }
     }
 
@@ -286,6 +293,7 @@ extension SessionRecord {
             "window_width", "window_height", "text_scale",
             "test_file_sha256", "time_point", "response_input",
             "error_rate", "slow_trials", "mean_latency_ms", "d_odd", "d_even",
+            "measurement_version",
         ] + (1...max(2, pairs)).map { "d_pair_\($0)" }
     }
 
@@ -348,6 +356,7 @@ extension SessionRecord {
                 decimals6(quality.errorRate), String(quality.slowTrials),
                 quality.meanLatencyMs.map { number($0, decimals: 1) } ?? "",
                 decimals6(quality.dOdd), decimals6(quality.dEven),
+                environment.measurementVersion.map(String.init) ?? "",
             ]
             let ratios: [String] = (0..<pairs).map { decimals6($0 < quality.dPairs.count ? quality.dPairs[$0] : nil) }
             rows.append(row + ratios)

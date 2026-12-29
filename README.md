@@ -47,7 +47,14 @@ the settings (the gear on the start screen). While it is on:
   a neutral thank-you screen;
 - the researcher can fix which pairing the first combined blocks show (for
   example *Male + Career first*), to balance it across participants, or leave
-  it random;
+  it random. From version 2.1.1 the app can also take it **from the
+  participant code**: a participant then has the same order in every
+  session, and codes that end in a number take turns (an odd last digit puts
+  the reference pairing first), so a sample numbered one after the other is
+  balanced without a list to keep. A code that does not end in a digit is
+  decided by a hash of the code, which over a sample comes close to half and
+  half and promises no more; with no code the order is drawn. The rule is in
+  the shared description of the test, with 27 codes every app must agree on;
 - the researcher can label the **time point** of the next sessions
   ("before", "after", "2"); the label is saved with each session until it is
   changed;
@@ -71,6 +78,33 @@ the settings (the gear on the start screen). While it is on:
   blocks, with the share of trials with an error and the mean latency. From
   ten scored sessions of a test on, the list of saved sessions shows their
   split-half reliability.
+
+**The measurement version** (from version 2.1.1). Every saved session names
+the app's version, which changes for many reasons that leave the measurement
+alone. So it also names a second number, `environment.measurementVersion`,
+in the sessions table `measurement_version`: it is raised only when a change
+touches what is measured (the timing, what is shown during a trial and
+where, the procedure, how an answer is taken), so sessions of this app with
+one number were measured in the same way. A session saved before has none.
+The number is this app's own: the same number in the Android app says
+nothing about this one. [`measurement.json`](measurement.json) names the
+files that measure, each with its SHA-256, and has the log of the numbers;
+the shared repository's README has the rule.
+
+```sh
+python3 scripts/measurement.py check                           # the measuring files are the ones recorded
+python3 scripts/measurement.py update                          # one changed, and what is measured did not
+python3 scripts/measurement.py update --raise "What changed."  # it did: the next number, in the code and in the log
+```
+
+`scripts/ci-test.sh` runs the check first, and stops when a measuring file
+was changed without one of the two answers. The files that measure are the
+session and its plan in `IATCore`, with the design tokens, and in the app
+the runner of a session, its screen, the two answer buttons, the keys, the
+decoding of pictures and the colours and sizes the screen is drawn with. Not
+among them: the scoring, which a session carries with it and which can be
+worked out again; what saves and exports a session; the settings and the
+editor; the test files, which have their own version.
 
 Outside research mode the app saves nothing. Nothing is ever sent by the app
 itself: the files leave the device only through the share sheet. The columns

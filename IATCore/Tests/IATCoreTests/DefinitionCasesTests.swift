@@ -177,7 +177,7 @@ struct DefinitionCasesTests {
 
     @Test func theFileOfCasesIsRead() throws {
         let cases = try Self.load()
-        #expect(cases.count == 152)
+        #expect(cases.count == 153)
         #expect(Set(cases.map(\.name)).count == cases.count, "two cases have the same name")
     }
 

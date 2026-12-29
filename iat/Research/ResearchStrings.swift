@@ -12,6 +12,7 @@ extension AppStrings {
     /// The label of a pairing order for a test, for example "Male + Career first".
     func label(for order: PairingOrder, in definition: TestDefinition, language: String) -> String {
         guard order != .random else { return random }
+        guard order != .byParticipant else { return pairingByParticipant }
         let reference = definition.reference
         let attribute = order == .referenceFirst
             ? reference.attribute

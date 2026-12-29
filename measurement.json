@@ -1,0 +1,75 @@
+{
+  "format": "open-tests/measurement",
+  "formatVersion": 1,
+  "version": 1,
+  "constant": {
+    "file": "IATCore/Sources/IATCore/MeasurementVersion.swift",
+    "pattern": "public let measurementVersion = ([0-9]+)"
+  },
+  "measures": [
+    "IATCore/Sources/IATCore/MeasurementVersion.swift",
+    "IATCore/Sources/IATCore/Session.swift",
+    "IATCore/Sources/IATCore/SessionPlan.swift",
+    "IATCore/Sources/IATCore/DesignTokens.swift",
+    "IATCore/Sources/IATCore/Design/open-tests.tokens.json",
+    "iat/App/TestRunner.swift",
+    "iat/App/TestFlowView.swift",
+    "iat/App/ResponseButton.swift",
+    "iat/App/KeyCatcher.swift",
+    "iat/App/PictureDecoder.swift",
+    "iat/App/Design.swift"
+  ],
+  "files": [
+    {
+      "path": "IATCore/Sources/IATCore/Design/open-tests.tokens.json",
+      "sha256": "1700d28306f7c70de69232cb5e6276bfc578d34f946d924168f82b0cacb23ee6"
+    },
+    {
+      "path": "IATCore/Sources/IATCore/DesignTokens.swift",
+      "sha256": "42062ce81025003f6d4042e687a290b4a15610ae7d3c18cccf47415eb175ef9a"
+    },
+    {
+      "path": "IATCore/Sources/IATCore/MeasurementVersion.swift",
+      "sha256": "c7c158d3a68b4fba202c1c5d73a10ae1e3d55aae6c30d23868fcb01be06c8311"
+    },
+    {
+      "path": "IATCore/Sources/IATCore/Session.swift",
+      "sha256": "52521de6a6929afd092cf351fef7eed6972640788178fca8f28624655e18ea1b"
+    },
+    {
+      "path": "IATCore/Sources/IATCore/SessionPlan.swift",
+      "sha256": "6d1a228c1c48a4352c1ff72864988de771623c40df4f263c68bdc40a106017fe"
+    },
+    {
+      "path": "iat/App/Design.swift",
+      "sha256": "b472416fbe7150a451a42ebdd521fe7e448b7816698ce9788c43d3875f772bb7"
+    },
+    {
+      "path": "iat/App/KeyCatcher.swift",
+      "sha256": "06b54253e9bddd61ceb25bdb0f37da5218fc34ac8a11bd15d833111d23378b4e"
+    },
+    {
+      "path": "iat/App/PictureDecoder.swift",
+      "sha256": "f4818f416845a7cbafed6146d74641da47d2ffe1a2c45352ed062bbaf4cc7ce1"
+    },
+    {
+      "path": "iat/App/ResponseButton.swift",
+      "sha256": "392e94173a8e51df0131f63a395ab2108864a17b978bd7c00106ef54fa80259a"
+    },
+    {
+      "path": "iat/App/TestFlowView.swift",
+      "sha256": "68da61bd29eb551da6ddd03d58cc10da4263424ee10adb5d73953685f26c1afc"
+    },
+    {
+      "path": "iat/App/TestRunner.swift",
+      "sha256": "552d765c856adcfa1d919c070b83bcfb7a1676153e56814d21b410fdbbc6d340"
+    }
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-29",
+      "what": "The first number: the app as it is in version 2.1.1."
+    }
+  ]
+}
