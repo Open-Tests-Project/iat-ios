@@ -442,13 +442,16 @@ struct PictureTests {
 
     /// The editor asks whether a test is ready at every letter typed. In an
     /// optimised build this takes about 10 ms on a Mac; the bound is for the
-    /// build the tests run in, which is some fifteen times slower.
+    /// build the tests run in, which is some fifteen times slower. The
+    /// fastest of five checks is held to it, not their average: on a Mac that
+    /// other jobs share, as GitHub's are, the fastest is the one least
+    /// disturbed, and a check that has really become slow is slow every time.
     @Test func aTestFullOfPicturesIsCheckedQuickly() {
         var draft = Self.written()
         for number in 1...6 { draft.addPicture(file: Self.png(bytes: 1_048_576), named: "p\(number)", category: number % 2) }
         let clock = ContinuousClock()
-        let time = clock.measure { for _ in 0..<5 { _ = draft.isReady } }
-        #expect(time / 5 < .milliseconds(600), "\(time / 5)")
+        let times = (0..<5).map { _ in clock.measure { _ = draft.isReady } }
+        #expect(times.min()! < .milliseconds(600), "\(times)")
     }
 
     @Test func aTestWithoutPicturesIsSavedAsVersion1() throws {
