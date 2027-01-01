@@ -1,6 +1,9 @@
 # Implicit Association Test (IAT) for iOS
 
 [![Tests](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/Open-Tests-Project/iat-ios/actions/workflows/tests.yml)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_iat-ios&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_iat-ios)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Open-Tests-Project_iat-ios&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Open-Tests-Project_iat-ios)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A free and open-source iOS app that runs **Implicit Association Tests** and
 computes the IAT score (D-score) with the improved scoring algorithm of
